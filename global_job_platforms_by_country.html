@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A country-by-country directory of established local and regional job and internship platforms.">
+  <title>Global Job Platform Finder</title>
+  <style>
+    :root { --bg:#f6f7f9; --panel:#fff; --line:#e2e6eb; --ink:#1f2937; --muted:#667085; --blue:#2563eb; --blue-soft:#eff6ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .wrap { max-width:1240px; margin:auto; padding:36px 24px 60px; }
+    .eyebrow { color:var(--blue); font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+    h1 { font-size:clamp(30px,4vw,42px); line-height:1.15; margin:9px 0 8px; letter-spacing:-.035em; }
+    .lede { max-width:800px; color:var(--muted); margin:0 0 20px; }
+    .notice { border-left:3px solid var(--blue); background:var(--blue-soft); color:#35455c; padding:11px 13px; margin:0 0 20px; font-size:13px; }
+    .notice strong { color:var(--ink); }
+    .metrics { display:none; }
+    .tools { padding:14px; background:var(--panel); border:1px solid var(--line); border-radius:10px; display:grid; grid-template-columns:minmax(240px,1fr) auto; gap:10px; margin:0 0 14px; }
+    input,select,button { font:inherit; }
+    input,select { width:100%; min-height:40px; color:var(--ink); background:#fff; border:1px solid #cfd6df; border-radius:7px; padding:0 10px; outline:none; }
+    input:focus,select:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+    .filters { display:flex; flex-wrap:wrap; gap:8px; }
+    .filters select { width:auto; min-width:164px; }
+    .results { color:var(--muted); margin:0 2px 10px; font-size:13px; }
+    .list-shell { overflow:hidden; background:var(--panel); border:1px solid var(--line); border-radius:10px; }
+    .list-head,.card { display:grid; grid-template-columns:210px 170px minmax(250px,1fr) 190px; gap:16px; align-items:start; }
+    .list-head { padding:10px 16px; color:var(--muted); background:#fafbfc; border-bottom:1px solid var(--line); font-size:12px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; }
+    .grid { display:block; }
+    .card { min-height:0; padding:15px 16px; border-bottom:1px solid var(--line); }
+    .card:last-child { border-bottom:0; }
+    .card:hover { background:#fbfdff; }
+    .country { font-size:15px; font-weight:750; }
+    .region { color:var(--muted); font-size:13px; }
+    .platforms { display:flex; flex-wrap:wrap; gap:5px 10px; }
+    .platform { color:var(--blue); text-decoration:none; font-size:13px; font-weight:650; }
+    .platform:hover { text-decoration:underline; }
+    .platform::after { content:"↗"; font-size:10px; margin-left:3px; }
+    .focus { color:var(--muted); font-size:13px; margin:0; }
+    .empty { padding:30px 16px; color:var(--muted); text-align:center; }
+    .foot { margin-top:28px; border-top:1px solid var(--line); padding-top:18px; color:var(--muted); font-size:13px; }
+    .foot a { color:var(--blue); }
+    .foot ul { margin:9px 0 0; padding-left:19px; }
+    .hidden { display:none !important; }
+    @media (max-width:850px) { .list-head { display:none; } .card { display:block; padding:15px; } .country { margin-bottom:2px; } .region { display:block; margin-bottom:9px; } .platforms { margin-bottom:9px; } }
+    @media (max-width:700px) { .wrap { padding:26px 14px 45px; } .tools { grid-template-columns:1fr; } .filters select { flex:1; min-width:0; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <span class="eyebrow">Global directory · 31 October 2026</span>
+    <h1>Job platforms by country</h1>
+    <p class="lede">A simple list of established local and regional job, internship, and career platforms.</p>
+    <div class="notice"><strong>Use responsibly:</strong> choose approved advertising, employer tools, partnerships, or opt-in forms. This is not a scraping or mass-messaging list.</div>
+
+    <section class="tools" aria-label="Directory filters">
+      <input id="search" type="search" placeholder="Search country or platform" autocomplete="off">
+      <div class="filters">
+        <select id="regionFilter" aria-label="Filter by region"><option value="">All regions</option></select>
+        <select id="focusFilter" aria-label="Filter by focus"><option value="">All platform types</option></select>
+      </div>
+    </section>
+    <p class="results" id="results" aria-live="polite"></p>
+    <section class="list-shell" aria-label="Country job-platform list">
+      <div class="list-head"><span>Country / market</span><span>Region</span><span>Platforms</span><span>Focus</span></div>
+      <section class="grid" id="grid" aria-label="Country job-platform list"></section>
+    </section>
+
+    <footer class="foot">
+      <strong>Research notes and sources</strong>
+      <ul>
+        <li>Platform names in the cards link to their official home pages. Inclusion means an established local or regional option, not a claim that it is the single most-used service in that country.</li>
+        <li>For regional verification: <a href="https://nz.employer.seek.com/support/new-terms" target="_blank" rel="noopener noreferrer">SEEK’s market coverage</a>, <a href="https://www.computrabajo.com/index.html" target="_blank" rel="noopener noreferrer">Computrabajo’s country network</a>, and <a href="https://www.bayt.com/" target="_blank" rel="noopener noreferrer">Bayt’s MENA country network</a>.</li>
+        <li>Before any campaign, confirm audience, native lead-form availability, pricing, developer access, and local privacy/electronic-marketing rules. Keep leads separate from scraped social profiles and preserve consent plus opt-out records.</li>
+      </ul>
+    </footer>
+  </main>
+
+  <script>
+    const P = (name, url) => [name, url];
+    const data = [
+      {country:'Worldwide / cross-border',region:'Global',focus:'General, professional',platforms:[P('LinkedIn Jobs','https://www.linkedin.com/jobs/'),P('Indeed','https://www.indeed.com/'),P('Jooble','https://jooble.org/'),P('Talent.com','https://www.talent.com/')]},
+
+      {country:'India',region:'South Asia',focus:'General, internships, frontline',platforms:[P('Naukri','https://www.naukri.com/'),P('Internshala','https://internshala.com/'),P('Apna','https://apna.co/'),P('foundit','https://www.foundit.in/')]},
+      {country:'Pakistan',region:'South Asia',focus:'General, professional',platforms:[P('Rozee.pk','https://rozee.pk/'),P('Mustakbil','https://www.mustakbil.com/'),P('BrightSpyre','https://www.brightspyre.com/')]},
+      {country:'Bangladesh',region:'South Asia',focus:'General, professional',platforms:[P('Bdjobs','https://bdjobs.com/'),P('Chakri','https://chakri.com/'),P('Skill.jobs','https://skill.jobs/')]},
+      {country:'Sri Lanka',region:'South Asia',focus:'General, professional',platforms:[P('topjobs','https://www.topjobs.lk/'),P('XpressJobs','https://www.xpress.jobs/'),P('CareerFirst','https://careerfirst.lk/')]},
+      {country:'Nepal',region:'South Asia',focus:'General, professional',platforms:[P('Merojob','https://merojob.com/'),P('JobsNepal','https://www.jobsnepal.com/'),P('Kumari Jobs','https://www.kumarijob.com/')]},
+
+      {country:'China',region:'East Asia',focus:'General, professional',platforms:[P('51job','https://www.51job.com/'),P('Zhaopin','https://www.zhaopin.com/'),P('Liepin','https://www.liepin.com/'),P('BOSS Zhipin','https://www.zhipin.com/')]},
+      {country:'Japan',region:'East Asia',focus:'Graduate, professional, tech',platforms:[P('Rikunabi','https://job.rikunabi.com/'),P('Mynavi','https://job.mynavi.jp/'),P('doda','https://doda.jp/'),P('Wantedly','https://www.wantedly.com/')]},
+      {country:'South Korea',region:'East Asia',focus:'General, professional, tech',platforms:[P('Saramin','https://www.saramin.co.kr/'),P('JobKorea','https://www.jobkorea.co.kr/'),P('Wanted','https://www.wanted.co.kr/')]},
+      {country:'Taiwan',region:'East Asia',focus:'General, professional',platforms:[P('104 Job Bank','https://www.104.com.tw/'),P('1111 Job Bank','https://www.1111.com.tw/'),P('Cake','https://www.cake.me/')]},
+      {country:'Hong Kong',region:'East Asia',focus:'General, professional',platforms:[P('JobsDB','https://hk.jobsdb.com/'),P('CTgoodjobs','https://www.ctgoodjobs.hk/'),P('cpjobs','https://www.cpjobs.com/')]},
+      {country:'Mongolia',region:'East Asia',focus:'General, professional',platforms:[P('Zangia','https://www.zangia.mn/'),P('Biznetwork','https://www.biznetwork.mn/')]},
+
+      {country:'Singapore',region:'Southeast Asia',focus:'General, government, frontline',platforms:[P('MyCareersFuture','https://www.mycareersfuture.gov.sg/'),P('JobStreet','https://www.jobstreet.com.sg/'),P('FastJobs','https://www.fastjobs.sg/')]},
+      {country:'Malaysia',region:'Southeast Asia',focus:'General, professional',platforms:[P('JobStreet','https://www.jobstreet.com.my/'),P('Hiredly','https://hiredly.com/'),P('Maukerja','https://www.maukerja.my/')]},
+      {country:'Indonesia',region:'Southeast Asia',focus:'General, graduate, tech',platforms:[P('JobStreet','https://www.jobstreet.co.id/'),P('Glints','https://glints.com/id/'),P('Kalibrr','https://www.kalibrr.com/')]},
+      {country:'Philippines',region:'Southeast Asia',focus:'General, graduate, tech',platforms:[P('JobStreet','https://www.jobstreet.com.ph/'),P('Kalibrr','https://www.kalibrr.com/'),P('Bossjob','https://bossjob.ph/')]},
+      {country:'Thailand',region:'Southeast Asia',focus:'General, professional',platforms:[P('JobsDB','https://th.jobsdb.com/'),P('JobThai','https://www.jobthai.com/'),P('JobBKK','https://www.jobbkk.com/')]},
+      {country:'Vietnam',region:'Southeast Asia',focus:'General, graduate, professional',platforms:[P('TopCV','https://www.topcv.vn/'),P('VietnamWorks','https://www.vietnamworks.com/'),P('CareerViet','https://careerviet.vn/')]},
+      {country:'Cambodia',region:'Southeast Asia',focus:'General, NGO, professional',platforms:[P('BongThom','https://www.bongthom.com/'),P('CamHR','https://www.camhr.com/')]},
+      {country:'Myanmar',region:'Southeast Asia',focus:'General, professional',platforms:[P('JobNet','https://www.jobnet.com.mm/'),P('MyJobs','https://www.myjobs.com.mm/')]},
+
+      {country:'Kazakhstan',region:'Central Asia & Caucasus',focus:'General, professional',platforms:[P('hh.kz','https://hh.kz/'),P('Enbek','https://www.enbek.kz/')]},
+      {country:'Uzbekistan',region:'Central Asia & Caucasus',focus:'General, professional',platforms:[P('hh.uz','https://hh.uz/'),P('Ishkop','https://ishkop.uz/')]},
+      {country:'Georgia',region:'Central Asia & Caucasus',focus:'General, professional',platforms:[P('jobs.ge','https://jobs.ge/'),P('HR.ge','https://hr.ge/')]},
+      {country:'Armenia',region:'Central Asia & Caucasus',focus:'General, tech',platforms:[P('staff.am','https://staff.am/'),P('Job.am','https://www.job.am/')]},
+      {country:'Azerbaijan',region:'Central Asia & Caucasus',focus:'General, professional',platforms:[P('Boss.az','https://boss.az/'),P('JobSearch','https://jobsearch.az/')]},
+
+      {country:'Australia',region:'Oceania',focus:'General, professional, purpose-led',platforms:[P('SEEK','https://www.seek.com.au/'),P('Jora','https://au.jora.com/'),P('EthicalJobs','https://www.ethicaljobs.com.au/')]},
+      {country:'New Zealand',region:'Oceania',focus:'General, professional',platforms:[P('SEEK','https://www.seek.co.nz/'),P('Trade Me Jobs','https://www.trademe.co.nz/a/jobs'),P('Jora','https://nz.jora.com/')]},
+      {country:'Fiji & Pacific Islands',region:'Oceania',focus:'Regional, development',platforms:[P('Pacific Islands Jobs','https://www.pacificislandsjobs.com/'),P('DevNet Jobs','https://www.devnetjobsindia.org/')]},
+
+      {country:'United States',region:'North America',focus:'General, student, technology',platforms:[P('Indeed','https://www.indeed.com/'),P('ZipRecruiter','https://www.ziprecruiter.com/'),P('Handshake','https://joinhandshake.com/'),P('Dice','https://www.dice.com/')]},
+      {country:'Canada',region:'North America',focus:'General, public, professional',platforms:[P('Job Bank','https://www.jobbank.gc.ca/'),P('Workopolis','https://www.workopolis.com/'),P('Eluta','https://www.eluta.ca/')]},
+
+      {country:'United Kingdom',region:'Europe',focus:'General, professional',platforms:[P('Reed','https://www.reed.co.uk/'),P('Totaljobs','https://www.totaljobs.com/'),P('CV-Library','https://www.cv-library.co.uk/')]},
+      {country:'Ireland',region:'Europe',focus:'General, public, professional',platforms:[P('IrishJobs','https://www.irishjobs.ie/'),P('Jobs.ie','https://www.jobs.ie/'),P('Publicjobs','https://www.publicjobs.ie/')]},
+      {country:'Germany',region:'Europe',focus:'General, public, professional',platforms:[P('Stepstone','https://www.stepstone.de/'),P('Bundesagentur für Arbeit','https://www.arbeitsagentur.de/jobsuche/'),P('XING Jobs','https://www.xing.com/jobs/')]},
+      {country:'Austria',region:'Europe',focus:'General, public, professional',platforms:[P('karriere.at','https://www.karriere.at/'),P('AMS eJob-Room','https://www.ams.at/arbeitsuchende/arbeitslos-was-tun/jobs-und-stellensuche/e-job-room') ]},
+      {country:'Switzerland',region:'Europe',focus:'General, professional',platforms:[P('jobs.ch','https://www.jobs.ch/'),P('Jobup','https://www.jobup.ch/'),P('JobScout24','https://www.jobscout24.ch/')]},
+      {country:'France',region:'Europe',focus:'Public, executive, professional',platforms:[P('France Travail','https://www.francetravail.fr/'),P('Apec','https://www.apec.fr/'),P('Welcome to the Jungle','https://www.welcometothejungle.com/fr/')]},
+      {country:'Belgium',region:'Europe',focus:'Public, general',platforms:[P('VDAB','https://www.vdab.be/'),P('Le Forem','https://www.leforem.be/'),P('Actiris','https://www.actiris.brussels/')]},
+      {country:'Netherlands',region:'Europe',focus:'General, public',platforms:[P('Nationale Vacaturebank','https://www.nationalevacaturebank.nl/'),P('Werk.nl','https://www.werk.nl/'),P('Intermediair','https://www.intermediair.nl/')]},
+      {country:'Luxembourg',region:'Europe',focus:'General, cross-border',platforms:[P('Moovijob','https://www.moovijob.com/'),P('jobs.lu','https://en.jobs.lu/')]},
+      {country:'Spain',region:'Europe',focus:'General, technology',platforms:[P('InfoJobs','https://www.infojobs.net/'),P('Tecnoempleo','https://www.tecnoempleo.com/'),P('Domestika Jobs','https://www.domestika.org/en/jobs')]},
+      {country:'Portugal',region:'Europe',focus:'General, professional',platforms:[P('Net-Empregos','https://www.net-empregos.com/'),P('SAPO Emprego','https://emprego.sapo.pt/'),P('IT Jobs','https://www.itjobs.pt/')]},
+      {country:'Italy',region:'Europe',focus:'General, professional',platforms:[P('InfoJobs','https://www.infojobs.it/'),P('Monster','https://www.monster.it/'),P('Jobrapido','https://it.jobrapido.com/')]},
+      {country:'Poland',region:'Europe',focus:'General, technology',platforms:[P('Pracuj.pl','https://www.pracuj.pl/'),P('No Fluff Jobs','https://nofluffjobs.com/'),P('Just Join IT','https://justjoin.it/')]},
+      {country:'Czechia',region:'Europe',focus:'General, professional',platforms:[P('Jobs.cz','https://www.jobs.cz/'),P('Prace.cz','https://www.prace.cz/')]},
+      {country:'Slovakia',region:'Europe',focus:'General, professional',platforms:[P('Profesia','https://www.profesia.sk/'),P('Kariera','https://www.kariera.sk/')]},
+      {country:'Hungary',region:'Europe',focus:'General, professional',platforms:[P('Profession.hu','https://www.profession.hu/'),P('Jobline','https://jobline.hu/')]},
+      {country:'Romania',region:'Europe',focus:'General, professional',platforms:[P('eJobs','https://www.ejobs.ro/'),P('BestJobs','https://www.bestjobs.eu/')]},
+      {country:'Bulgaria',region:'Europe',focus:'General, professional',platforms:[P('Jobs.bg','https://www.jobs.bg/'),P('Zaplata','https://www.zaplata.bg/')]},
+      {country:'Greece',region:'Europe',focus:'General, professional',platforms:[P('Kariera.gr','https://www.kariera.gr/'),P('Skywalker','https://www.skywalker.gr/')]},
+      {country:'Sweden',region:'Europe',focus:'Public, general',platforms:[P('Arbetsförmedlingen','https://arbetsformedlingen.se/'),P('Blocket Jobb','https://jobb.blocket.se/')]},
+      {country:'Denmark',region:'Europe',focus:'General, public',platforms:[P('Jobindex','https://www.jobindex.dk/'),P('Jobnet','https://jobnet.dk/')]},
+      {country:'Norway',region:'Europe',focus:'General, public',platforms:[P('FINN Jobb','https://www.finn.no/job/browse.html'),P('NAV','https://arbeidsplassen.nav.no/')]},
+      {country:'Finland',region:'Europe',focus:'Public, general',platforms:[P('Job Market Finland','https://tyomarkkinatori.fi/en'),P('Duunitori','https://duunitori.fi/')]},
+      {country:'Estonia',region:'Europe',focus:'General, professional',platforms:[P('CVKeskus','https://www.cvkeskus.ee/'),P('CV-Online','https://www.cv.ee/')]},
+      {country:'Latvia',region:'Europe',focus:'General, professional',platforms:[P('CVMarket','https://www.cvmarket.lv/'),P('CV-Online','https://www.cv.lv/')]},
+      {country:'Lithuania',region:'Europe',focus:'General, professional',platforms:[P('CVbankas','https://www.cvbankas.lt/'),P('CV-Online','https://www.cvonline.lt/')]},
+      {country:'Ukraine',region:'Europe',focus:'General, professional',platforms:[P('Work.ua','https://www.work.ua/'),P('Robota.ua','https://robota.ua/')]},
+      {country:'Türkiye',region:'Europe',focus:'General, professional',platforms:[P('Kariyer.net','https://www.kariyer.net/'),P('Yenibiris','https://www.yenibiris.com/'),P('Eleman.net','https://www.eleman.net/')]},
+
+      {country:'United Arab Emirates',region:'Middle East & North Africa',focus:'General, expatriate, professional',platforms:[P('Bayt','https://www.bayt.com/'),P('GulfTalent','https://www.gulftalent.com/'),P('Naukrigulf','https://www.naukrigulf.com/'),P('dubizzle Jobs','https://www.dubizzle.com/jobs/')]},
+      {country:'Saudi Arabia',region:'Middle East & North Africa',focus:'General, professional',platforms:[P('Bayt','https://www.bayt.com/'),P('GulfTalent','https://www.gulftalent.com/'),P('Jadarat','https://jadarat.sa/')]},
+      {country:'Qatar',region:'Middle East & North Africa',focus:'General, professional',platforms:[P('Bayt','https://www.bayt.com/'),P('GulfTalent','https://www.gulftalent.com/'),P('Qatar Living Jobs','https://www.qatarliving.com/jobs')]},
+      {country:'Kuwait',region:'Middle East & North Africa',focus:'General, professional',platforms:[P('Bayt','https://www.bayt.com/'),P('GulfTalent','https://www.gulftalent.com/')]},
+      {country:'Bahrain',region:'Middle East & North Africa',focus:'General, professional',platforms:[P('Bayt','https://www.bayt.com/'),P('GulfTalent','https://www.gulftalent.com/')]},
+      {country:'Oman',region:'Middle East & North Africa',focus:'General, professional',platforms:[P('Bayt','https://www.bayt.com/'),P('Naukrigulf','https://www.naukrigulf.com/')]},
+      {country:'Jordan',region:'Middle East & North Africa',focus:'General, professional',platforms:[P('Akhtaboot','https://www.akhtaboot.com/'),P('Bayt','https://www.bayt.com/')]},
+      {country:'Israel',region:'Middle East & North Africa',focus:'General, professional, technology',platforms:[P('AllJobs','https://www.alljobs.co.il/'),P('Drushim','https://www.drushim.co.il/'),P('JobMaster','https://www.jobmaster.co.il/')]},
+      {country:'Lebanon',region:'Middle East & North Africa',focus:'General, professional',platforms:[P('Bayt','https://www.bayt.com/'),P('HireLebanese','https://hirelebanese.com/')]},
+      {country:'Egypt',region:'Middle East & North Africa',focus:'General, professional',platforms:[P('Wuzzuf','https://wuzzuf.net/'),P('Forasna','https://forasna.com/'),P('Bayt','https://www.bayt.com/')]},
+      {country:'Morocco',region:'Middle East & North Africa',focus:'General, professional',platforms:[P('ReKrute','https://www.rekrute.com/'),P('Emploi.ma','https://www.emploi.ma/')]},
+      {country:'Tunisia',region:'Middle East & North Africa',focus:'General, professional',platforms:[P('Keejob','https://www.keejob.com/'),P('Tanitjobs','https://www.tanitjobs.com/')]},
+      {country:'Algeria',region:'Middle East & North Africa',focus:'General, professional',platforms:[P('Emploitic','https://www.emploitic.com/'),P('Ouedkniss Emploi','https://www.ouedkniss.com/emploi')]},
+      {country:'Iraq',region:'Middle East & North Africa',focus:'General, professional',platforms:[P('Bayt','https://www.bayt.com/'),P('Iraq Jobs','https://iraqjob.net/')]},
+      {country:'Palestine',region:'Middle East & North Africa',focus:'General, development',platforms:[P('Jobs.ps','https://www.jobs.ps/'),P('Bayt','https://www.bayt.com/')]},
+
+      {country:'South Africa',region:'Africa',focus:'General, professional',platforms:[P('Pnet','https://www.pnet.co.za/'),P('CareerJunction','https://www.careerjunction.co.za/'),P('Careers24','https://www.careers24.com/')]},
+      {country:'Nigeria',region:'Africa',focus:'General, professional',platforms:[P('Jobberman','https://www.jobberman.com/'),P('MyJobMag','https://www.myjobmag.com/'),P('Jobzilla','https://www.jobzilla.ng/')]},
+      {country:'Kenya',region:'Africa',focus:'General, graduate, professional',platforms:[P('BrighterMonday','https://www.brightermonday.co.ke/'),P('Fuzu','https://www.fuzu.com/'),P('Career Point Kenya','https://www.careerpointkenya.co.ke/')]},
+      {country:'Ghana',region:'Africa',focus:'General, professional',platforms:[P('Jobberman Ghana','https://www.jobberman.com.gh/'),P('JobWeb Ghana','https://www.jobwebghana.com/')]},
+      {country:'Uganda',region:'Africa',focus:'General, professional',platforms:[P('BrighterMonday','https://www.brightermonday.co.ug/'),P('Great Uganda Jobs','https://greatugandajobs.com/')]},
+      {country:'Tanzania',region:'Africa',focus:'General, professional',platforms:[P('BrighterMonday','https://www.brightermonday.co.tz/'),P('Zoom Tanzania','https://www.zoomtanzania.net/jobs')]},
+      {country:'Rwanda',region:'Africa',focus:'General, development',platforms:[P('Job in Rwanda','https://www.jobinrwanda.com/'),P('Great Rwanda Jobs','https://greatrwandajobs.com/')]},
+      {country:'Ethiopia',region:'Africa',focus:'General, graduate, professional',platforms:[P('Ethiojobs','https://www.ethiojobs.net/'),P('Dereja','https://www.dereja.com/')]},
+      {country:'Zimbabwe',region:'Africa',focus:'General, professional',platforms:[P('CVPeople Africa','https://cvpeopleafrica.com/'),P('Classifieds Zimbabwe','https://www.classifieds.co.zw/jobs')]},
+      {country:'Botswana',region:'Africa',focus:'General, professional',platforms:[P('Jobs Botswana','https://www.jobsbotswana.info/'),P('CareerPool Botswana','https://www.careerpoolbotswana.com/')]},
+      {country:'Namibia',region:'Africa',focus:'General, professional',platforms:[P('Jobs Namibia','https://www.jobsnamibia.info/'),P('CareerJet Namibia','https://www.careerjet.com.na/')]},
+      {country:'Zambia',region:'Africa',focus:'General, professional',platforms:[P('Go Zambia Jobs','https://gozambiajobs.com/'),P('CVPeople Africa','https://cvpeopleafrica.com/')]},
+      {country:'Cameroon',region:'Africa',focus:'General, professional',platforms:[P('Job in Cameroon','https://www.jobincameroon.com/'),P('Cameroon Jobs','https://cameroonjobs.net/')]},
+      {country:'Senegal',region:'Africa',focus:'General, professional',platforms:[P('Emploi Dakar','https://emploisenegal.com/'),P('SenJob','https://senjob.com/')]},
+      {country:'Côte d’Ivoire',region:'Africa',focus:'General, professional',platforms:[P('Emploi.ci','https://emploi.ci/'),P('Novojob','https://www.novojob.com/')]},
+
+      {country:'Mexico',region:'Latin America & Caribbean',focus:'General, public, professional',platforms:[P('OCCMundial','https://www.occ.com.mx/'),P('Computrabajo','https://mx.computrabajo.com/'),P('Portal del Empleo','https://www.empleo.gob.mx/')]},
+      {country:'Brazil',region:'Latin America & Caribbean',focus:'General, professional',platforms:[P('Gupy','https://www.gupy.io/'),P('Vagas.com','https://www.vagas.com.br/'),P('Catho','https://www.catho.com.br/')]},
+      {country:'Argentina',region:'Latin America & Caribbean',focus:'General, professional',platforms:[P('Bumeran','https://www.bumeran.com.ar/'),P('ZonaJobs','https://www.zonajobs.com.ar/'),P('Computrabajo','https://ar.computrabajo.com/')]},
+      {country:'Chile',region:'Latin America & Caribbean',focus:'General, professional',platforms:[P('Laborum','https://www.laborum.cl/'),P('Trabajando','https://www.trabajando.cl/'),P('Computrabajo','https://cl.computrabajo.com/')]},
+      {country:'Colombia',region:'Latin America & Caribbean',focus:'General, professional',platforms:[P('Computrabajo','https://co.computrabajo.com/'),P('elempleo','https://www.elempleo.com/'),P('Magneto','https://magneto365.com/')]},
+      {country:'Peru',region:'Latin America & Caribbean',focus:'General, professional',platforms:[P('Bumeran','https://www.bumeran.com.pe/'),P('Computrabajo','https://pe.computrabajo.com/'),P('Aptitus','https://aptitus.com/')]},
+      {country:'Ecuador',region:'Latin America & Caribbean',focus:'General, public, professional',platforms:[P('Multitrabajos','https://www.multitrabajos.com/'),P('Computrabajo','https://ec.computrabajo.com/'),P('Socio Empleo','https://socioempleo.gob.ec/')]},
+      {country:'Uruguay',region:'Latin America & Caribbean',focus:'General, professional',platforms:[P('Buscojobs','https://www.buscojobs.com.uy/'),P('Computrabajo','https://uy.computrabajo.com/')]},
+      {country:'Paraguay',region:'Latin America & Caribbean',focus:'General, professional',platforms:[P('Buscojobs','https://www.buscojobs.com.py/'),P('Computrabajo','https://py.computrabajo.com/')]},
+      {country:'Bolivia',region:'Latin America & Caribbean',focus:'General, professional',platforms:[P('Bolivia Trabajos','https://www.boliviatrabajos.com/'),P('Computrabajo','https://bo.computrabajo.com/')]},
+      {country:'Venezuela',region:'Latin America & Caribbean',focus:'General, professional',platforms:[P('Bumeran','https://www.bumeran.com.ve/'),P('Computrabajo','https://ve.computrabajo.com/')]},
+      {country:'Panama',region:'Latin America & Caribbean',focus:'General, professional',platforms:[P('Konzerta','https://www.konzerta.com/'),P('Computrabajo','https://pa.computrabajo.com/')]},
+      {country:'Costa Rica',region:'Latin America & Caribbean',focus:'General, professional',platforms:[P('Computrabajo','https://cr.computrabajo.com/'),P('Buscojobs','https://www.buscojobs.cr/')]},
+      {country:'Guatemala',region:'Latin America & Caribbean',focus:'General, professional',platforms:[P('Tecoloco','https://www.tecoloco.com.gt/'),P('Computrabajo','https://gt.computrabajo.com/')]},
+      {country:'El Salvador',region:'Latin America & Caribbean',focus:'General, professional',platforms:[P('Tecoloco','https://www.tecoloco.com.sv/'),P('Computrabajo','https://sv.computrabajo.com/')]},
+      {country:'Honduras',region:'Latin America & Caribbean',focus:'General, professional',platforms:[P('Tecoloco','https://www.tecoloco.com.hn/'),P('Computrabajo','https://hn.computrabajo.com/')]},
+      {country:'Nicaragua',region:'Latin America & Caribbean',focus:'General, professional',platforms:[P('Tecoloco','https://www.tecoloco.com.ni/'),P('Computrabajo','https://ni.computrabajo.com/')]},
+      {country:'Dominican Republic',region:'Latin America & Caribbean',focus:'General, professional',platforms:[P('Aldaba','https://www.aldaba.com/'),P('Computrabajo','https://do.computrabajo.com/')]},
+      {country:'Puerto Rico',region:'Latin America & Caribbean',focus:'General, professional',platforms:[P('Computrabajo','https://pr.computrabajo.com/'),P('EmpleosPR','https://empleospr.com/')]},
+      {country:'Cuba',region:'Latin America & Caribbean',focus:'General',platforms:[P('Computrabajo','https://cu.computrabajo.com/'),P('Trabajar en Cuba','https://www.trabajaren.cu/')]},
+      {country:'Jamaica',region:'Latin America & Caribbean',focus:'General, professional',platforms:[P('CaribbeanJobs','https://www.caribbeanjobs.com/'),P('Jamaica Observer Jobs','https://www.jamaicaobserver.com/jobs/')]},
+      {country:'Trinidad & Tobago',region:'Latin America & Caribbean',focus:'General, professional',platforms:[P('CaribbeanJobs','https://www.caribbeanjobs.com/'),P('TTJobs','https://ttjobs.com/')]}
+    ];
+
+    const grid = document.getElementById('grid');
+    const search = document.getElementById('search');
+    const regionFilter = document.getElementById('regionFilter');
+    const focusFilter = document.getElementById('focusFilter');
+    const result = document.getElementById('results');
+    const regions = [...new Set(data.map(x => x.region))].sort();
+    const focuses = [...new Set(data.map(x => x.focus))].sort();
+    regions.forEach(x => regionFilter.add(new Option(x, x)));
+    focuses.forEach(x => focusFilter.add(new Option(x, x)));
+
+    function element(tag, className, text) { const el = document.createElement(tag); if (className) el.className = className; if (text) el.textContent = text; return el; }
+    function render() {
+      const term = search.value.trim().toLowerCase();
+      const filtered = data.filter(item => {
+        const haystack = [item.country, item.region, item.focus, ...item.platforms.map(p => p[0])].join(' ').toLowerCase();
+        return (!term || haystack.includes(term)) && (!regionFilter.value || item.region === regionFilter.value) && (!focusFilter.value || item.focus === focusFilter.value);
+      }).sort((a, b) => a.region.localeCompare(b.region) || a.country.localeCompare(b.country));
+      grid.replaceChildren();
+      result.textContent = filtered.length + ' of ' + data.length + ' country / market entries shown';
+      if (!filtered.length) { grid.append(element('p','empty','No matching market. Try a country name, platform, or remove a filter.')); return; }
+      filtered.forEach(item => {
+        const card = element('article','card');
+        card.append(element('div','country',item.country));
+        card.append(element('div','region',item.region));
+        const platforms = element('div','platforms');
+        item.platforms.forEach(([name,url]) => { const a = element('a','platform',name); a.href=url; a.target='_blank'; a.rel='noopener noreferrer'; platforms.append(a); });
+        card.append(platforms);
+        card.append(element('p','focus','Focus: ' + item.focus));
+        grid.append(card);
+      });
+    }
+    [search,regionFilter,focusFilter].forEach(el => el.addEventListener(el === search ? 'input' : 'change', render));
+    render();
+  </script>
+</body>
+</html>

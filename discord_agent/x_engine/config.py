@@ -22,12 +22,32 @@ class AppConfig(BaseModel):
     company_cta: str = Field(default_factory=lambda: os.getenv("COMPANY_CTA", "Check out our live market insights or DM us for early access!"))
     company_url: str = Field(default_factory=lambda: os.getenv("COMPANY_URL", "https://apextrading.ai"))
 
-    # Keywords & Targeting
-    target_keywords_raw: str = Field(default_factory=lambda: os.getenv("TARGET_KEYWORDS", "crypto, BTC, bitcoin, stocks, stock market, $BTC, $ETH, crypto trading"))
-    negative_keywords_raw: str = Field(default_factory=lambda: os.getenv("NEGATIVE_KEYWORDS", "airdrop, giveaway, free coins, whatsapp, presale, claim free, 100x gem"))
+    # Keywords & Targeting (Covering Global Financial Centers: US, Europe, Global FX & Crypto)
+    target_keywords_raw: str = Field(
+        default_factory=lambda: os.getenv(
+            "TARGET_KEYWORDS",
+            "SPY trading, QQQ technical analysis, Nasdaq chart analysis, bitcoin trading, crypto technical analysis, ethereum trading, EURUSD forex, GBPUSD trading, XAUUSD gold trading, S&P 500 futures, forex London session, forex New York session, DXY dollar index, US stock market analysis, options flow trading, solana trading, crypto market structure, DAX index trading, crude oil trading, price action trading"
+        )
+    )
+    negative_keywords_raw: str = Field(
+        default_factory=lambda: os.getenv(
+            "NEGATIVE_KEYWORDS",
+            "airdrop, giveaway, free coins, dm me for signals, whatsapp group, presale, claim free, 100x gem, downloader, firestick, iptv, sky glass, codes, apk, nifty, nifty50, banknifty, sensex, sebi, bse, zerodha, groww, angelone, dhan, finnifty"
+        )
+    )
 
-    # Media & Image Attachment (2-hour cyclical image rotation)
+    # Thread Sweet-Spot & Medium Account Targeting (Anti-Spam Filter Guardrails)
+    search_tab: str = Field(default_factory=lambda: os.getenv("SEARCH_TAB", "live").lower())  # "live" (Latest) to target fresh peer discussions, "top" for viral
+    max_thread_replies: int = Field(default_factory=lambda: int(os.getenv("MAX_THREAD_REPLIES", "6")))  # Threads <= 6 replies guarantee no spam fold & prime card visibility
+    min_thread_likes: int = Field(default_factory=lambda: int(os.getenv("MIN_THREAD_LIKES", "2")))  # Skip 0-like ghost/bot posts
+    max_thread_likes: int = Field(default_factory=lambda: int(os.getenv("MAX_THREAD_LIKES", "250")))  # Skip mega-viral posts (>250 likes) to avoid quality filter suppression
+    max_author_followers: int = Field(default_factory=lambda: int(os.getenv("MAX_AUTHOR_FOLLOWERS", "100000")))  # Skip accounts with >100k followers to avoid probable spam fold
+    filter_out_replies: bool = Field(default_factory=lambda: os.getenv("FILTER_OUT_REPLIES", "true").lower() in ("true", "1", "yes"))  # Injects -filter:replies into search
+    skip_verified_orgs: bool = Field(default_factory=lambda: os.getenv("SKIP_VERIFIED_ORGS", "true").lower() in ("true", "1", "yes"))  # Skip corporate/gov accounts
+
+    # Media & Image Attachment (5:1 Image-to-Text Cadence)
     attach_image: bool = Field(default_factory=lambda: os.getenv("ATTACH_IMAGE", "true").lower() in ("true", "1", "yes"))
+    image_ratio_cadence: int = Field(default_factory=lambda: int(os.getenv("IMAGE_RATIO_CADENCE", "5")))  # 5 image comments, then 1 text comment
     media_image_path: str = Field(default_factory=lambda: os.getenv("MEDIA_IMAGE_PATH", "./media"))
     image_rotation_hours: float = Field(default_factory=lambda: float(os.getenv("IMAGE_ROTATION_HOURS", "2.0")))
 

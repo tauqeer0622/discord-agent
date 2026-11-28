@@ -77,7 +77,8 @@ def ensure_s3_slot_image(current_slot: int, last_template: Optional[str] = None)
     card_filename = f"spikesignals_slot_{current_slot}.jpg"
     card_path = os.path.join(media_dir, card_filename)
 
-    if not os.path.exists(card_path):
+    needs_generate = not os.path.exists(card_path) or os.path.getsize(card_path) < 25000
+    if needs_generate:
         try:
             from .s3_fetcher import fetch_s3_market_json
             from .template_compositor import render_random_template
@@ -309,6 +310,9 @@ def prepare_unique_image_for_upload(original_path: str) -> Optional[str]:
         with Image.open(original_path) as img:
             img = img.convert("RGB")
             w, h = img.size
+            if w < 600 or h < 400:
+                add_log("WARN", f"Rejecting undersized image {original_path} ({w}x{h}). Must be >= 600x400.")
+                return None
 
             # 1. Micro-crop 1-3 pixels to alter exact pixel matrix and dimensions
             crop_left = random.randint(0, 2)

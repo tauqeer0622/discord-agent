@@ -57,6 +57,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const mediaFileInput = document.getElementById('mediaFileInput');
     const mediaCount = document.getElementById('mediaCount');
 
+    // Sweet-Spot Scanner Elements
+    const sweetSpotKeyword = document.getElementById('sweetSpotKeyword');
+    const sweetSpotMaxResults = document.getElementById('sweetSpotMaxResults');
+    const btnRunSweetSpotScan = document.getElementById('btnRunSweetSpotScan');
+    const sweetSpotScanLoading = document.getElementById('sweetSpotScanLoading');
+    const sweetSpotResultsContainer = document.getElementById('sweetSpotResultsContainer');
+
+    // Anti-Spam Sweet-Spot Settings Elements
+    const cfgSearchTab = document.getElementById('cfgSearchTab');
+    const cfgMaxThreadReplies = document.getElementById('cfgMaxThreadReplies');
+    const cfgMaxThreadLikes = document.getElementById('cfgMaxThreadLikes');
+    const cfgMinThreadLikes = document.getElementById('cfgMinThreadLikes');
+    const cfgFilterOutReplies = document.getElementById('cfgFilterOutReplies');
+    const cfgSkipVerifiedOrgs = document.getElementById('cfgSkipVerifiedOrgs');
+
     // Console
     const consoleOutput = document.getElementById('consoleOutput');
     const btnClearLogs = document.getElementById('btnClearLogs');
@@ -149,6 +164,12 @@ document.addEventListener('DOMContentLoaded', () => {
             cfgDailyLimit.value = cfg.daily_comment_limit || 25;
             if (cfgAttachImage) cfgAttachImage.checked = !!cfg.attach_image;
             if (cfgMediaImagePath) cfgMediaImagePath.value = cfg.media_image_path || './media';
+            if (cfgSearchTab && cfg.search_tab) cfgSearchTab.value = cfg.search_tab;
+            if (cfgMaxThreadReplies) cfgMaxThreadReplies.value = cfg.max_thread_replies || 8;
+            if (cfgMaxThreadLikes) cfgMaxThreadLikes.value = cfg.max_thread_likes || 150;
+            if (cfgMinThreadLikes) cfgMinThreadLikes.value = cfg.min_thread_likes !== undefined ? cfg.min_thread_likes : 0;
+            if (cfgFilterOutReplies) cfgFilterOutReplies.checked = cfg.filter_out_replies !== false;
+            if (cfgSkipVerifiedOrgs) cfgSkipVerifiedOrgs.checked = cfg.skip_verified_orgs !== false;
             fetchMediaList();
 
             if (cfg.has_openai_key) {
@@ -174,7 +195,13 @@ document.addEventListener('DOMContentLoaded', () => {
             max_delay_seconds: parseInt(cfgMaxDelay.value, 10),
             daily_comment_limit: parseInt(cfgDailyLimit.value, 10),
             attach_image: cfgAttachImage.checked,
-            media_image_path: cfgMediaImagePath.value.trim() || './media'
+            media_image_path: cfgMediaImagePath.value.trim() || './media',
+            search_tab: cfgSearchTab ? cfgSearchTab.value : 'live',
+            max_thread_replies: cfgMaxThreadReplies ? parseInt(cfgMaxThreadReplies.value, 10) : 8,
+            max_thread_likes: cfgMaxThreadLikes ? parseInt(cfgMaxThreadLikes.value, 10) : 150,
+            min_thread_likes: cfgMinThreadLikes ? parseInt(cfgMinThreadLikes.value, 10) : 0,
+            filter_out_replies: cfgFilterOutReplies ? cfgFilterOutReplies.checked : true,
+            skip_verified_orgs: cfgSkipVerifiedOrgs ? cfgSkipVerifiedOrgs.checked : true
         };
 
         if (cfgOpenAIKey.value.trim()) {
@@ -392,6 +419,77 @@ document.addEventListener('DOMContentLoaded', () => {
             btnRunSimulation.disabled = false;
         }
     });
+
+    // Live Sweet-Spot & Anti-Spam Scanner
+    if (btnRunSweetSpotScan) {
+        btnRunSweetSpotScan.addEventListener('click', async () => {
+            const kw = (sweetSpotKeyword.value || 'crypto').trim();
+            const maxR = parseInt(sweetSpotMaxResults.value || '5', 10);
+
+            btnRunSweetSpotScan.disabled = true;
+            sweetSpotScanLoading.style.display = 'block';
+            sweetSpotResultsContainer.innerHTML = '';
+            showToast(`Scanning 𝕏 Live feed for "${kw}"...`);
+
+            try {
+                const res = await fetch('/api/test/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ keyword: kw, max_results: maxR })
+                });
+
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    sweetSpotResultsContainer.innerHTML = `<div class="empty-state" style="color: var(--accent-red); padding: 24px;">❌ Scan failed: ${err.detail || 'Could not connect to browser session. Ensure valid X_AUTH_TOKEN.'}</div>`;
+                    return;
+                }
+
+                const data = await res.json();
+                const posts = data.posts || [];
+
+                if (posts.length === 0) {
+                    sweetSpotResultsContainer.innerHTML = `<div class="empty-state" style="padding: 24px; color: var(--text-muted);">No uncrowded posts found on this scan pass for "${kw}". Try another keyword or scan again.</div>`;
+                    return;
+                }
+
+                sweetSpotResultsContainer.innerHTML = `
+                    <div style="margin-bottom: 12px; font-size: 0.85rem; color: var(--accent-cyan); display: flex; justify-content: space-between; align-items: center;">
+                        <span>Discovered <strong>${posts.length}</strong> sweet-spot discussions on <strong>${(data.search_tab || 'live').toUpperCase()}</strong> feed (replies &le; ${data.max_thread_replies})</span>
+                        <span style="font-size: 0.78rem; color: var(--text-muted);">Zero spam fold suppression</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        ${posts.map((p, i) => `
+                            <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px 16px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <div style="font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+                                        <span>@${p.author}</span>
+                                        <span class="badge ${p.is_sweet_spot ? 'badge-success' : 'badge-dry'}" style="font-size: 0.72rem; padding: 2px 8px; border-radius: 6px;">${p.badge_text}</span>
+                                    </div>
+                                    <div style="font-size: 0.78rem; color: var(--text-secondary); display: flex; gap: 12px; align-items: center;">
+                                        <span>💬 <strong>${p.reply_count}</strong> replies</span>
+                                        <span>❤️ <strong>${p.like_count}</strong> likes</span>
+                                        <a href="${p.url}" target="_blank" style="color: var(--accent-cyan); text-decoration: none; font-weight: 600;">View on 𝕏 &rarr;</a>
+                                    </div>
+                                </div>
+                                <div style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 10px; line-height: 1.4;">
+                                    "${p.content}"
+                                </div>
+                                <div style="background: rgba(0, 240, 144, 0.06); border-left: 3px solid var(--accent-emerald); padding: 8px 12px; border-radius: 4px; font-size: 0.84rem; color: var(--accent-emerald);">
+                                    <strong>Preview Comment:</strong> "${p.sample_comment}"
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                showToast(`Scan complete: ${posts.length} sweet-spot discussions found!`);
+            } catch (err) {
+                sweetSpotResultsContainer.innerHTML = `<div class="empty-state" style="color: var(--accent-red); padding: 24px;">❌ Scan error: ${err.message}</div>`;
+            } finally {
+                sweetSpotScanLoading.style.display = 'none';
+                btnRunSweetSpotScan.disabled = false;
+            }
+        });
+    }
 
     // Console Logs
     async function fetchLogs() {

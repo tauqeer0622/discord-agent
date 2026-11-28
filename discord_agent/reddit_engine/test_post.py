@@ -1,51 +1,40 @@
 import os
 import sys
-import argparse
 
-# Resolve package paths
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from reddit_engine.config import config
-from reddit_engine.browser_controller import controller
 from reddit_engine.engine import engine
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Test Reddit Card Post")
-    parser.add_argument("--sub", type=str, default="test", help="Target subreddit (default: 'test')")
-    parser.add_argument("--dry-run", action="store_true", help="Simulate post without submitting")
-    parser.add_argument("--image", type=str, default=None, help="Custom image path (optional)")
-    args = parser.parse_args()
-
     print("=" * 60)
-    print("  Reddit Engine Post Test")
+    print("  Reddit BR Axis Engine: Discussion Commenting Test")
     print("=" * 60)
-    print(f"Target Subreddit: r/{args.sub}")
-    print(f"Mode: {'DRY RUN' if args.dry_run else 'LIVE SUBMISSION'}")
 
-    img_path = args.image or engine._get_latest_market_card()
-    if not img_path:
-        print("❌ No market card found to test. Please ensure x_engine/media has generated images.")
-        return
+    sample_post = "Looking at SPY and QQQ technical analysis for tomorrow. Volatility has been wild. Are you watching the 4H support levels or waiting for the daily close?"
+    author = "TradingTester99"
+    keyword = "SPY trading"
+    target_sub = "stocks"
 
-    print(f"Image Card: {img_path}")
-    title = engine._format_post_title()
-    print(f"Title: {title}")
-    print()
+    print(f"Target Subreddit: r/{target_sub}")
+    print(f"Target Discussion Author: u/{author}")
+    print(f"Target Keyword: {keyword}")
+    print(f"Discussion Snippet: \"{sample_post}\"")
+    print("\nExecuting dry run test...")
 
-    res = controller.post_image_to_subreddit(
-        subreddit=args.sub,
-        title=title,
-        image_path=img_path,
-        first_comment=config.first_comment_cta,
-        dry_run=args.dry_run
+    res = engine.comment_single_discussion(
+        target_subreddit=target_sub,
+        post_text=sample_post,
+        author=author,
+        keyword=keyword,
+        dry_run=True
     )
-
-    print()
-    print("=" * 60)
-    print(f"Result: {res}")
-    print("=" * 60)
-    controller.stop()
+    print("\nResult:", res)
 
 
 if __name__ == "__main__":

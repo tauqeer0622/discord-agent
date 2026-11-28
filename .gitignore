@@ -53,4 +53,16 @@ htmlcov/
 *.swp
 tmp/
 /*.jpg
-!discord_agent/x_engine/templates/*.jpg
+!discord_agent/x_engine/templates/*.jpg
+
+# Debug Screenshots
+*.png
+
+# Browser Profiles & Session Caches
+*_browser_profile/
+browser_data/
+*.session
+*.session-journal
+*.db-wal
+*.db-shm
+

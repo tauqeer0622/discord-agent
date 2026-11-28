@@ -11,13 +11,15 @@ DB_PATH = os.path.join(DB_DIR, "automation.db")
 
 def get_connection() -> sqlite3.Connection:
     os.makedirs(DB_DIR, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=10.0)
     conn.row_factory = sqlite3.Row
     return conn
 
 def init_db():
     conn = get_connection()
     cursor = conn.cursor()
+    cursor.execute("PRAGMA journal_mode = WAL")
+    cursor.execute("PRAGMA busy_timeout = 5000")
     
     # Processed tweets table
     cursor.execute("""
@@ -42,10 +44,15 @@ def init_db():
             mode TEXT,
             status TEXT,
             error_message TEXT,
+            image_attached INTEGER DEFAULT 1,
             posted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (tweet_id) REFERENCES posts(tweet_id)
         )
     """)
+    try:
+        cursor.execute("ALTER TABLE comments ADD COLUMN image_attached INTEGER DEFAULT 1")
+    except Exception:
+        pass
 
     # System activity logs
     cursor.execute("""
@@ -118,15 +125,32 @@ def update_post_status(tweet_id: str, status: str):
     conn.commit()
     conn.close()
 
-def save_comment(tweet_id: str, author: str, reply_text: str, mode: str, status: str, error_message: Optional[str] = None):
+def save_comment(tweet_id: str, author: str, reply_text: str, mode: str, status: str, error_message: Optional[str] = None, image_attached: int = 1):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("""
-        INSERT INTO comments (tweet_id, author, reply_text, mode, status, error_message, posted_at)
-        VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-    """, (tweet_id, author, reply_text, mode, status, error_message))
+        INSERT INTO comments (tweet_id, author, reply_text, mode, status, error_message, image_attached, posted_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+    """, (tweet_id, author, reply_text, mode, status, error_message, image_attached))
     conn.commit()
     conn.close()
+
+def get_consecutive_image_comments_count() -> int:
+    """Returns how many successful comments with image have been posted since the last text-only comment."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            SELECT COUNT(*) FROM comments 
+            WHERE status = 'success' 
+            AND id > COALESCE((SELECT MAX(id) FROM comments WHERE status = 'success' AND image_attached = 0), 0)
+        """)
+        row = cursor.fetchone()
+        return row[0] if row else 0
+    except Exception:
+        return 0
+    finally:
+        conn.close()
 
 def get_daily_comment_count() -> int:
     conn = get_connection()
@@ -228,6 +252,7 @@ def get_recent_logs(limit: int = 60) -> List[Dict[str, Any]]:
     cursor.execute("SELECT * FROM logs ORDER BY created_at DESC LIMIT ?", (limit,))
     rows = [dict(row) for row in cursor.fetchall()]
     conn.close()
+    rows.reverse()
     return rows
 
 def get_recent_reply_texts(limit: int = 50) -> List[str]:

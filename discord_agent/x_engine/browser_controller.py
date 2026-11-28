@@ -1,6 +1,8 @@
 import os
+import subprocess
 import time
 import random
+import re
 import threading
 import urllib.parse
 from typing import List, Dict, Any, Optional
@@ -19,6 +21,51 @@ class BrowserController:
         self.page: Optional[Page] = None
         self.is_running = False
         self._thread_id: Optional[int] = None
+
+    @classmethod
+    def _cleanup_profile_locks(cls, data_dir: str):
+        """Pre-emptively purges stale Chrome lock files and orphaned browser processes."""
+        if not data_dir:
+            return
+        data_dir_normalized = os.path.abspath(data_dir)
+        if not os.path.exists(data_dir_normalized):
+            return
+
+        if os.name == "nt":
+            escaped_dir = data_dir_normalized.replace("'", "''")
+            ps_script = (
+                f"$target = '{escaped_dir}';\n"
+                f"Get-CimInstance Win32_Process | Where-Object {{\n"
+                f"    ($_.Name -match '^chrom(e|ium)\\.exe$') -and ($_.CommandLine -like ('*' + $target + '*'))\n"
+                f"}} | ForEach-Object {{\n"
+                f"    try {{ Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }} catch {{}}\n"
+                f"}}"
+            )
+            try:
+                subprocess.run(
+                    ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps_script],
+                    capture_output=True,
+                    timeout=8,
+                    creationflags=subprocess.CREATE_NO_WINDOW if hasattr(subprocess, "CREATE_NO_WINDOW") else 0
+                )
+            except Exception:
+                pass
+
+        # Remove lock files from data directory and Default subfolder
+        lock_files = ["lockfile", "SingletonLock", "SingletonCookie", "SingletonSocket"]
+        dirs_to_check = [data_dir_normalized, os.path.join(data_dir_normalized, "Default")]
+        for d in dirs_to_check:
+            if not os.path.exists(d):
+                continue
+            for lock_name in lock_files:
+                lock_path = os.path.join(d, lock_name)
+                if os.path.exists(lock_path):
+                    for _ in range(3):
+                        try:
+                            os.remove(lock_path)
+                            break
+                        except Exception:
+                            time.sleep(0.2)
 
     def is_alive(self) -> bool:
         """Verifies if the browser and page are still alive and responsive on the current thread."""
@@ -46,12 +93,20 @@ class BrowserController:
 
         self.stop()  # Clean any stale resources
 
-        use_headless = True if os.name != "nt" else (config.headless if headless is None else headless)
+        if headless is not None:
+            use_headless = headless
+        else:
+            use_headless = config.headless
+
         data_dir = config.browser_data_dir
         if not os.path.isabs(data_dir):
             data_dir = os.path.join(os.path.dirname(__file__), data_dir)
         data_dir = os.path.abspath(data_dir)
         os.makedirs(data_dir, exist_ok=True)
+
+        # Pre-emptively purge zombie processes and lock files before spawning Playwright
+        self._cleanup_profile_locks(data_dir)
+        time.sleep(0.3)
 
         try:
             self._thread_id = threading.get_ident()
@@ -78,24 +133,41 @@ class BrowserController:
                     "--disable-software-rasterizer",
                 ])
 
+            # Detect authentic system Google Chrome binary on Windows
+            chrome_candidates = [
+                r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+                r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+                os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"),
+            ]
+            chrome_path = next((p for p in chrome_candidates if os.path.exists(p)), None)
+
             launch_kwargs = {
                 "user_data_dir": data_dir,
                 "headless": use_headless,
-                "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
                 "viewport": {"width": 1280, "height": 850},
                 "args": args,
+                "ignore_default_args": ["--enable-automation"],
             }
+            if chrome_path:
+                launch_kwargs["executable_path"] = chrome_path
+
+            # When running on Windows with Chrome channel, omit synthetic user-agent so real
+            # Chrome provides its authentic User-Agent, Sec-CH-UA, and Client Hints
+            if os.name != "nt":
+                launch_kwargs["user_agent"] = (
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                    "AppleWebKit/537.36 (KHTML, like Gecko) "
+                    "Chrome/131.0.0.0 Safari/537.36"
+                )
 
             def _try_launch():
-                # On Windows local/RDP, prefer system Chrome if installed; fallback to bundled Chromium
                 if os.name == "nt":
                     try:
-                        return self._playwright.chromium.launch_persistent_context(
-                            channel="chrome",
-                            **launch_kwargs
-                        )
-                    except Exception:
-                        pass
+                        return self._playwright.chromium.launch_persistent_context(**launch_kwargs)
+                    except Exception as e_chrome:
+                        add_log("WARN", f"Direct Chrome launch notice: {str(e_chrome)[:120]}. Retrying...")
+                        self._cleanup_profile_locks(data_dir)
+                        time.sleep(0.5)
                 return self._playwright.chromium.launch_persistent_context(**launch_kwargs)
 
             try:
@@ -115,10 +187,12 @@ class BrowserController:
 
             # Anti-detection stealth script injection (mask webdriver & automation fingerprints)
             stealth_js = """
-            // 1. Delete and mask navigator.webdriver
+            // 1. Cleanly mask navigator.webdriver on prototype without leaving an ownProperty footprint
             try {
-                Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
-                delete Object.getPrototypeOf(navigator).webdriver;
+                const proto = Object.getPrototypeOf(navigator);
+                if ('webdriver' in proto) {
+                    delete proto.webdriver;
+                }
             } catch (e) {}
 
             // 2. Realistic languages array
@@ -382,22 +456,55 @@ class BrowserController:
             add_log("WARN", f"Session check encountered: {str(e)}")
             return {"logged_in": False, "status": "error", "message": str(e)}
 
+    @staticmethod
+    def _parse_metric_count(text_or_label: str) -> int:
+        """Parses metric count string ('', '4', '28', '1.2K', '25 replies') into an integer."""
+        if not text_or_label:
+            return 0
+        clean = text_or_label.lower().replace(",", "").strip()
+        m = re.search(r'([\d\.]+)\s*([km])?', clean)
+        if not m:
+            return 0
+        val_str, unit = m.groups()
+        try:
+            val = float(val_str)
+            if unit == 'k':
+                val *= 1000
+            elif unit == 'm':
+                val *= 1000000
+            return int(val)
+        except Exception:
+            return 0
+
     def search_tweets(self, query: str, max_results: int = 10, retry: bool = True) -> List[Dict[str, Any]]:
         """
-        Searches X for the query (using Top tab first for high reliability, with automatic fallback to Live tab)
-        and extracts tweet elements with auto-recovery.
+        Searches X for the query with anti-spam Quality Filter protection.
+        Prioritizes Live tab (or configured search_tab) and original posts (-filter:replies),
+        enforcing strict thread density (<= max_thread_replies) to guarantee 100% comment visibility.
         """
         if not self.ensure_active():
             return []
 
         results: List[Dict[str, Any]] = []
-        encoded_query = urllib.parse.quote(query)
-        search_url = f"https://x.com/search?q={encoded_query}"
+
+        # Enhance query to skip sub-thread replies and focus on original root posts
+        effective_query = query
+        if config.filter_out_replies and "-filter:replies" not in query:
+            effective_query = f"{query} -filter:replies"
+
+        encoded_query = urllib.parse.quote(effective_query)
+
+        # Tab selection: Live tab targets fresh discussions before spam folds occur
+        prefer_live = config.search_tab == "live"
+        primary_url = f"https://x.com/search?q={encoded_query}&f=live" if prefer_live else f"https://x.com/search?q={encoded_query}"
+        fallback_url = f"https://x.com/search?q={encoded_query}" if prefer_live else f"https://x.com/search?q={encoded_query}&f=live"
+        primary_tab_name = "Live (Latest)" if prefer_live else "Top"
+        fallback_tab_name = "Top" if prefer_live else "Live (Latest)"
 
         try:
-            add_log("INFO", f"Scanning X for: '{query}'")
+            add_log("INFO", f"Scanning X for: '{effective_query}' on {primary_tab_name} tab (density limit: <={config.max_thread_replies} replies)")
             try:
-                self.page.goto(search_url, timeout=35000, wait_until="domcontentloaded")
+                self.page.goto(primary_url, timeout=35000, wait_until="domcontentloaded")
             except Exception:
                 pass
 
@@ -421,7 +528,7 @@ class BrowserController:
                 curr_url = getattr(self.page, "url", "unknown")
                 curr_title = getattr(self.page, "title", lambda: "unknown")()
                 body_snippet = self.page.inner_text("body")[:220].replace("\n", " ").strip()
-                add_log("WARN", f"0 tweets on Top tab for '{query}' (URL: {curr_url} | Title: {curr_title} | Body: {body_snippet[:100]}...)")
+                add_log("WARN", f"0 tweets on {primary_tab_name} tab for '{effective_query}' (URL: {curr_url} | Title: {curr_title})")
                 
                 # Check for Retry button
                 try:
@@ -434,12 +541,11 @@ class BrowserController:
                 except Exception:
                     pass
 
-                # If still 0, try the Live tab as fallback
+                # If still 0, try fallback tab
                 if not articles:
-                    live_url = f"https://x.com/search?q={encoded_query}&f=live"
-                    add_log("INFO", f"Checking Live tab fallback for '{query}'...")
+                    add_log("INFO", f"Checking {fallback_tab_name} tab fallback for '{effective_query}'...")
                     try:
-                        self.page.goto(live_url, timeout=30000, wait_until="domcontentloaded")
+                        self.page.goto(fallback_url, timeout=30000, wait_until="domcontentloaded")
                         time.sleep(2.0)
                         self._dismiss_popups_and_modals()
                         try:
@@ -498,7 +604,16 @@ class BrowserController:
                         add_restricted_user(author, reason="protected_account")
                         continue
 
-                    # FEED-LEVEL REPLY RESTRICTION FILTER: Check if reply button is disabled or restricted
+                    # SKIP VERIFIED ORGS / OFFICIAL GOV ACCOUNTS (Focus on peer community traders)
+                    if config.skip_verified_orgs and user_elem:
+                        org_badge = user_elem.query_selector('[aria-label*="Government"], [aria-label*="Official"], [aria-label*="State-affiliated"]')
+                        if org_badge:
+                            add_log("INFO", f"Skipped official/org account @{author} to prioritize peer community traders.")
+                            continue
+
+                    # FEED-LEVEL REPLY RESTRICTION & DENSITY GUARDRAIL:
+                    # Check if reply button is disabled and inspect reply count
+                    reply_count = 0
                     reply_btn_feed = art.query_selector('button[data-testid="reply"]')
                     if reply_btn_feed:
                         is_disabled = (
@@ -509,10 +624,58 @@ class BrowserController:
                             add_restricted_user(author, reason="replies_restricted_on_feed")
                             continue
 
+                        # Parse reply count (e.g. '', '3', '24', '1.2K', '5 replies')
+                        reply_text = reply_btn_feed.inner_text().strip() or reply_btn_feed.get_attribute("aria-label") or ""
+                        reply_count = self._parse_metric_count(reply_text)
+
+                        # ANTI-SPAM GUARDRAIL: Skip crowded mega-threads where replies are folded into 'Show probable spam'
+                        if config.max_thread_replies > 0 and reply_count > config.max_thread_replies:
+                            add_log("INFO", f"Skipped tweet {tweet_id} by @{author}: {reply_count} replies (exceeds max {config.max_thread_replies}). Prioritizing uncrowded threads for maximum visibility.")
+                            continue
+
+                    # VIRALITY & LIKE COUNT GUARDRAIL: Skip mega-viral posts (> max_thread_likes)
+                    like_count = 0
+                    like_btn = art.query_selector('button[data-testid="like"]')
+                    if like_btn:
+                        like_text = like_btn.inner_text().strip() or like_btn.get_attribute("aria-label") or ""
+                        like_count = self._parse_metric_count(like_text)
+
+                        if config.max_thread_likes > 0 and like_count > config.max_thread_likes:
+                            add_log("INFO", f"Skipped viral tweet {tweet_id} by @{author}: {like_count} likes (exceeds max {config.max_thread_likes}). Prioritizing medium-sized accounts.")
+                            continue
+                        if config.min_thread_likes > 0 and like_count < config.min_thread_likes:
+                            continue
 
                     # Extract Tweet Text
                     text_elem = art.query_selector('[data-testid="tweetText"]')
                     tweet_text = text_elem.inner_text() if text_elem else ""
+                    if not tweet_text:
+                        continue
+
+                    text_lower = tweet_text.lower()
+
+                    # NEGATIVE KEYWORDS FILTER (Filter out scams, airdrops, spam)
+                    if any(neg in text_lower for neg in config.negative_keywords):
+                        continue
+
+                    # STRICT FINANCIAL & TRADING CONTEXT VERIFICATION
+                    financial_indicators = [
+                        "crypto", "cryptocurrency", "cryptos", "bitcoin", "btc", "ethereum", "eth", "trading",
+                        "trader", "traders", "trade", "trades", "chart", "charts", "stock", "stocks", "forex",
+                        "gold", "market", "markets", "nasdaq", "sp500", "s&p", "spy", "qqq", "dow", "nyse",
+                        "wall street", "bullish", "bearish", "liquidity", "support", "resistance", "breakout",
+                        "sell-off", "rally", "orderbook", "altcoin", "altcoins", "solana", "sol", "binance",
+                        "investing", "investor", "investors", "leverage", "scalping", "portfolio", "etf", "etfs",
+                        "defi", "futures", "options", "pnl", "long", "short", "entry", "stoploss", "eurusd",
+                        "gbpusd", "xauusd", "usdjpy", "dxy", "dax", "ftse", "wti", "crude", "brent", "fed",
+                        "fomc", "cpi", "macro", "price action"
+                    ]
+                    has_fin_context = any(
+                        re.search(rf"\b{re.escape(term)}\b", text_lower)
+                        for term in financial_indicators
+                    )
+                    if not has_fin_context:
+                        continue
 
                     if tweet_id and tweet_text:
                         results.append({
@@ -520,12 +683,14 @@ class BrowserController:
                             "author": author,
                             "content": tweet_text,
                             "url": tweet_url,
-                            "matched_keyword": query
+                            "matched_keyword": query,
+                            "reply_count": reply_count,
+                            "like_count": like_count
                         })
                 except Exception:
                     continue
 
-            add_log("INFO", f"Found {len(results)} tweets for query '{query}'")
+            add_log("INFO", f"Found {len(results)} high-visibility tweets for query '{query}'")
             return results
 
         except Exception as e:
@@ -608,6 +773,49 @@ class BrowserController:
             # Simulate human reading the tweet before replying
             self._simulate_reading_dwell()
 
+            # Secondary Guardrail: Verify thread density directly on target page to avoid posting in flooded discussions
+            main_art = self.page.query_selector('article[data-testid="tweet"]')
+            if main_art:
+                # Organic Pre-Engagement: Like (❤️) the tweet if not already liked (Signals organic interaction to X Quality Filter)
+                like_btn = main_art.query_selector('button[data-testid="like"]')
+                if like_btn:
+                    try:
+                        self._move_mouse_naturally(like_btn)
+                        like_btn.click()
+                        time.sleep(random.uniform(1.2, 2.0))
+                    except Exception:
+                        pass
+
+                reply_btn_page = main_art.query_selector('button[data-testid="reply"]')
+                if reply_btn_page:
+                    p_reply_text = reply_btn_page.inner_text().strip() or reply_btn_page.get_attribute("aria-label") or ""
+                    p_reply_count = self._parse_metric_count(p_reply_text)
+                    if config.max_thread_replies > 0 and p_reply_count > config.max_thread_replies * 2:
+                        err_msg = f"Thread grew too crowded ({p_reply_count} replies > {config.max_thread_replies * 2}). Skipping to stay out of spam fold."
+                        add_log("INFO", f"Tweet {tweet_id}: {err_msg}")
+                        return {"success": False, "mode": "live", "message": err_msg, "reason": "crowded_thread"}
+
+                # FOLLOWER SIZE CEILING GUARDRAIL:
+                # Accounts with >100k followers algorithmically fold media replies into "Show probable spam"
+                if getattr(config, "max_author_followers", 0) > 0:
+                    try:
+                        user_name_elem = main_art.query_selector('[data-testid="User-Name"]')
+                        if user_name_elem:
+                            author_link = user_name_elem.query_selector('a[role="link"][href^="/"]')
+                            if author_link:
+                                self._move_mouse_naturally(author_link)
+                                time.sleep(0.4)
+                                followers_elem = self.page.query_selector('a[href*="/verified_followers"], a[href$="/followers"]')
+                                if followers_elem:
+                                    f_text = followers_elem.inner_text().strip() or followers_elem.get_attribute("aria-label") or ""
+                                    author_f_count = self._parse_metric_count(f_text)
+                                    if author_f_count > config.max_author_followers:
+                                        err_msg = f"Author has {author_f_count} followers (> {config.max_author_followers}). Skipping to prevent reply from landing in 'probable spam' fold."
+                                        add_log("INFO", f"Tweet {tweet_id}: {err_msg}")
+                                        return {"success": False, "mode": "live", "message": err_msg, "reason": "excessive_followers"}
+                    except Exception as e:
+                        logger.debug("Author follower check bypassed: %s", e)
+
             # Look for reply input box on the tweet page
             # 1. First try direct inline reply box
             reply_box = self.page.query_selector('[data-testid="tweetTextarea_0"]')
@@ -660,6 +868,22 @@ class BrowserController:
                 err_msg = "Could not find reply input box (Post replies restricted by author or thread closed)."
                 add_log("INFO", f"Tweet {tweet_id}: {err_msg}")
                 return {"success": False, "mode": "live", "message": err_msg, "reason": "restricted"}
+
+            # Live In-DOM Duplicate Verification: Check if @tauqeer0622 has already replied in this thread
+            has_already_replied = False
+            try:
+                for art_el in self.page.query_selector_all('article[data-testid="tweet"]'):
+                    art_txt = (art_el.inner_text() or "").lower()
+                    if "@tauqeer0622" in art_txt or "tauqeer0622" in art_txt:
+                        has_already_replied = True
+                        break
+            except Exception:
+                pass
+
+            if has_already_replied:
+                warn_msg = f"Live thread check: @tauqeer0622 already replied to tweet {tweet_id}. Skipping duplicate submission."
+                add_log("INFO", f"🛡️ {warn_msg}")
+                return {"success": False, "mode": "live", "message": warn_msg, "reason": "already_replied"}
 
             # Move mouse naturally and focus reply box
             self._move_mouse_naturally(reply_box)

@@ -7,7 +7,8 @@ try:
     from .database import (
         is_tweet_processed, save_post, update_post_status,
         save_comment, get_daily_comment_count, add_log,
-        is_user_restricted, has_replied_to_author_recently
+        is_user_restricted, has_replied_to_author_recently,
+        get_consecutive_image_comments_count
     )
     from .comment_generator import generator
     from .browser_controller import browser_controller
@@ -17,7 +18,8 @@ except (ImportError, ValueError):
     from database import (
         is_tweet_processed, save_post, update_post_status,
         save_comment, get_daily_comment_count, add_log,
-        is_user_restricted, has_replied_to_author_recently
+        is_user_restricted, has_replied_to_author_recently,
+        get_consecutive_image_comments_count
     )
     from comment_generator import generator
     from browser_controller import browser_controller
@@ -185,13 +187,26 @@ class AutomationEngine:
 
                             # Record discovered post
                             save_post(tweet_id, author, content, keyword, url, status="scanned")
+                            rep_cnt = post.get("reply_count", 0)
+                            like_cnt = post.get("like_count", 0)
+                            add_log("INFO", f"Targeting uncrowded discussion {tweet_id} by @{author} ({rep_cnt} replies, {like_cnt} likes) to guarantee top comment visibility.")
 
                             # Generate contextual comment
                             self.current_activity = f"Generating contextual reply for @{author}..."
                             reply_text = generator.generate(content, author, keyword)
 
-                            # Post or dry-run reply (with optional attached image)
-                            image_path = get_media_image_to_post()
+                            # 5:1 Image-to-Text Cadence: after config.image_ratio_cadence image comments, post 1 text-only comment
+                            should_attach_image = False
+                            if config.attach_image:
+                                consecutive_images = get_consecutive_image_comments_count()
+                                if consecutive_images < config.image_ratio_cadence:
+                                    should_attach_image = True
+                                    add_log("DEBUG", f"[5:1 Cadence] Attaching market card #{consecutive_images + 1} of {config.image_ratio_cadence}")
+                                else:
+                                    should_attach_image = False
+                                    add_log("INFO", f"🛡️ [5:1 Cadence] Reached {config.image_ratio_cadence} consecutive image comments. Posting text-only comment to protect X quality score.")
+
+                            image_path = get_media_image_to_post() if should_attach_image else None
                             self.current_activity = f"Replying to @{author} ({'DRY RUN' if config.dry_run else 'LIVE'})..."
                             result = browser_controller.post_reply(
                                 tweet_id=tweet_id,
@@ -204,8 +219,9 @@ class AutomationEngine:
                             status = "success" if result["success"] else ("restricted" if result.get("reason") == "restricted" else "failed")
                             mode = "dry_run" if config.dry_run else "live"
                             error_msg = result.get("message") if not result["success"] else None
+                            was_image_used = 1 if (result.get("image_attached") or (image_path and result["success"])) else 0
 
-                            save_comment(tweet_id, author, reply_text, mode, status, error_msg)
+                            save_comment(tweet_id, author, reply_text, mode, status, error_msg, image_attached=was_image_used)
                             update_post_status(tweet_id, status="replied" if result["success"] else status)
 
                             if result.get("error_type") in ("ACCOUNT_SUSPENDED", "ACCOUNT_CHALLENGE"):

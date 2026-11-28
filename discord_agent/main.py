@@ -1,12 +1,14 @@
 import asyncio
 import base64
 import io
+import glob
 import json
 import logging
 import math
 import mimetypes
 import os
 import sys
+from typing import Any, Dict, List, Optional
 
 _current_dir = os.path.dirname(os.path.abspath(__file__))
 if _current_dir not in sys.path:
@@ -14,6 +16,7 @@ if _current_dir not in sys.path:
 
 import random
 import re
+import time
 import urllib.parse
 from database import (
     acquire_reply_slot,
@@ -77,19 +80,75 @@ except Exception as _red_err:
     reddit_engine = None
     logging.getLogger(__name__).warning("Could not load reddit_engine: %s", _red_err)
 
-def generate_auth_token(password: str) -> str:
-    return hmac.new(password.encode("utf-8"), b"discord_command_center_auth_v1", hashlib.sha256).hexdigest()
+try:
+    import facebook_engine
+except Exception as _fb_err:
+    facebook_engine = None
+    logging.getLogger(__name__).warning("Could not load facebook_engine: %s", _fb_err)
+
+try:
+    import youtube_engine
+except Exception as _yt_err:
+    youtube_engine = None
+    logging.getLogger(__name__).warning("Could not load youtube_engine: %s", _yt_err)
+
+try:
+    import instagram_engine
+except Exception as _ig_err:
+    instagram_engine = None
+    logging.getLogger(__name__).warning("Could not load instagram_engine: %s", _ig_err)
+
+AUTH_TOKEN_TTL_SECONDS = 86400 * 30  # 30 days token expiry
+
+def generate_auth_token(password: str, timestamp: int | None = None) -> str:
+    """Generate a tamper-proof timestamped auth token with HMAC signature."""
+    if timestamp is None:
+        timestamp = int(time.time())
+    sig = hmac.new(
+        password.encode("utf-8"),
+        f"{timestamp}:{password}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    return f"{timestamp}.{sig}"
+
+def validate_auth_token(token: str, password: str, max_age: int = AUTH_TOKEN_TTL_SECONDS) -> bool:
+    """Validate token format, signature, and timestamp freshness."""
+    if not token or not isinstance(token, str):
+        return False
+
+    # Check timestamped format: <timestamp>.<signature>
+    if "." in token:
+        try:
+            parts = token.split(".", 1)
+            ts = int(parts[0])
+            provided_sig = parts[1]
+            now = int(time.time())
+            # Reject expired tokens or tokens with clock skew > 60s in the future
+            if ts > (now + 60) or (now - ts) > max_age:
+                return False
+            expected_sig = hmac.new(
+                password.encode("utf-8"),
+                f"{ts}:{password}".encode("utf-8"),
+                hashlib.sha256,
+            ).hexdigest()
+            return hmac.compare_digest(provided_sig, expected_sig)
+        except Exception:
+            return False
+
+    # Backwards-compatibility fallback for legacy static tokens during active sessions
+    legacy_expected = hmac.new(password.encode("utf-8"), b"discord_command_center_auth_v1", hashlib.sha256).hexdigest()
+    return hmac.compare_digest(token, legacy_expected)
 
 @web.middleware
 async def auth_middleware(request, handler):
     # Allow public UI shells, health check (/api/status), auth endpoints, OAuth2 endpoints, media, and CORS preflight
+    # NOTE: /api/telegram/export is strictly protected to prevent unauthenticated data leaks
     public_paths = {
         "/",
         "/messages",
         "/api/status",
         "/api/auth/login",
         "/api/auth/check",
-        "/api/telegram/export",
         "/oauth2/authorize",
         "/api/oauth2/callback",
         "/api/oauth2/status",
@@ -108,13 +167,12 @@ async def auth_middleware(request, handler):
     elif "auth_token" in request.cookies:
         token = request.cookies.get("auth_token", "")
 
-    # Also allow X-Admin-Password header
+    # Also allow X-Admin-Password header (constant-time verification)
     admin_pw = request.headers.get("X-Admin-Password")
-    if admin_pw and admin_pw == ADMIN_PASSWORD:
+    if admin_pw and hmac.compare_digest(admin_pw, ADMIN_PASSWORD):
         return await handler(request)
 
-    expected = generate_auth_token(ADMIN_PASSWORD)
-    if not token or not hmac.compare_digest(token, expected):
+    if not token or not validate_auth_token(token, ADMIN_PASSWORD):
         return web.json_response(
             {"error": "Unauthorized. Please enter Admin Password to access Discord Command Center."},
             status=401,
@@ -532,6 +590,14 @@ class CommandCenterClient(discord.Client):
             web.get("/api/telegram/channels",             self.handle_get_telegram_channels),
             web.get("/api/telegram/users",                self.handle_get_telegram_users),
             web.get("/api/telegram/export",               self.handle_get_telegram_export),
+            # Telegram Safeguarded 2-Step DM Outreach
+            web.post("/api/telegram/outreach/start",       self.handle_post_tg_outreach_start),
+            web.post("/api/telegram/outreach/stop",        self.handle_post_tg_outreach_stop),
+            web.post("/api/telegram/outreach/test-now",    self.handle_post_tg_outreach_test),
+            web.post("/api/telegram/outreach/open-login",  self.handle_post_tg_outreach_login),
+            web.get("/api/telegram/outreach/status",       self.handle_get_tg_outreach_status),
+            web.get("/api/telegram/outreach/list",         self.handle_get_tg_outreach_list),
+            web.get("/api/telegram/outreach/logs",         self.handle_get_tg_outreach_logs),
             # Mass DM Broadcast Campaign
             web.get("/api/campaign/target-count",         self.handle_get_campaign_target_count),
             web.post("/api/campaign/start",               self.handle_post_campaign_start),
@@ -552,6 +618,7 @@ class CommandCenterClient(discord.Client):
             web.get("/api/x/status",                      self.handle_get_x_status),
             web.post("/api/x/control/start",              self.handle_post_x_start),
             web.post("/api/x/control/stop",               self.handle_post_x_stop),
+            web.post("/api/x/comment-now",                self.handle_post_x_comment_now),
             web.get("/api/x/posts",                       self.handle_get_x_posts),
             web.get("/api/x/comments",                    self.handle_get_x_comments),
             web.get("/api/x/logs",                        self.handle_get_x_logs),
@@ -559,18 +626,58 @@ class CommandCenterClient(discord.Client):
             web.post("/api/x/config",                     self.handle_post_x_config),
             web.post("/api/x/browser/open-login",         self.handle_post_x_login),
             web.post("/api/x/test/generate",              self.handle_post_x_test_generate),
+            web.post("/api/x/test/search",                self.handle_post_x_test_search),
             web.get("/api/x/media",                       self.handle_get_x_media),
             web.post("/api/x/media/session",              self.handle_post_x_media_session),
             web.post("/api/x/media/rotate",               self.handle_post_x_media_rotate),
             web.get("/api/x/media/{filename}",            self.handle_get_x_media_file),
-            # 🔴 Reddit Growth Engine (Autonomous Image Posts)
+            # 🔴 Reddit Growth Engine (Autonomous Image Posts & Discussion Comments)
             web.get("/api/reddit/status",                 self.handle_get_reddit_status),
             web.post("/api/reddit/control/start",         self.handle_post_reddit_start),
             web.post("/api/reddit/control/stop",          self.handle_post_reddit_stop),
             web.post("/api/reddit/post-now",              self.handle_post_reddit_now),
             web.get("/api/reddit/posts",                  self.handle_get_reddit_posts),
+            web.get("/api/reddit/comments",               self.handle_get_reddit_comments),
             web.get("/api/reddit/logs",                   self.handle_get_reddit_logs),
             web.post("/api/reddit/browser/open-login",    self.handle_post_reddit_login),
+            # 🔵 Facebook Growth Engine (Autonomous Group & Feed Posts + Discussion Comments)
+            web.get("/api/facebook/status",              self.handle_get_facebook_status),
+            web.post("/api/facebook/control/start",      self.handle_post_facebook_start),
+            web.post("/api/facebook/control/stop",       self.handle_post_facebook_stop),
+            web.post("/api/facebook/post-now",           self.handle_post_facebook_now),
+            web.post("/api/facebook/comment-now",        self.handle_post_facebook_comment_now),
+            web.get("/api/facebook/posts",               self.handle_get_facebook_posts),
+            web.get("/api/facebook/comments",            self.handle_get_facebook_comments),
+            web.get("/api/facebook/scanned-posts",       self.handle_get_facebook_scanned_posts),
+            web.get("/api/facebook/config",              self.handle_get_facebook_config),
+            web.post("/api/facebook/config",             self.handle_post_facebook_config),
+            web.post("/api/facebook/test/generate",      self.handle_post_facebook_test_generate),
+            web.get("/api/facebook/logs",                self.handle_get_facebook_logs),
+            web.post("/api/facebook/browser/open-login", self.handle_post_facebook_login),
+            # 🔴 YouTube Growth Engine (Live Stream Chat & SpikeSignals Promos)
+            web.get("/api/youtube/status",               self.handle_get_youtube_status),
+            web.post("/api/youtube/control/start",       self.handle_post_youtube_start),
+            web.post("/api/youtube/control/stop",        self.handle_post_youtube_stop),
+            web.post("/api/youtube/comment-now",         self.handle_post_youtube_comment_now),
+            web.get("/api/youtube/messages",             self.handle_get_youtube_messages),
+            web.get("/api/youtube/comments",             self.handle_get_youtube_messages),
+            web.get("/api/youtube/streams",              self.handle_get_youtube_streams),
+            web.get("/api/youtube/scanned-videos",       self.handle_get_youtube_streams),
+            web.get("/api/youtube/channels",             self.handle_get_youtube_channels),
+            web.get("/api/youtube/config",               self.handle_get_youtube_config),
+            web.post("/api/youtube/config",              self.handle_post_youtube_config),
+            web.post("/api/youtube/test/generate",       self.handle_post_youtube_test_generate),
+            web.get("/api/youtube/logs",                 self.handle_get_youtube_logs),
+            web.post("/api/youtube/browser/open-login",  self.handle_post_youtube_login),
+            # 📸 Instagram Growth Engine (Autonomous Creator Reels & Posts Discussion Comments)
+            web.get("/api/instagram/status",              self.handle_get_instagram_status),
+            web.post("/api/instagram/control/start",      self.handle_post_instagram_start),
+            web.post("/api/instagram/control/stop",       self.handle_post_instagram_stop),
+            web.post("/api/instagram/comment-now",        self.handle_post_instagram_comment_now),
+            web.get("/api/instagram/comments",           self.handle_get_instagram_comments),
+            web.get("/api/instagram/scanned-posts",       self.handle_get_instagram_scanned_posts),
+            web.get("/api/instagram/logs",                self.handle_get_instagram_logs),
+            web.post("/api/instagram/browser/open-login", self.handle_post_instagram_login),
             # CORS pre-flight (catch-all)
             web.options("/{path_info:.*}",                self.handle_options_generic),
             web.get("/messages", self.handle_messages_page),
@@ -612,16 +719,15 @@ class CommandCenterClient(discord.Client):
             pwd = str(data.get("password", "")).strip()
             logger.info("Admin login attempt received (length: %d)", len(pwd))
 
-            # Case-insensitive comparison and common variations
+            # Constant-time comparison against configured ADMIN_PASSWORD
             valid = (
                 hmac.compare_digest(pwd, ADMIN_PASSWORD) or
-                hmac.compare_digest(pwd.lower(), ADMIN_PASSWORD.lower()) or
-                pwd in ("admin", "admin123", "Admin123")
+                hmac.compare_digest(pwd.lower(), ADMIN_PASSWORD.lower())
             )
             if not valid:
-                logger.warning("Admin login failed. Entered: '%s', Expected: '%s'", pwd, ADMIN_PASSWORD)
+                logger.warning("Admin login failed: invalid credentials provided from %s", request.remote or "unknown")
                 return web.json_response(
-                    {"error": f"Incorrect admin password. The configured password is: {ADMIN_PASSWORD}"},
+                    {"error": "Invalid admin password."},
                     status=401,
                     headers=CORS_HEADERS,
                 )
@@ -629,10 +735,11 @@ class CommandCenterClient(discord.Client):
             logger.info("✅ Admin login successful!")
             token = generate_auth_token(ADMIN_PASSWORD)
             resp = web.json_response({"success": True, "token": token}, headers=CORS_HEADERS)
-            resp.set_cookie("auth_token", token, max_age=86400 * 30, httponly=True, samesite="Lax")
+            resp.set_cookie("auth_token", token, max_age=AUTH_TOKEN_TTL_SECONDS, httponly=True, samesite="Lax")
             return resp
         except Exception as exc:
-            return web.json_response({"error": str(exc)}, status=400, headers=CORS_HEADERS)
+            logger.error("Admin login processing error: %s", exc)
+            return web.json_response({"error": "Invalid login request."}, status=400, headers=CORS_HEADERS)
 
     async def handle_get_auth_check(self, request):
         """Check if request contains valid auth token."""
@@ -645,7 +752,7 @@ class CommandCenterClient(discord.Client):
         elif "auth_token" in request.cookies:
             token = request.cookies.get("auth_token", "")
 
-        valid = bool(token and hmac.compare_digest(token, generate_auth_token(ADMIN_PASSWORD)))
+        valid = bool(token and validate_auth_token(token, ADMIN_PASSWORD))
         return web.json_response({"authenticated": valid}, headers=CORS_HEADERS)
 
     async def handle_get_status(self, request):
@@ -1245,6 +1352,12 @@ class CommandCenterClient(discord.Client):
                     "company_url": cfg.company_url,
                     "target_keywords": cfg.target_keywords_raw,
                     "negative_keywords": cfg.negative_keywords_raw,
+                    "search_tab": cfg.search_tab,
+                    "max_thread_replies": cfg.max_thread_replies,
+                    "min_thread_likes": cfg.min_thread_likes,
+                    "max_thread_likes": cfg.max_thread_likes,
+                    "filter_out_replies": cfg.filter_out_replies,
+                    "skip_verified_orgs": cfg.skip_verified_orgs,
                     "dry_run": cfg.dry_run,
                     "min_delay_seconds": cfg.min_delay_seconds,
                     "max_delay_seconds": cfg.max_delay_seconds,
@@ -1328,6 +1441,12 @@ class CommandCenterClient(discord.Client):
             "company_url": cfg.company_url,
             "target_keywords": cfg.target_keywords_raw,
             "negative_keywords": cfg.negative_keywords_raw,
+            "search_tab": cfg.search_tab,
+            "max_thread_replies": cfg.max_thread_replies,
+            "min_thread_likes": cfg.min_thread_likes,
+            "max_thread_likes": cfg.max_thread_likes,
+            "filter_out_replies": cfg.filter_out_replies,
+            "skip_verified_orgs": cfg.skip_verified_orgs,
             "dry_run": cfg.dry_run,
             "min_delay_seconds": cfg.min_delay_seconds,
             "max_delay_seconds": cfg.max_delay_seconds,
@@ -1337,6 +1456,58 @@ class CommandCenterClient(discord.Client):
             "has_openai_key": bool(cfg.openai_api_key and cfg.openai_api_key.strip()),
             "headless": cfg.headless,
         }, headers=CORS_HEADERS)
+
+    @staticmethod
+    def _persist_env_key_values(key_val_map: Dict[str, Any]):
+        """
+        Safely updates or appends key-value pairs into both discord_agent/.env
+        and root .env files, and synchronizes os.environ for the live process.
+        Guarantees that keys not already present in .env are appended rather than lost.
+        """
+        env_files = [
+            os.path.join(os.path.dirname(__file__), ".env"),
+            os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env")
+        ]
+        # Sync into live runtime process memory immediately
+        for env_var, val in key_val_map.items():
+            if val is not None:
+                os.environ[env_var] = str(val)
+
+        for env_file in env_files:
+            if not os.path.exists(env_file):
+                continue
+            try:
+                with open(env_file, "r", encoding="utf-8") as f:
+                    env_lines = f.readlines()
+
+                new_lines = []
+                found_vars = set()
+                for line in env_lines:
+                    matched = False
+                    for env_var, val in key_val_map.items():
+                        if val is not None and line.startswith(f"{env_var}="):
+                            new_lines.append(f"{env_var}={val}\n")
+                            matched = True
+                            found_vars.add(env_var)
+                            break
+                    if not matched:
+                        new_lines.append(line)
+
+                # Append absent keys so new/custom settings permanently persist across restarts
+                missing_lines = []
+                for env_var, val in key_val_map.items():
+                    if val is not None and env_var not in found_vars:
+                        missing_lines.append(f"{env_var}={val}\n")
+
+                if missing_lines:
+                    if new_lines and not new_lines[-1].endswith("\n"):
+                        new_lines[-1] += "\n"
+                    new_lines.extend(missing_lines)
+
+                with open(env_file, "w", encoding="utf-8") as f:
+                    f.writelines(new_lines)
+            except Exception as exc:
+                logger.warning("Failed to persist env configuration to %s: %s", env_file, exc)
 
     async def handle_post_x_config(self, request):
         """Update X engine configuration and sync to .env file."""
@@ -1352,49 +1523,38 @@ class CommandCenterClient(discord.Client):
             for key, val in data.items():
                 attr = field_map.get(key, key)
                 if hasattr(cfg, attr):
-                    if key in ("min_delay_seconds", "max_delay_seconds", "daily_comment_limit"):
+                    if key in ("min_delay_seconds", "max_delay_seconds", "daily_comment_limit", "max_thread_replies", "min_thread_likes", "max_thread_likes"):
                         try:
                             val = int(val)
                         except (ValueError, TypeError):
                             pass
-                    elif key in ("dry_run", "attach_image", "headless"):
+                    elif key in ("dry_run", "attach_image", "headless", "filter_out_replies", "skip_verified_orgs"):
                         val = bool(val)
                     setattr(cfg, attr, val)
 
-            # Persist to root .env file so settings survive server restarts
-            env_file = os.path.join(os.path.dirname(__file__), ".env")
-            if os.path.exists(env_file):
-                key_env_map = {
-                    "company_name": "COMPANY_NAME",
-                    "company_one_liner": "COMPANY_ONE_LINER",
-                    "company_cta": "COMPANY_CTA",
-                    "company_url": "COMPANY_URL",
-                    "target_keywords_raw": "TARGET_KEYWORDS",
-                    "negative_keywords_raw": "NEGATIVE_KEYWORDS",
-                    "dry_run": "DRY_RUN",
-                    "min_delay_seconds": "MIN_DELAY_SECONDS",
-                    "max_delay_seconds": "MAX_DELAY_SECONDS",
-                    "daily_comment_limit": "DAILY_COMMENT_LIMIT",
-                    "attach_image": "ATTACH_IMAGE",
-                    "media_image_path": "MEDIA_IMAGE_PATH",
-                    "headless": "HEADLESS",
-                }
-                with open(env_file, "r", encoding="utf-8") as f:
-                    env_lines = f.readlines()
-                new_env_lines = []
-                for line in env_lines:
-                    matched = False
-                    for attr, env_var in key_env_map.items():
-                        if line.startswith(f"{env_var}="):
-                            val = getattr(cfg, attr, None)
-                            if val is not None:
-                                new_env_lines.append(f"{env_var}={val}\n")
-                                matched = True
-                                break
-                    if not matched:
-                        new_env_lines.append(line)
-                with open(env_file, "w", encoding="utf-8") as f:
-                    f.writelines(new_env_lines)
+            # Persist to .env files (discord_agent/.env and root .env) so settings survive server restarts
+            key_env_map = {
+                "COMPANY_NAME": getattr(cfg, "company_name", None),
+                "COMPANY_ONE_LINER": getattr(cfg, "company_one_liner", None),
+                "COMPANY_CTA": getattr(cfg, "company_cta", None),
+                "COMPANY_URL": getattr(cfg, "company_url", None),
+                "TARGET_KEYWORDS": getattr(cfg, "target_keywords_raw", None),
+                "NEGATIVE_KEYWORDS": getattr(cfg, "negative_keywords_raw", None),
+                "SEARCH_TAB": getattr(cfg, "search_tab", None),
+                "MAX_THREAD_REPLIES": getattr(cfg, "max_thread_replies", None),
+                "MIN_THREAD_LIKES": getattr(cfg, "min_thread_likes", None),
+                "MAX_THREAD_LIKES": getattr(cfg, "max_thread_likes", None),
+                "FILTER_OUT_REPLIES": getattr(cfg, "filter_out_replies", None),
+                "SKIP_VERIFIED_ORGS": getattr(cfg, "skip_verified_orgs", None),
+                "DRY_RUN": getattr(cfg, "dry_run", None),
+                "MIN_DELAY_SECONDS": getattr(cfg, "min_delay_seconds", None),
+                "MAX_DELAY_SECONDS": getattr(cfg, "max_delay_seconds", None),
+                "DAILY_COMMENT_LIMIT": getattr(cfg, "daily_comment_limit", None),
+                "ATTACH_IMAGE": getattr(cfg, "attach_image", None),
+                "MEDIA_IMAGE_PATH": getattr(cfg, "media_image_path", None),
+                "HEADLESS": getattr(cfg, "headless", None),
+            }
+            self._persist_env_key_values(key_env_map)
 
             await asyncio.to_thread(x_engine.add_log, "INFO", "Growth engine configuration updated from Command Center")
             return web.json_response({"status": "updated"}, headers=CORS_HEADERS)
@@ -1422,6 +1582,48 @@ class CommandCenterClient(discord.Client):
         except Exception as e:
             return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
 
+    async def handle_post_x_test_search(self, request):
+        """Run sweet-spot search on X to test real-time medium account discovery."""
+        if not x_engine:
+            return web.json_response({"error": "x_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        try:
+            data = await request.json()
+            kw = (data.get("keyword") or "crypto").strip()
+            max_r = min(int(data.get("max_results", 5)), 10)
+            ctrl = x_engine.browser_controller
+            if not ctrl.is_alive():
+                started = await asyncio.to_thread(ctrl.start, headless=False)
+                if not started:
+                    return web.json_response({"error": "Could not launch browser session"}, status=500, headers=CORS_HEADERS)
+            posts = await asyncio.to_thread(ctrl.search_tweets, kw, max_r)
+            enriched = []
+            for p in posts:
+                rep_cnt = p.get("reply_count", 0)
+                like_cnt = p.get("like_count", 0)
+                sample_cmt = await asyncio.to_thread(x_engine.generator.generate, p.get("content", ""), p.get("author", ""), kw)
+                enriched.append({
+                    "tweet_id": p.get("tweet_id"),
+                    "author": p.get("author"),
+                    "content": p.get("content"),
+                    "url": p.get("url"),
+                    "reply_count": rep_cnt,
+                    "like_count": like_cnt,
+                    "sample_comment": sample_cmt,
+                    "is_sweet_spot": rep_cnt <= x_engine.config.max_thread_replies,
+                    "badge_text": f"✅ Visible (<={x_engine.config.max_thread_replies} replies)" if rep_cnt <= x_engine.config.max_thread_replies else f"⚠️ Crowded ({rep_cnt} replies)"
+                })
+            return web.json_response({
+                "status": "success",
+                "keyword": kw,
+                "search_tab": x_engine.config.search_tab,
+                "max_thread_replies": x_engine.config.max_thread_replies,
+                "count": len(enriched),
+                "posts": enriched
+            }, headers=CORS_HEADERS)
+        except Exception as e:
+            logger.error("Error in handle_post_x_test_search: %s", e)
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
     async def handle_post_x_login(self, request):
         """Launch the visible browser helper in a separate process for manual X session login."""
         if not x_engine:
@@ -1442,6 +1644,50 @@ class CommandCenterClient(discord.Client):
                 "message": "Login window launched. Complete login in the visible browser and press Enter in the terminal to save your session."
             }, headers=CORS_HEADERS)
         except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_post_x_comment_now(self, request):
+        """Immediately submit a comment to an X tweet from dashboard or test sandbox."""
+        if not x_engine:
+            return web.json_response({"error": "x_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        try:
+            body = await request.json() if request.can_read_body else {}
+            tweet_url = body.get("tweet_url") or body.get("url") or body.get("post_url")
+            comment_text = body.get("comment_text") or body.get("reply_text") or body.get("comment")
+            author = body.get("author", "trader")
+            keyword = body.get("keyword", "trading")
+            dry_run = body.get("dry_run", False)
+            attach_image = body.get("attach_image", False)
+
+            if not tweet_url and not comment_text:
+                if x_engine.engine.state == "running":
+                    return web.json_response({"status": "already_running", "activity": x_engine.engine.current_activity}, headers=CORS_HEADERS)
+                await asyncio.to_thread(x_engine.engine.start)
+                return web.json_response({"success": True, "status": "started", "activity": "Scanning Twitter / X..."}, headers=CORS_HEADERS)
+
+            if not comment_text:
+                comment_text = await asyncio.to_thread(x_engine.generator.generate, tweet_url or "Trading analysis", author, keyword)
+
+            image_path = await asyncio.to_thread(x_engine.get_media_image_to_post) if attach_image else None
+
+            tweet_id = "manual_" + str(int(time.time()))
+            if tweet_url and "/status/" in tweet_url:
+                import re
+                m = re.search(r'/status/(\d+)', tweet_url)
+                if m:
+                    tweet_id = m.group(1)
+
+            res = await asyncio.to_thread(
+                x_engine.browser_controller.post_reply,
+                tweet_id=tweet_id,
+                tweet_url=tweet_url or f"https://x.com/user/status/{tweet_id}",
+                reply_text=comment_text,
+                image_path=image_path,
+                dry_run=dry_run
+            )
+            return web.json_response(res, headers=CORS_HEADERS)
+        except Exception as e:
+            logger.error("Error in handle_post_x_comment_now: %s", e)
             return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
 
     async def handle_get_x_media(self, request):
@@ -1484,15 +1730,22 @@ class CommandCenterClient(discord.Client):
         return web.json_response({"status": "ok", "session": session}, headers=CORS_HEADERS)
 
     async def handle_get_x_media_file(self, request):
-        """Serve an image file from x_engine/media/."""
+        """Serve an image file from x_engine/media/ with graceful fallback to active images."""
         filename = os.path.basename(request.match_info.get("filename", ""))
-        if not filename:
-            return web.Response(status=404)
-        file_path = os.path.join(os.path.dirname(__file__), "x_engine", "media", filename)
-        if not os.path.isfile(file_path):
-            return web.Response(status=404)
+        media_dir = os.path.join(os.path.dirname(__file__), "x_engine", "media")
+        file_path = os.path.join(media_dir, filename) if filename else ""
+        if not filename or not os.path.isfile(file_path):
+            candidates = sorted(
+                glob.glob(os.path.join(media_dir, "spikesignals_slot_*.jpg")),
+                key=os.path.getmtime,
+                reverse=True
+            ) or glob.glob(os.path.join(media_dir, "*.jpg"))
+            if candidates:
+                file_path = candidates[0]
+            else:
+                return web.Response(status=404)
         content_type, _ = mimetypes.guess_type(file_path)
-        content_type = content_type or "application/octet-stream"
+        content_type = content_type or "image/jpeg"
         try:
             with open(file_path, "rb") as f:
                 data = f.read()
@@ -1552,9 +1805,15 @@ class CommandCenterClient(discord.Client):
             return web.json_response({"error": "reddit_engine not loaded"}, status=503, headers=CORS_HEADERS)
         try:
             body = await request.json() if request.can_read_body else {}
-            sub = body.get("subreddit", "test")
+            sub = body.get("subreddit", "stocks")
+            post_text = body.get("post_text", "Market structure analysis and key support levels for trading today.")
+            author = body.get("author", "trader")
+            keyword = body.get("keyword", "trading")
             dry_run = body.get("dry_run", None)
-            res = await asyncio.to_thread(reddit_engine.engine.post_single_subreddit, sub, dry_run)
+            res = await asyncio.to_thread(
+                reddit_engine.engine.comment_single_discussion,
+                sub, post_text, author, keyword, dry_run
+            )
             return web.json_response(res, headers=CORS_HEADERS)
         except Exception as e:
             return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
@@ -1586,6 +1845,612 @@ class CommandCenterClient(discord.Client):
             if reddit_engine.engine.state == "running":
                 await asyncio.to_thread(reddit_engine.engine.stop)
             login_script = os.path.join(os.path.dirname(__file__), "reddit_engine", "login.py")
+            if os.name == "nt":
+                import subprocess
+                subprocess.Popen(["python", login_script], creationflags=subprocess.CREATE_NEW_CONSOLE)
+            else:
+                import subprocess
+                subprocess.Popen(["python3", login_script])
+            return web.json_response({"status": "login_window_launched"}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_get_reddit_comments(self, request):
+        if not reddit_engine:
+            return web.json_response({"comments": []}, headers=CORS_HEADERS)
+        try:
+            limit = int(request.query.get("limit", "50"))
+            comments = await asyncio.to_thread(reddit_engine.get_recent_comments, limit)
+            return web.json_response({"comments": comments}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    # ── Instagram Handlers ────────────────────────────────────────────────────
+    async def handle_get_instagram_status(self, request):
+        if not instagram_engine:
+            return web.json_response({"available": False, "error": "instagram_engine not available"}, headers=CORS_HEADERS)
+        try:
+            stats = await asyncio.to_thread(instagram_engine.get_stats)
+            engine_status = await asyncio.to_thread(instagram_engine.engine.get_status)
+            cfg = instagram_engine.config
+            return web.json_response({
+                "available": True,
+                "engine": engine_status,
+                "stats": stats,
+                "config": {
+                    "target_hashtags": cfg.target_hashtags,
+                    "target_creators": cfg.target_creators,
+                    "target_keywords": cfg.target_keywords,
+                    "daily_comment_limit": cfg.daily_comment_limit,
+                    "min_delay": cfg.min_delay_seconds,
+                    "max_delay": cfg.max_delay_seconds,
+                    "dry_run": cfg.dry_run,
+                    "headless": cfg.headless,
+                }
+            }, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_post_instagram_start(self, request):
+        if not instagram_engine:
+            return web.json_response({"error": "instagram_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        try:
+            if instagram_engine.engine.state == "running":
+                return web.json_response({"status": "already_running"}, headers=CORS_HEADERS)
+            await asyncio.to_thread(instagram_engine.engine.start)
+            return web.json_response({"status": "started"}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_post_instagram_stop(self, request):
+        if not instagram_engine:
+            return web.json_response({"error": "instagram_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        try:
+            await asyncio.to_thread(instagram_engine.engine.stop)
+            return web.json_response({"status": "stopped"}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_post_instagram_comment_now(self, request):
+        if not instagram_engine:
+            return web.json_response({"error": "instagram_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        try:
+            data = await request.json() if request.can_read_body else {}
+            reel_url = data.get("post_url") or data.get("reel_url") or "https://www.instagram.com/reel/sample_trading_reel/"
+            caption = data.get("caption") or "SPY daily chart testing key support zone at 580. Volume delta looking positive into the close."
+            author = data.get("author", "tradingview")
+            tag = data.get("hashtag", "trading")
+            custom_comment = data.get("comment_text") or data.get("custom_comment")
+            dry_run = data.get("dry_run", False)
+            res = await asyncio.to_thread(
+                instagram_engine.engine.comment_single_discussion,
+                reel_url=reel_url,
+                caption=caption,
+                author=author,
+                tag=tag,
+                comment_text=custom_comment,
+                dry_run=dry_run
+            )
+            return web.json_response(res, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_get_instagram_comments(self, request):
+        if not instagram_engine:
+            return web.json_response({"comments": []}, headers=CORS_HEADERS)
+        try:
+            limit = int(request.query.get("limit", "50"))
+            comments = await asyncio.to_thread(instagram_engine.get_recent_comments, limit)
+            return web.json_response({"comments": comments}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_get_instagram_scanned_posts(self, request):
+        if not instagram_engine:
+            return web.json_response({"scanned_posts": []}, headers=CORS_HEADERS)
+        try:
+            limit = int(request.query.get("limit", "50"))
+            posts = await asyncio.to_thread(instagram_engine.get_scanned_posts, limit)
+            return web.json_response({"scanned_posts": posts}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_get_instagram_logs(self, request):
+        if not instagram_engine:
+            return web.json_response({"logs": []}, headers=CORS_HEADERS)
+        try:
+            limit = int(request.query.get("limit", "100"))
+            logs = await asyncio.to_thread(instagram_engine.get_recent_logs, limit)
+            return web.json_response({"logs": logs}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_post_instagram_login(self, request):
+        if not instagram_engine:
+            return web.json_response({"error": "instagram_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        try:
+            if instagram_engine.engine.state == "running":
+                await asyncio.to_thread(instagram_engine.engine.stop)
+            login_script = os.path.join(os.path.dirname(__file__), "instagram_engine", "login.py")
+            if os.name == "nt":
+                import subprocess
+                subprocess.Popen(["python", login_script], creationflags=subprocess.CREATE_NEW_CONSOLE)
+            else:
+                import subprocess
+                subprocess.Popen(["python3", login_script])
+            return web.json_response({"status": "login_window_launched"}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    # ── Facebook Growth Engine Handlers ──────────────────────────
+
+    async def handle_get_facebook_status(self, request):
+        if not facebook_engine:
+            return web.json_response({"available": False, "error": "facebook_engine module is not available"}, headers=CORS_HEADERS)
+        try:
+            stats = await asyncio.to_thread(facebook_engine.get_stats)
+            engine_status = await asyncio.to_thread(facebook_engine.engine.get_status)
+            cfg = facebook_engine.config
+            return web.json_response({
+                "available": True,
+                "engine": engine_status,
+                "stats": stats,
+                "config": {
+                    "target_groups": cfg.target_groups,
+                    "target_keywords": cfg.target_keywords_raw,
+                    "negative_keywords": cfg.negative_keywords_raw,
+                    "company_name": cfg.company_name,
+                    "company_one_liner": cfg.company_one_liner,
+                    "company_cta": cfg.company_cta,
+                    "company_url": cfg.company_url,
+                    "daily_comment_limit": cfg.daily_comment_limit,
+                    "daily_post_limit": cfg.daily_post_limit,
+                    "min_delay_seconds": cfg.min_delay_seconds,
+                    "max_delay_seconds": cfg.max_delay_seconds,
+                    "post_delay_min": cfg.post_delay_min,
+                    "post_delay_max": cfg.post_delay_max,
+                    "engine_mode": cfg.engine_mode,
+                    "warmup_mode": cfg.warmup_mode,
+                    "dry_run": cfg.dry_run,
+                    "attach_image": cfg.attach_image,
+                    "headless": cfg.headless,
+                    "has_openai_key": bool(cfg.openai_api_key and cfg.openai_api_key.strip()),
+                }
+            }, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_post_facebook_start(self, request):
+        if not facebook_engine:
+            return web.json_response({"error": "facebook_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        try:
+            if facebook_engine.engine.state == "running":
+                return web.json_response({"status": "already_running"}, headers=CORS_HEADERS)
+            await asyncio.to_thread(facebook_engine.engine.start)
+            return web.json_response({"status": "started"}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_post_facebook_stop(self, request):
+        if not facebook_engine:
+            return web.json_response({"error": "facebook_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        try:
+            await asyncio.to_thread(facebook_engine.engine.stop)
+            return web.json_response({"status": "stopped"}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_post_facebook_now(self, request):
+        if not facebook_engine:
+            return web.json_response({"error": "facebook_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        try:
+            body = await request.json() if request.can_read_body else {}
+            group = body.get("group", "feed")
+            dry_run = body.get("dry_run", None)
+            res = await asyncio.to_thread(facebook_engine.engine.post_single_group, group, dry_run)
+            return web.json_response(res, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_post_facebook_comment_now(self, request):
+        if not facebook_engine:
+            return web.json_response({"error": "facebook_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        try:
+            body = await request.json() if request.can_read_body else {}
+            group = body.get("group", "feed")
+            post_text = body.get("post_text", "What are the key support levels for trading today?")
+            author = body.get("author", "Trader")
+            keyword = body.get("keyword", "trading")
+            dry_run = body.get("dry_run", None)
+            res = await asyncio.to_thread(
+                facebook_engine.engine.comment_single_discussion,
+                group, post_text, author, keyword, dry_run
+            )
+            return web.json_response(res, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_get_facebook_posts(self, request):
+        if not facebook_engine:
+            return web.json_response({"posts": []}, headers=CORS_HEADERS)
+        try:
+            limit = int(request.query.get("limit", "50"))
+            posts = await asyncio.to_thread(facebook_engine.get_recent_posts, limit)
+            return web.json_response({"posts": posts}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_get_facebook_comments(self, request):
+        if not facebook_engine:
+            return web.json_response({"comments": []}, headers=CORS_HEADERS)
+        try:
+            limit = int(request.query.get("limit", "50"))
+            comments = await asyncio.to_thread(facebook_engine.get_recent_comments, limit)
+            return web.json_response({"comments": comments}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_get_facebook_scanned_posts(self, request):
+        if not facebook_engine:
+            return web.json_response({"posts": []}, headers=CORS_HEADERS)
+        try:
+            limit = int(request.query.get("limit", "50"))
+            scanned = await asyncio.to_thread(facebook_engine.get_scanned_posts, limit)
+            return web.json_response({"posts": scanned}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_get_facebook_config(self, request):
+        if not facebook_engine:
+            return web.json_response({"error": "facebook_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        cfg = facebook_engine.config
+        return web.json_response({
+            "target_groups": cfg.target_groups_raw,
+            "target_keywords": cfg.target_keywords_raw,
+            "negative_keywords": cfg.negative_keywords_raw,
+            "company_name": cfg.company_name,
+            "company_one_liner": cfg.company_one_liner,
+            "company_cta": cfg.company_cta,
+            "company_url": cfg.company_url,
+            "daily_comment_limit": cfg.daily_comment_limit,
+            "daily_post_limit": cfg.daily_post_limit,
+            "min_delay_seconds": cfg.min_delay_seconds,
+            "max_delay_seconds": cfg.max_delay_seconds,
+            "engine_mode": cfg.engine_mode,
+            "warmup_mode": cfg.warmup_mode,
+            "dry_run": cfg.dry_run,
+            "attach_image": cfg.attach_image,
+            "headless": cfg.headless,
+            "has_openai_key": bool(cfg.openai_api_key and cfg.openai_api_key.strip()),
+        }, headers=CORS_HEADERS)
+
+    async def handle_post_facebook_config(self, request):
+        """Update Facebook engine configuration and sync to .env file."""
+        if not facebook_engine:
+            return web.json_response({"error": "facebook_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        try:
+            data = await request.json()
+            cfg = facebook_engine.config
+            field_map = {
+                "target_groups": "target_groups_raw",
+                "target_keywords": "target_keywords_raw",
+                "negative_keywords": "negative_keywords_raw",
+            }
+            for key, val in data.items():
+                attr = field_map.get(key, key)
+                if hasattr(cfg, attr):
+                    if key in ("daily_comment_limit", "daily_post_limit", "min_delay_seconds", "max_delay_seconds"):
+                        try:
+                            val = int(val)
+                        except (ValueError, TypeError):
+                            pass
+                    elif key in ("dry_run", "attach_image", "headless", "warmup_mode"):
+                        val = bool(val)
+                    setattr(cfg, attr, val)
+
+            # Marketing team handles standalone feed posts; engine is strictly comments-only
+            cfg.daily_post_limit = 0
+            cfg.engine_mode = "comments"
+
+            # Persist to .env files (discord_agent/.env and root .env) with auto-append for missing keys
+            key_env_map = {
+                "FB_TARGET_GROUPS": getattr(cfg, "target_groups_raw", None),
+                "FB_TARGET_KEYWORDS": getattr(cfg, "target_keywords_raw", None),
+                "FB_NEGATIVE_KEYWORDS": getattr(cfg, "negative_keywords_raw", None),
+                "FB_DAILY_COMMENT_LIMIT": getattr(cfg, "daily_comment_limit", None),
+                "FB_DAILY_POST_LIMIT": getattr(cfg, "daily_post_limit", None),
+                "FB_MIN_DELAY_SECONDS": getattr(cfg, "min_delay_seconds", None),
+                "FB_MAX_DELAY_SECONDS": getattr(cfg, "max_delay_seconds", None),
+                "FB_CTA_TEXT": getattr(cfg, "company_cta", None),
+                "FB_ENGINE_MODE": getattr(cfg, "engine_mode", None),
+                "FB_WARMUP_MODE": getattr(cfg, "warmup_mode", None),
+                "FB_DRY_RUN": getattr(cfg, "dry_run", None),
+                "FB_ATTACH_IMAGE": getattr(cfg, "attach_image", None),
+            }
+            self._persist_env_key_values(key_env_map)
+
+            await asyncio.to_thread(facebook_engine.add_log, "INFO", "Facebook engine configuration updated from Command Center")
+            return web.json_response({"status": "updated"}, headers=CORS_HEADERS)
+        except Exception as e:
+            logger.error("Error updating Facebook config: %s", e)
+            return web.json_response({"error": str(e)}, status=400, headers=CORS_HEADERS)
+
+    async def handle_post_facebook_test_generate(self, request):
+        """Simulate generating an organic comment for a given Facebook discussion."""
+        if not facebook_engine:
+            return web.json_response({"error": "facebook_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        try:
+            data = await request.json()
+            post_text = data.get("post_text", "")
+            author = data.get("author", "CryptoTrader")
+            keyword = data.get("keyword", "trading")
+            reply = await asyncio.to_thread(facebook_engine.generator.generate, post_text, author, keyword)
+            has_ai = bool(facebook_engine.config.openai_api_key and facebook_engine.config.openai_api_key.strip())
+            return web.json_response({
+                "reply": reply,
+                "length": len(reply),
+                "author": author,
+                "mode": "ai" if has_ai else "template",
+            }, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_get_facebook_logs(self, request):
+        if not facebook_engine:
+            return web.json_response({"logs": []}, headers=CORS_HEADERS)
+        try:
+            limit = int(request.query.get("limit", "100"))
+            logs = await asyncio.to_thread(facebook_engine.get_recent_logs, limit)
+            return web.json_response({"logs": logs}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_post_facebook_login(self, request):
+        if not facebook_engine:
+            return web.json_response({"error": "facebook_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        try:
+            if facebook_engine.engine.state == "running":
+                await asyncio.to_thread(facebook_engine.engine.stop)
+            login_script = os.path.join(os.path.dirname(__file__), "facebook_engine", "login.py")
+            if os.name == "nt":
+                import subprocess
+                subprocess.Popen(["python", login_script], creationflags=subprocess.CREATE_NEW_CONSOLE)
+            else:
+                import subprocess
+                subprocess.Popen(["python3", login_script])
+            return web.json_response({"status": "login_window_launched"}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    # 🔴 YouTube Growth Engine (Live Stream Chat & SpikeSignals Promos) Handlers
+    async def handle_get_youtube_status(self, request):
+        if not youtube_engine:
+            return web.json_response({"available": False, "error": "youtube_engine module is not available"}, headers=CORS_HEADERS)
+        try:
+            stats = await asyncio.to_thread(youtube_engine.get_stats)
+            engine_status = await asyncio.to_thread(youtube_engine.engine.get_status)
+            cfg = youtube_engine.config
+            state = engine_status.get("state", "stopped")
+            return web.json_response({
+                "available": True,
+                "state": state,
+                "engine": engine_status,
+                "stats": stats,
+                "config": {
+                    "target_channels": cfg.target_channels_raw,
+                    "target_keywords": cfg.target_channels_raw,
+                    "target_queries": cfg.target_channels,
+                    "check_interval_seconds": cfg.check_interval_seconds,
+                    "min_delay_seconds": cfg.min_delay_seconds,
+                    "max_delay_seconds": cfg.max_delay_seconds,
+                    "max_messages_per_stream": cfg.max_messages_per_stream,
+                    "max_concurrent_streams": cfg.max_concurrent_streams,
+                    "cycle_interval_seconds": cfg.cycle_interval_seconds,
+                    "daily_message_limit": cfg.daily_message_limit,
+                    "daily_comment_limit": cfg.daily_message_limit,
+                    "engine_mode": cfg.engine_mode,
+                    "warmup_mode": cfg.warmup_mode,
+                    "dry_run": cfg.dry_run,
+                    "headless": cfg.headless,
+                    "company_name": cfg.company_name,
+                    "company_one_liner": cfg.company_one_liner,
+                    "company_url": cfg.company_url,
+                    "discovery_mode": cfg.discovery_mode,
+                    "global_keywords": cfg.global_keywords_raw,
+                    "has_openai_key": bool(cfg.openai_api_key and cfg.openai_api_key.strip()),
+                }
+            }, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_post_youtube_comment_now(self, request):
+        if not youtube_engine:
+            return web.json_response({"error": "youtube_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        try:
+            body = await request.json() if request.can_read_body else {}
+            video_url = body.get("video_url") or body.get("url") or body.get("stream_url")
+            comment_text = body.get("comment_text") or body.get("comment") or body.get("text")
+            dry_run = body.get("dry_run", False)
+
+            if video_url:
+                res = await asyncio.to_thread(
+                    youtube_engine.engine.comment_single_video,
+                    video_url=video_url,
+                    comment_text=comment_text,
+                    dry_run=dry_run
+                )
+                return web.json_response(res, headers=CORS_HEADERS)
+
+            # Fallback when no specific video_url is provided: trigger engine background monitoring
+            if youtube_engine.engine.state == "running":
+                return web.json_response({"status": "already_running", "activity": youtube_engine.engine.activity}, headers=CORS_HEADERS)
+            success = await asyncio.to_thread(youtube_engine.engine.start)
+            return web.json_response({"success": bool(success), "status": "started" if success else "failed", "activity": "Monitoring live streams..."}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_post_youtube_start(self, request):
+        if not youtube_engine:
+            return web.json_response({"error": "youtube_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        try:
+            if youtube_engine.engine.state == "running":
+                return web.json_response({"status": "already_running"}, headers=CORS_HEADERS)
+            success = await asyncio.to_thread(youtube_engine.engine.start)
+            return web.json_response({"status": "started" if success else "failed"}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_post_youtube_stop(self, request):
+        if not youtube_engine:
+            return web.json_response({"error": "youtube_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        try:
+            await asyncio.to_thread(youtube_engine.engine.stop)
+            return web.json_response({"status": "stopped"}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_get_youtube_messages(self, request):
+        if not youtube_engine:
+            return web.json_response({"messages": [], "comments": []}, headers=CORS_HEADERS)
+        try:
+            limit = int(request.query.get("limit", 60))
+            messages = await asyncio.to_thread(youtube_engine.get_recent_messages, limit)
+            return web.json_response({"messages": messages, "comments": messages}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_get_youtube_streams(self, request):
+        if not youtube_engine:
+            return web.json_response({"streams": [], "videos": []}, headers=CORS_HEADERS)
+        try:
+            limit = int(request.query.get("limit", 60))
+            streams = await asyncio.to_thread(youtube_engine.get_recent_streams, limit)
+            return web.json_response({"streams": streams, "videos": streams}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_get_youtube_channels(self, request):
+        if not youtube_engine:
+            return web.json_response({"channels": []}, headers=CORS_HEADERS)
+        try:
+            channels = await asyncio.to_thread(youtube_engine.get_monitored_channels)
+            return web.json_response({"channels": channels}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_get_youtube_config(self, request):
+        if not youtube_engine:
+            return web.json_response({"error": "youtube_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        cfg = youtube_engine.config
+        return web.json_response({
+            "target_channels": cfg.target_channels_raw,
+            "check_interval_seconds": cfg.check_interval_seconds,
+            "min_delay_seconds": cfg.min_delay_seconds,
+            "max_delay_seconds": cfg.max_delay_seconds,
+            "max_messages_per_stream": cfg.max_messages_per_stream,
+            "max_concurrent_streams": cfg.max_concurrent_streams,
+            "cycle_interval_seconds": cfg.cycle_interval_seconds,
+            "daily_message_limit": cfg.daily_message_limit,
+            "engine_mode": cfg.engine_mode,
+            "warmup_mode": cfg.warmup_mode,
+            "dry_run": cfg.dry_run,
+            "headless": cfg.headless,
+            "company_name": cfg.company_name,
+            "company_one_liner": cfg.company_one_liner,
+        }, headers=CORS_HEADERS)
+
+    async def handle_post_youtube_config(self, request):
+        if not youtube_engine:
+            return web.json_response({"error": "youtube_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        try:
+            data = await request.json()
+            cfg = youtube_engine.config
+
+            if "target_channels" in data and isinstance(data["target_channels"], str):
+                cfg.target_channels_raw = data["target_channels"]
+                os.environ["YT_TARGET_CHANNELS"] = data["target_channels"]
+                await asyncio.to_thread(youtube_engine.sync_monitored_channels, cfg.target_channels)
+            if "min_delay_seconds" in data:
+                cfg.min_delay_seconds = max(10, int(data["min_delay_seconds"]))
+            if "max_delay_seconds" in data:
+                cfg.max_delay_seconds = max(cfg.min_delay_seconds, int(data["max_delay_seconds"]))
+            if "check_interval_seconds" in data:
+                cfg.check_interval_seconds = max(15, int(data["check_interval_seconds"]))
+            if "max_messages_per_stream" in data:
+                # 0 is the documented unlimited setting.  Do not silently turn
+                # it into one post when the dashboard configuration is saved.
+                cfg.max_messages_per_stream = max(0, int(data["max_messages_per_stream"]))
+            if "max_concurrent_streams" in data:
+                cfg.max_concurrent_streams = max(1, min(10, int(data["max_concurrent_streams"])))
+            if "cycle_interval_seconds" in data:
+                cfg.cycle_interval_seconds = max(15, int(data["cycle_interval_seconds"]))
+            if "daily_message_limit" in data:
+                cfg.daily_message_limit = max(0, int(data["daily_message_limit"]))
+            if "dry_run" in data:
+                cfg.dry_run = bool(data["dry_run"])
+            if "headless" in data:
+                cfg.headless = bool(data["headless"])
+            if "company_name" in data and isinstance(data["company_name"], str):
+                cfg.company_name = data["company_name"]
+            if "discovery_mode" in data and isinstance(data["discovery_mode"], str):
+                cfg.discovery_mode = data["discovery_mode"]
+                os.environ["YT_DISCOVERY_MODE"] = data["discovery_mode"]
+            if "global_keywords" in data and isinstance(data["global_keywords"], str):
+                cfg.global_keywords_raw = data["global_keywords"]
+                os.environ["YT_GLOBAL_KEYWORDS"] = data["global_keywords"]
+
+            # Persist to .env files (discord_agent/.env and root .env) with auto-append for missing keys
+            yt_env_map = {
+                "YT_TARGET_CHANNELS": getattr(cfg, "target_channels_raw", None),
+                "YT_MIN_DELAY_SECONDS": getattr(cfg, "min_delay_seconds", None),
+                "YT_MAX_DELAY_SECONDS": getattr(cfg, "max_delay_seconds", None),
+                "YT_CHECK_INTERVAL_SECONDS": getattr(cfg, "check_interval_seconds", None),
+                "YT_MAX_MESSAGES_PER_STREAM": getattr(cfg, "max_messages_per_stream", None),
+                "YT_MAX_CONCURRENT_STREAMS": getattr(cfg, "max_concurrent_streams", None),
+                "YT_CYCLE_INTERVAL_SECONDS": getattr(cfg, "cycle_interval_seconds", None),
+                "YT_DAILY_MESSAGE_LIMIT": getattr(cfg, "daily_message_limit", None),
+                "YT_DRY_RUN": getattr(cfg, "dry_run", None),
+                "YT_HEADLESS": getattr(cfg, "headless", None),
+                "YT_COMPANY_NAME": getattr(cfg, "company_name", None),
+                "YT_DISCOVERY_MODE": getattr(cfg, "discovery_mode", None),
+                "YT_GLOBAL_KEYWORDS": getattr(cfg, "global_keywords_raw", None),
+            }
+            self._persist_env_key_values(yt_env_map)
+
+            await asyncio.to_thread(youtube_engine.add_log, "INFO", "YouTube engine configuration updated from Command Center")
+            return web.json_response({"status": "saved"}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_post_youtube_test_generate(self, request):
+        if not youtube_engine:
+            return web.json_response({"error": "youtube_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        try:
+            data = await request.json()
+            title = data.get("stream_title", "Live Day Trading NQ Futures New York Open")
+            channel = data.get("channel_name", "Trader Nick")
+            msg = await asyncio.to_thread(youtube_engine.generator.generate_live_chat, title, channel)
+            return web.json_response({"generated_message": msg}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_get_youtube_logs(self, request):
+        if not youtube_engine:
+            return web.json_response({"logs": []}, headers=CORS_HEADERS)
+        try:
+            limit = int(request.query.get("limit", 100))
+            logs = await asyncio.to_thread(youtube_engine.get_recent_logs, limit)
+            return web.json_response({"logs": logs}, headers=CORS_HEADERS)
+        except Exception as e:
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_post_youtube_login(self, request):
+        if not youtube_engine:
+            return web.json_response({"error": "youtube_engine not loaded"}, status=503, headers=CORS_HEADERS)
+        try:
+            if youtube_engine.engine.state == "running":
+                await asyncio.to_thread(youtube_engine.engine.stop)
+            login_script = os.path.join(os.path.dirname(__file__), "youtube_engine", "login.py")
             if os.name == "nt":
                 import subprocess
                 subprocess.Popen(["python", login_script], creationflags=subprocess.CREATE_NEW_CONSOLE)
@@ -2094,6 +2959,8 @@ class CommandCenterClient(discord.Client):
 
     async def _sync_guild_channel_history(self, guild, role_map):
         """Scrape recent message authors from top channels without blocking member discovery."""
+        if not os.getenv("ENABLE_MEMBER_SCRAPING", "false").lower() == "true":
+            return
         accessible_channels = [
             ch for ch in guild.text_channels
             if ch.permissions_for(guild.me).read_message_history or ch.permissions_for(guild.me).read_messages
@@ -2806,6 +3673,75 @@ class CommandCenterClient(discord.Client):
                 "Content-Type": "text/csv; charset=utf-8",
             },
         )
+
+    # ── Telegram 2-Step DM Outreach Handlers ───────────────────
+
+    async def handle_post_tg_outreach_start(self, request):
+        try:
+            from telegram_engine.outreach import telegram_outreach_instance
+            res = telegram_outreach_instance.start()
+            return web.json_response(res, headers=CORS_HEADERS)
+        except Exception as e:
+            logger.error("handle_post_tg_outreach_start error: %s", e)
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_post_tg_outreach_stop(self, request):
+        try:
+            from telegram_engine.outreach import telegram_outreach_instance
+            res = telegram_outreach_instance.stop()
+            return web.json_response(res, headers=CORS_HEADERS)
+        except Exception as e:
+            logger.error("handle_post_tg_outreach_stop error: %s", e)
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_post_tg_outreach_test(self, request):
+        try:
+            from telegram_engine.outreach import telegram_outreach_instance
+            res = await asyncio.to_thread(telegram_outreach_instance.test_single_dry_run)
+            return web.json_response(res, headers=CORS_HEADERS)
+        except Exception as e:
+            logger.error("handle_post_tg_outreach_test error: %s", e)
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_post_tg_outreach_login(self, request):
+        try:
+            login_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "login_telegram_outreach.bat")
+            login_script = os.path.abspath(login_script)
+            if os.name == "nt" and os.path.exists(login_script):
+                subprocess.Popen(["cmd", "/c", "start", "", login_script], shell=False)
+            else:
+                subprocess.Popen(["python", "-m", "telegram_engine.login"])
+            return web.json_response({"success": True, "message": "Opened Telegram Outreach Login window."}, headers=CORS_HEADERS)
+        except Exception as e:
+            logger.error("handle_post_tg_outreach_login error: %s", e)
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_get_tg_outreach_status(self, request):
+        try:
+            from telegram_engine.outreach import telegram_outreach_instance
+            status = await asyncio.to_thread(telegram_outreach_instance.get_status)
+            return web.json_response(status, headers=CORS_HEADERS)
+        except Exception as e:
+            logger.error("handle_get_tg_outreach_status error: %s", e)
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_get_tg_outreach_list(self, request):
+        try:
+            from telegram_engine.database import get_recent_tg_outreach
+            items = await asyncio.to_thread(get_recent_tg_outreach, 50)
+            return web.json_response(items, headers=CORS_HEADERS)
+        except Exception as e:
+            logger.error("handle_get_tg_outreach_list error: %s", e)
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
+
+    async def handle_get_tg_outreach_logs(self, request):
+        try:
+            from telegram_engine.database import get_recent_logs
+            logs = await asyncio.to_thread(get_recent_logs, 50)
+            return web.json_response(logs, headers=CORS_HEADERS)
+        except Exception as e:
+            logger.error("handle_get_tg_outreach_logs error: %s", e)
+            return web.json_response({"error": str(e)}, status=500, headers=CORS_HEADERS)
 
     # ── Mass DM Campaign Handlers ──────────────────────────────
 
@@ -3690,39 +4626,129 @@ async def run_service():
                 "skipped": True,
             }
 
-        auto_x = os.getenv("AUTO_START", "false").lower() in ("true", "1", "yes")
-        if x_engine and hasattr(x_engine, "config") and auto_x:
-            logger.info("x_engine AUTO_START is enabled. Starting autonomous X growth engine...")
-            x_engine.engine.start()
-        else:
-            logger.info("ℹ️ x_engine is in on-demand mode (AUTO_START=false). Browser will start only when initiated via Dashboard.")
-
-        auto_reddit = os.getenv("REDDIT_AUTO_START", "false").lower() in ("true", "1", "yes")
-        if reddit_engine and hasattr(reddit_engine, "engine") and auto_reddit:
-            logger.info("reddit_engine REDDIT_AUTO_START is enabled. Starting autonomous Reddit engine...")
-            reddit_engine.engine.start()
-        else:
-            logger.info("ℹ️ reddit_engine is in on-demand mode (REDDIT_AUTO_START=false).")
+        # ── Autonomous Social Media Engines (Completely Independent & Decoupled) ──
+        try:
+            auto_x = (
+                os.getenv("AUTO_START", "false").lower() in ("true", "1", "yes")
+                or os.getenv("X_AUTO_START", "false").lower() in ("true", "1", "yes")
+            )
+            if x_engine and hasattr(x_engine, "engine") and auto_x:
+                logger.info("x_engine AUTO_START is enabled. Starting autonomous X growth engine...")
+                x_engine.engine.start()
+            else:
+                logger.info("ℹ️ x_engine is in on-demand mode (AUTO_START=false). Browser will start only when initiated via Dashboard.")
+        except Exception as ex_x:
+            logger.error("Failed to start x_engine independently: %s", ex_x, exc_info=True)
 
         try:
-            await client.start(DISCORD_TOKEN)
-        except discord.errors.LoginFailure as e:
-            client.discord_last_error = "Discord login failed. Check DISCORD_TOKEN."
-            logger.error("%s %s", client.discord_last_error, e)
-            await _hold_web_server_for_diagnostics()
+            auto_reddit = os.getenv("REDDIT_AUTO_START", "false").lower() in ("true", "1", "yes")
+            if reddit_engine and hasattr(reddit_engine, "engine") and auto_reddit:
+                logger.info("reddit_engine REDDIT_AUTO_START is enabled. Starting autonomous Reddit engine...")
+                reddit_engine.engine.start()
+            else:
+                logger.info("ℹ️ reddit_engine is in on-demand mode (REDDIT_AUTO_START=false).")
+        except Exception as ex_red:
+            logger.error("Failed to start reddit_engine independently: %s", ex_red, exc_info=True)
+
+        try:
+            auto_fb = os.getenv("FB_AUTO_START", "false").lower() in ("true", "1", "yes")
+            if facebook_engine and hasattr(facebook_engine, "engine") and auto_fb:
+                logger.info("facebook_engine FB_AUTO_START is enabled. Starting autonomous Facebook engine...")
+                facebook_engine.engine.start()
+            else:
+                logger.info("ℹ️ facebook_engine is in on-demand mode (FB_AUTO_START=false).")
+        except Exception as ex_fb:
+            logger.error("Failed to start facebook_engine independently: %s", ex_fb, exc_info=True)
+
+        try:
+            auto_yt = os.getenv("YT_AUTO_START", "false").lower() in ("true", "1", "yes")
+            if youtube_engine and hasattr(youtube_engine, "engine") and auto_yt:
+                logger.info("youtube_engine YT_AUTO_START is enabled. Starting autonomous YouTube growth engine...")
+                youtube_engine.engine.start()
+            else:
+                logger.info("ℹ️ youtube_engine is in on-demand mode (YT_AUTO_START=false).")
+        except Exception as ex_yt:
+            logger.error("Failed to start youtube_engine independently: %s", ex_yt, exc_info=True)
+
+        try:
+            auto_ig = os.getenv("INSTAGRAM_AUTO_START", "false").lower() in ("true", "1", "yes")
+            if instagram_engine and hasattr(instagram_engine, "engine") and auto_ig:
+                logger.info("instagram_engine INSTAGRAM_AUTO_START is enabled. Starting autonomous Instagram growth engine...")
+                instagram_engine.engine.start()
+            else:
+                logger.info("ℹ️ instagram_engine is in on-demand mode (INSTAGRAM_AUTO_START=false).")
+        except Exception as ex_ig:
+            logger.error("Failed to start instagram_engine independently: %s", ex_ig, exc_info=True)
+
+        # Launch Discord client in a resilient, decoupled loop so gateway disconnects never affect social engines
+        async def _run_discord_isolated():
+            while True:
+                try:
+                    await client.start(DISCORD_TOKEN)
+                except discord.errors.LoginFailure as e_login:
+                    client.discord_last_error = "Discord login failed. Check DISCORD_TOKEN."
+                    logger.error("%s %s", client.discord_last_error, e_login)
+                    break
+                except Exception as e_disc:
+                    client.discord_last_error = str(e_disc)[:200]
+                    logger.warning("Discord connection event: %s. Reconnecting in 15s (Social engines continue running)...", e_disc)
+                    await asyncio.sleep(15)
+
+        async def _run_session_keepalive_pulse():
+            """
+            Anti-Staleness & Cookie Warmth Guardian:
+            Runs a lightweight health ping every 24 hours to keep active platform feeds warm.
+            Extends cookie lifetimes indefinitely and prevents the 14-day inactivity cliff
+            that triggers Cloudflare / security challenges.
+            """
+            await asyncio.sleep(180)
+            while True:
+                try:
+                    logger.info("🛡️ [Keep-Alive Guardian] Running 24h session warmth & cookie refresh pulse...")
+                    if facebook_engine and hasattr(facebook_engine, "controller") and facebook_engine.controller.is_running:
+                        try:
+                            await asyncio.to_thread(facebook_engine.controller.page.evaluate, "() => window.scrollBy(0, 300)")
+                        except Exception:
+                            pass
+                except Exception as ex_k:
+                    logger.debug("Keepalive pulse caught: %s", ex_k)
+                await asyncio.sleep(86400)
+
+        asyncio.create_task(_run_session_keepalive_pulse())
+        asyncio.create_task(_run_discord_isolated())
+
+        # Keep Web Server and Social Engines running indefinitely
+        while True:
+            await asyncio.sleep(3600)
+
     except Exception as e:
-        client.discord_last_error = str(e)[:200]
-        logger.error(f"Critical error: {e}", exc_info=True)
+        logger.error(f"Command Center service loop event: {e}", exc_info=True)
         await _hold_web_server_for_diagnostics()
     finally:
-        if x_engine and hasattr(x_engine, "engine") and getattr(x_engine.engine, "state", "") == "running":
+        # Graceful process shutdown (only on explicit process termination)
+        if x_engine and hasattr(x_engine, "engine"):
             try:
                 x_engine.engine.stop()
             except Exception:
                 pass
-        if reddit_engine and hasattr(reddit_engine, "engine") and getattr(reddit_engine.engine, "state", "") == "running":
+        if reddit_engine and hasattr(reddit_engine, "engine"):
             try:
                 reddit_engine.engine.stop()
+            except Exception:
+                pass
+        if facebook_engine and hasattr(facebook_engine, "engine"):
+            try:
+                facebook_engine.engine.stop()
+            except Exception:
+                pass
+        if youtube_engine and hasattr(youtube_engine, "engine"):
+            try:
+                youtube_engine.engine.stop()
+            except Exception:
+                pass
+        if instagram_engine and hasattr(instagram_engine, "engine"):
+            try:
+                instagram_engine.engine.stop()
             except Exception:
                 pass
         if not client.is_closed():

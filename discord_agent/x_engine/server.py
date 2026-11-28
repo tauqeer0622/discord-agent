@@ -65,6 +65,12 @@ def get_system_status():
             "company_url": config.company_url,
             "target_keywords": config.target_keywords_raw,
             "negative_keywords": config.negative_keywords_raw,
+            "search_tab": config.search_tab,
+            "max_thread_replies": config.max_thread_replies,
+            "min_thread_likes": config.min_thread_likes,
+            "max_thread_likes": config.max_thread_likes,
+            "filter_out_replies": config.filter_out_replies,
+            "skip_verified_orgs": config.skip_verified_orgs,
             "dry_run": config.dry_run,
             "min_delay_seconds": config.min_delay_seconds,
             "max_delay_seconds": config.max_delay_seconds,
@@ -128,6 +134,12 @@ class ConfigUpdateRequest(BaseModel):
     media_image_path: Optional[str] = None
     openai_api_key: Optional[str] = None
     headless: Optional[bool] = None
+    search_tab: Optional[str] = None
+    max_thread_replies: Optional[int] = None
+    min_thread_likes: Optional[int] = None
+    max_thread_likes: Optional[int] = None
+    filter_out_replies: Optional[bool] = None
+    skip_verified_orgs: Optional[bool] = None
 
 @app.post("/api/config")
 def update_config(data: ConfigUpdateRequest):
@@ -203,6 +215,53 @@ def test_generate_comment(req: TestGenerateRequest):
         "length": len(comment),
         "author": req.author,
         "mode": "ai" if (config.openai_api_key and config.openai_api_key.strip()) else "template"
+    }
+
+class TestSearchRequest(BaseModel):
+    keyword: Optional[str] = "crypto"
+    max_results: Optional[int] = 5
+
+@app.post("/api/test/search")
+def test_search_endpoint(req: TestSearchRequest):
+    """
+    Runs a live scan on X with thread density guardrails (reply_count <= max_thread_replies)
+    and returns discovered medium accounts without posting comments.
+    """
+    keyword = (req.keyword or "crypto").strip()
+    max_results = min(req.max_results or 5, 10)
+
+    if not browser_controller.is_alive():
+        started = browser_controller.start(headless=False)
+        if not started:
+            raise HTTPException(status_code=500, detail="Could not initialize browser session. Make sure X_AUTH_TOKEN is valid.")
+
+    posts = browser_controller.search_tweets(keyword, max_results=max_results)
+
+    enriched_posts = []
+    for p in posts:
+        rep_cnt = p.get("reply_count", 0)
+        like_cnt = p.get("like_count", 0)
+        sample_cmt = generator.generate(p.get("content", ""), p.get("author", ""), keyword)
+        enriched_posts.append({
+            "tweet_id": p.get("tweet_id"),
+            "author": p.get("author"),
+            "content": p.get("content"),
+            "url": p.get("url"),
+            "reply_count": rep_cnt,
+            "like_count": like_cnt,
+            "sample_comment": sample_cmt,
+            "is_sweet_spot": rep_cnt <= config.max_thread_replies,
+            "badge_text": f"✅ Visible (<={config.max_thread_replies} replies)" if rep_cnt <= config.max_thread_replies else f"⚠️ Crowded ({rep_cnt} replies)"
+        })
+
+    return {
+        "status": "success",
+        "keyword": keyword,
+        "search_tab": config.search_tab,
+        "max_thread_replies": config.max_thread_replies,
+        "max_thread_likes": config.max_thread_likes,
+        "count": len(enriched_posts),
+        "posts": enriched_posts
     }
 
 from template_compositor import (

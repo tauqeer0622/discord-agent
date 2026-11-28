@@ -1,0 +1,2459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Live Trading & Market Channels | Financial Intelligence Sheet</title>
+  <meta name="description" content="Spreadsheet directory of top YouTube channels that regularly live-stream trading, crypto, Bitcoin, stock market opens, options flow, and CME futures.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-app: #080a10;
+      --bg-surface: #0e121a;
+      --bg-sheet: #0a0d14;
+      --bg-row-even: rgba(255, 255, 255, 0.015);
+      --bg-row-hover: rgba(56, 189, 248, 0.06);
+      --bg-row-selected: rgba(239, 68, 68, 0.12);
+      
+      --grid-border: rgba(255, 255, 255, 0.08);
+      --grid-border-strong: rgba(255, 255, 255, 0.16);
+      
+      --yt-red: #ff0033;
+      --yt-red-glow: rgba(255, 0, 51, 0.35);
+      --yt-red-gradient: linear-gradient(135deg, #ff0033 0%, #b80024 100%);
+      
+      --accent-crypto: #10b981;
+      --accent-stocks: #06b6d4;
+      --accent-futures: #8b5cf6;
+      --accent-options: #ec4899;
+      --accent-forex: #f59e0b;
+      --accent-macro: #3b82f6;
+      
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-heading: 'Outfit', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top App Bar */
+    .app-header {
+      background: #0b0f17;
+      border-bottom: 1px solid var(--grid-border-strong);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sheet-icon {
+      width: 34px;
+      height: 34px;
+      background: var(--yt-red-gradient);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 15px var(--yt-red-glow);
+      flex-shrink: 0;
+    }
+
+    .sheet-icon svg {
+      width: 20px;
+      height: 20px;
+      fill: #ffffff;
+    }
+
+    .title-group h1 {
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-group p {
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+    }
+
+    .pill-live {
+      background: rgba(255, 0, 51, 0.15);
+      border: 1px solid rgba(255, 0, 51, 0.4);
+      color: #ff4d6d;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot-live {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ff0033;
+      box-shadow: 0 0 8px #ff0033;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.9); opacity: 0.7; }
+      50% { transform: scale(1.35); opacity: 1; }
+    }
+
+    /* Actions Toolbar */
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: var(--font-body);
+      cursor: pointer;
+      border: 1px solid var(--grid-border);
+      transition: all 0.2s ease;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--grid-border-strong);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--yt-red-gradient);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 0 12px var(--yt-red-glow);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #ff1a47 0%, #cc0029 100%);
+    }
+
+    /* Formula & Stats Bar (Sheet Style) */
+    .formula-bar {
+      background: #090c13;
+      border-bottom: 1px solid var(--grid-border);
+      padding: 7px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      overflow-x: auto;
+    }
+
+    .fx-tag {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--grid-border);
+      color: #38bdf8;
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      user-select: none;
+    }
+
+    .formula-content {
+      color: var(--text-secondary);
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .formula-stats {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: var(--font-body);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .stat-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stat-badge strong {
+      color: #ffffff;
+      font-family: var(--font-mono);
+    }
+
+    /* Sheet Controls Ribbon (Search, Filters, Sorters) */
+    .sheet-controls {
+      background: #0d111a;
+      border-bottom: 1px solid var(--grid-border-strong);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 440px;
+      min-width: 250px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+    }
+
+    .search-input {
+      width: 100%;
+      background: #06080d;
+      border: 1px solid var(--grid-border);
+      border-radius: 6px;
+      padding: 8px 12px 8px 34px;
+      color: #ffffff;
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      transition: all 0.2s;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+    }
+
+    .view-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .select-filter {
+      background: #06080d;
+      border: 1px solid var(--grid-border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      font-family: var(--font-body);
+      cursor: pointer;
+    }
+
+    .select-filter:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: #06080d;
+      border: 1px solid var(--grid-border);
+      border-radius: 6px;
+      padding: 2px;
+    }
+
+    .toggle-btn {
+      padding: 5px 11px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 4px;
+      user-select: none;
+      transition: all 0.2s;
+    }
+
+    .toggle-btn.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    /* ── Main Sheet Table Container ──────────────────────────── */
+    .sheet-wrapper {
+      flex: 1;
+      overflow: auto;
+      background: var(--bg-sheet);
+      position: relative;
+    }
+
+    .sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    /* Table Column Header */
+    .sheet-table thead th {
+      background: #0e131d;
+      color: #94a3b8;
+      font-family: var(--font-heading);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 10px 14px;
+      border-right: 1px solid var(--grid-border);
+      border-bottom: 2px solid var(--grid-border-strong);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      user-select: none;
+    }
+
+    .sheet-table thead th.sortable {
+      cursor: pointer;
+    }
+
+    .sheet-table thead th.sortable:hover {
+      background: #141b29;
+      color: #ffffff;
+    }
+
+    .sheet-table thead th .th-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .sheet-table thead th .col-alpha {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    /* Sticky Frozen Left Columns */
+    .col-freeze-idx {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      background: #090c13 !important;
+      border-right: 1px solid var(--grid-border) !important;
+      width: 48px;
+      min-width: 48px;
+      text-align: center;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+
+    .col-freeze-check {
+      position: sticky;
+      left: 48px;
+      z-index: 10;
+      background: #090c13 !important;
+      border-right: 1px solid var(--grid-border) !important;
+      width: 36px;
+      min-width: 36px;
+      text-align: center;
+    }
+
+    .col-freeze-name {
+      position: sticky;
+      left: 84px;
+      z-index: 10;
+      background: #090c13 !important;
+      border-right: 2px solid var(--grid-border-strong) !important;
+      min-width: 220px;
+      box-shadow: 4px 0 12px rgba(0,0,0,0.4);
+    }
+
+    .sheet-table thead th.col-freeze-idx,
+    .sheet-table thead th.col-freeze-check,
+    .sheet-table thead th.col-freeze-name {
+      z-index: 30;
+      background: #111722 !important;
+    }
+
+    /* Table Body Cells */
+    .sheet-table tbody tr {
+      border-bottom: 1px solid var(--grid-border);
+      transition: background 0.15s ease;
+    }
+
+    .sheet-table tbody tr:nth-child(even) {
+      background-color: var(--bg-row-even);
+    }
+
+    .sheet-table tbody tr:hover {
+      background-color: var(--bg-row-hover);
+    }
+
+    .sheet-table tbody tr.row-selected {
+      background-color: var(--bg-row-selected) !important;
+    }
+
+    .sheet-table tbody td {
+      padding: 9px 14px;
+      border-right: 1px solid var(--grid-border);
+      color: #e2e8f0;
+      vertical-align: middle;
+    }
+
+    /* Cell Renderers */
+    .cell-channel {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cell-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.75rem;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .cell-avatar.crypto  { background: linear-gradient(135deg, #10b981, #047857); }
+    .cell-avatar.stocks  { background: linear-gradient(135deg, #06b6d4, #0e7490); }
+    .cell-avatar.futures { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+    .cell-avatar.options { background: linear-gradient(135deg, #ec4899, #be185d); }
+    .cell-avatar.forex   { background: linear-gradient(135deg, #f59e0b, #b45309); }
+    .cell-avatar.macro   { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+
+    .cell-name-text {
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .cell-handle-badge {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      padding: 2px 7px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s;
+    }
+
+    .cell-handle-badge:hover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .badge-cat {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .badge-cat.crypto  { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-cat.stocks  { background: rgba(6, 182, 212, 0.15); color: #06b6d4; border: 1px solid rgba(6, 182, 212, 0.3); }
+    .badge-cat.futures { background: rgba(139, 92, 246, 0.15); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.3); }
+    .badge-cat.options { background: rgba(236, 72, 153, 0.15); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.3); }
+    .badge-cat.forex   { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-cat.macro   { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+
+    .cell-subs {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .cell-routine {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.77rem;
+      color: #cbd5e1;
+    }
+
+    .cell-tickers {
+      display: flex;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+
+    .ticker-pill {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--grid-border);
+      padding: 1px 6px;
+      border-radius: 3px;
+      color: #94a3b8;
+    }
+
+    .ticker-pill.highlight {
+      background: rgba(255, 0, 51, 0.12);
+      border-color: rgba(255, 0, 51, 0.3);
+      color: #ff4d6d;
+      font-weight: 700;
+    }
+
+    .cell-strategy {
+      font-size: 0.76rem;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
+    .cell-desc {
+      max-width: 320px;
+      white-space: normal;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .cell-action-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-cell-live {
+      background: var(--yt-red-gradient);
+      color: #ffffff;
+      padding: 4px 9px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 0 10px var(--yt-red-glow);
+      transition: all 0.2s;
+    }
+
+    .btn-cell-live:hover {
+      opacity: 0.9;
+      transform: scale(1.03);
+    }
+
+    .btn-cell-channel {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--grid-border);
+      color: var(--text-secondary);
+      padding: 4px 9px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .btn-cell-channel:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    /* ── Bottom Sheet Tab Bar (Excel / Google Sheets style) ── */
+    .sheet-tabs-bar {
+      background: #080b12;
+      border-top: 1px solid var(--grid-border-strong);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      height: 38px;
+      flex-shrink: 0;
+    }
+
+    .sheet-tab {
+      padding: 7px 16px;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .sheet-tab:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: #ffffff;
+    }
+
+    .sheet-tab.active {
+      background: #0e131d;
+      border-color: var(--grid-border-strong);
+      color: #ffffff;
+      border-top: 2px solid #ff0033;
+    }
+
+    .tab-badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 5px;
+      border-radius: 10px;
+    }
+
+    /* Cards View (Alternative View) */
+    .cards-view-wrapper {
+      display: none;
+      padding: 24px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .card-creator {
+      background: #0c1018;
+      border: 1px solid var(--grid-border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    .modal-window {
+      background: #0d121c;
+      border: 1px solid var(--grid-border-strong);
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 680px;
+      width: 100%;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.8);
+    }
+
+    .modal-title {
+      font-family: var(--font-heading);
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    .modal-code-area {
+      width: 100%;
+      height: 160px;
+      background: #05070b;
+      border: 1px solid var(--grid-border);
+      border-radius: 6px;
+      padding: 12px;
+      color: #38bdf8;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.4;
+      resize: none;
+      margin-bottom: 20px;
+      outline: none;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 50px;
+      right: 24px;
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-left: 4px solid #ff0033;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 6px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      z-index: 10000;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top App Navigation -->
+  <header class="app-header">
+    <div class="brand-section">
+      <div class="sheet-icon" title="YouTube Live Intelligence Sheet">
+        <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+      </div>
+      <div class="title-group">
+        <h1>
+          YouTube Live Trading Intelligence Sheet
+          <span class="pill-live"><span class="dot-live"></span> 70 DESKS INDEXED</span>
+        </h1>
+        <p>Institutional Market Desks • Bitcoin & Crypto • US Equities • CME Futures • Options Flow</p>
+      </div>
+    </div>
+
+    <!-- Actions Toolbar -->
+    <div class="top-actions">
+      <button class="btn" onclick="copySelectedHandles()">
+        📋 Copy Handles (<span id="btnCopyCount">0</span>)
+      </button>
+      <button class="btn" onclick="exportEnvConfig()">
+        ⚡ Export .env
+      </button>
+      <button class="btn" onclick="exportCSV()">
+        📊 Download CSV
+      </button>
+      <button class="btn btn-primary" onclick="exportJSON()">
+        📥 Export JSON
+      </button>
+    </div>
+  </header>
+
+  <!-- Formula & Status Bar (Google Sheets Style) -->
+  <div class="formula-bar">
+    <span class="fx-tag">fx</span>
+    <div class="formula-content" id="formulaText">
+      =FILTER(YOUTUBE_DESKS, TOPIC IN ("TRADING", "CRYPTO", "STOCKS", "BTC", "MARKET"))
+    </div>
+    <div class="formula-stats">
+      <div class="stat-badge">Showing: <strong id="statVisible">70</strong> / <strong>70</strong></div>
+      <div class="stat-badge">Selected: <strong id="statSelected">0</strong></div>
+      <div class="stat-badge">Audience: <strong>42.5M+</strong></div>
+      <div class="stat-badge">Live Endpoints: <strong style="color:#ff4d6d">Direct /live</strong></div>
+    </div>
+  </div>
+
+  <!-- Sheet Controls Ribbon (Search, Filters, Sorters) -->
+  <div class="sheet-controls">
+    <div class="search-box">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      <input type="text" id="sheetSearch" class="search-input" placeholder="Search channels, @handle, asset (BTC, SPY, NQ, Gold), or strategy (Order Flow, Level 2)..." oninput="filterData()">
+    </div>
+
+    <div class="view-controls">
+      <select id="sheetCategoryFilter" class="select-filter" onchange="filterData()">
+        <option value="all">📁 All Categories (70)</option>
+        <option value="crypto">⚡ Crypto & Bitcoin (20)</option>
+        <option value="stocks">📈 Stocks & Equities (14)</option>
+        <option value="futures">📊 Futures & Prop Desks (14)</option>
+        <option value="options">🎯 Options & Volatility (6)</option>
+        <option value="forex">🌍 Forex & Commodities (6)</option>
+        <option value="macro">🏛️ Macro & Financial News (5)</option>
+      </select>
+
+      <select id="sheetSort" class="select-filter" onchange="filterData()">
+        <option value="subs-desc">🔥 Subscribers (High to Low)</option>
+        <option value="subs-asc">🌱 Emerging Channels First</option>
+        <option value="name-asc">🔤 Name (A → Z)</option>
+        <option value="frequency">⏱️ Daily Live Streams First</option>
+      </select>
+
+      <div class="view-toggle">
+        <div class="toggle-btn active" id="viewModeSheet" onclick="setViewMode('sheet')">▦ Sheet View</div>
+        <div class="toggle-btn" id="viewModeCards" onclick="setViewMode('cards')">▤ Cards View</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SPREADSHEET TABLE VIEW ───────────────────────────────── -->
+  <main class="sheet-wrapper" id="sheetWrapper">
+    <table class="sheet-table" id="sheetTable">
+      <thead>
+        <tr>
+          <!-- Column A: Index Row Number -->
+          <th class="col-freeze-idx">
+            <span class="col-alpha">A</span>#
+          </th>
+          <!-- Column B: Checkbox Selection -->
+          <th class="col-freeze-check">
+            <input type="checkbox" id="masterCheckbox" onchange="toggleSelectAll(this)" style="cursor:pointer; accent-color:#ff0033" title="Select All">
+          </th>
+          <!-- Column C: Channel Name (Sticky Frozen Left) -->
+          <th class="col-freeze-name sortable" onclick="setSortFromHeader('name')">
+            <div class="th-wrap">
+              <span><span class="col-alpha">C</span>Channel Name</span>
+              <span id="sortIndicatorName">⇅</span>
+            </div>
+          </th>
+          <!-- Column D: Handle -->
+          <th class="sortable" onclick="setSortFromHeader('handle')">
+            <div class="th-wrap">
+              <span><span class="col-alpha">D</span>Handle / User</span>
+              <span>⇅</span>
+            </div>
+          </th>
+          <!-- Column E: Category -->
+          <th class="sortable" onclick="setSortFromHeader('category')">
+            <div class="th-wrap">
+              <span><span class="col-alpha">E</span>Market Category</span>
+              <span>⇅</span>
+            </div>
+          </th>
+          <!-- Column F: Subscribers -->
+          <th class="sortable" onclick="setSortFromHeader('subs')">
+            <div class="th-wrap">
+              <span><span class="col-alpha">F</span>Subscribers</span>
+              <span id="sortIndicatorSubs">▼</span>
+            </div>
+          </th>
+          <!-- Column G: Routine Schedule -->
+          <th>
+            <div class="th-wrap">
+              <span><span class="col-alpha">G</span>Typical Live Routine & Session</span>
+            </div>
+          </th>
+          <!-- Column H: Key Assets Tickers -->
+          <th>
+            <div class="th-wrap">
+              <span><span class="col-alpha">H</span>Primary Assets (BTC, SPY, NQ)</span>
+            </div>
+          </th>
+          <!-- Column I: Strategy & Style -->
+          <th>
+            <div class="th-wrap">
+              <span><span class="col-alpha">I</span>Strategy & Execution Style</span>
+            </div>
+          </th>
+          <!-- Column J: Description -->
+          <th style="min-width: 280px">
+            <div class="th-wrap">
+              <span><span class="col-alpha">J</span>Channel Brief & Value Focus</span>
+            </div>
+          </th>
+          <!-- Column K: Actions -->
+          <th style="text-align: center">
+            <div class="th-wrap" style="justify-content:center">
+              <span><span class="col-alpha">K</span>Direct Live Stream Actions</span>
+            </div>
+          </th>
+        </tr>
+      </thead>
+      <tbody id="sheetTableBody">
+        <!-- Injected via JavaScript -->
+      </tbody>
+    </table>
+  </main>
+
+  <!-- ── CARDS VIEW (ALTERNATIVE) ─────────────────────────────── -->
+  <div class="cards-view-wrapper" id="cardsWrapper">
+    <div class="cards-grid" id="cardsGrid">
+      <!-- Injected via JavaScript -->
+    </div>
+  </div>
+
+  <!-- ── BOTTOM SHEET TAB BAR (Like Google Sheets Tabs) ───────── -->
+  <footer class="sheet-tabs-bar">
+    <div class="sheet-tab active" data-cat="all" onclick="setSheetTab('all', this)">
+      <span>📁 All Channels</span>
+      <span class="tab-badge" id="tabCntAll">70</span>
+    </div>
+    <div class="sheet-tab" data-cat="crypto" onclick="setSheetTab('crypto', this)">
+      <span>⚡ Crypto & BTC</span>
+      <span class="tab-badge">20</span>
+    </div>
+    <div class="sheet-tab" data-cat="stocks" onclick="setSheetTab('stocks', this)">
+      <span>📈 US Stocks</span>
+      <span class="tab-badge">14</span>
+    </div>
+    <div class="sheet-tab" data-cat="futures" onclick="setSheetTab('futures', this)">
+      <span>📊 Futures & Prop</span>
+      <span class="tab-badge">14</span>
+    </div>
+    <div class="sheet-tab" data-cat="options" onclick="setSheetTab('options', this)">
+      <span>🎯 Options & Flow</span>
+      <span class="tab-badge">6</span>
+    </div>
+    <div class="sheet-tab" data-cat="forex" onclick="setSheetTab('forex', this)">
+      <span>🌍 Forex & Gold</span>
+      <span class="tab-badge">6</span>
+    </div>
+    <div class="sheet-tab" data-cat="macro" onclick="setSheetTab('macro', this)">
+      <span>🏛️ Macro News</span>
+      <span class="tab-badge">5</span>
+    </div>
+  </footer>
+
+  <!-- Export Modal -->
+  <div class="modal-overlay" id="exportModal">
+    <div class="modal-window">
+      <div class="modal-title" id="modalTitle">Target Channels Configuration</div>
+      <p style="font-size:0.83rem; color:var(--text-secondary); margin-bottom:12px;" id="modalDesc"></p>
+      <textarea id="modalCodeArea" class="modal-code-area" readonly></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn" onclick="closeModal()">Close</button>
+        <button class="btn btn-primary" onclick="copyModalCode()">📋 Copy to Clipboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">
+    <span>✅ Copied to clipboard!</span>
+  </div>
+
+  <script>
+    // ══════════════════════════════════════════════════════════════════════════
+    // FULL VERIFIED DATASET OF 70 TOP YOUTUBE LIVE STREAMING CHANNELS
+    // ══════════════════════════════════════════════════════════════════════════
+    const DATASET = [
+      // ── CRYPTO & BITCOIN (BTC) ──
+      {
+        id: "crypto_banter",
+        name: "Crypto Banter",
+        handle: "@CryptoBanterGroup",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "1.1M+",
+        subsRaw: 1100000,
+        schedule: "Daily 2x Live (10:00 AM & 2:00 PM EST)",
+        frequency: "daily",
+        desc: "Ran Neuner's live streaming hub covering altcoin trade setups, on-chain whale tracking, liquidation heatmaps, and guest trader battles.",
+        markets: ["BTC", "ETH", "SOL", "Altcoins"],
+        strategy: "Momentum & Narrative Trading",
+        liveUrl: "https://www.youtube.com/@CryptoBanterGroup/live",
+        channelUrl: "https://www.youtube.com/@CryptoBanterGroup"
+      },
+      {
+        id: "coin_bureau",
+        name: "Coin Bureau",
+        handle: "@CoinBureau",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "2.55M+",
+        subsRaw: 2550000,
+        schedule: "Weekly Live AMAs & Market Debriefs",
+        frequency: "weekly",
+        desc: "Guy Turner delivers industry-benchmark crypto fundamental research, macro market updates, regulatory analysis, and weekly live community Q&As.",
+        markets: ["BTC", "ETH", "Layer 1s", "Regulation"],
+        strategy: "Fundamental & Market Structure",
+        liveUrl: "https://www.youtube.com/@CoinBureau/live",
+        channelUrl: "https://www.youtube.com/@CoinBureau"
+      },
+      {
+        id: "benjamin_cowen",
+        name: "Benjamin Cowen (Into The Cryptoverse)",
+        handle: "@intothecryptoverse",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "820K+",
+        subsRaw: 820000,
+        schedule: "Daily In-Depth Mathematical Charts",
+        frequency: "daily",
+        desc: "Quantitative mathematical charting tracking Bitcoin cycle logarithmic regression bands, monetary policy, Fed liquidity, and dominance.",
+        markets: ["BTC", "BTC Dominance", "Fed Policy"],
+        strategy: "Logarithmic Regression & Risk Bands",
+        liveUrl: "https://www.youtube.com/@intothecryptoverse/live",
+        channelUrl: "https://www.youtube.com/@intothecryptoverse"
+      },
+      {
+        id: "invest_answers",
+        name: "InvestAnswers",
+        handle: "@InvestAnswers",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "510K+",
+        subsRaw: 510000,
+        schedule: "Daily Afternoon Live Stream (4:00 PM EST)",
+        frequency: "daily",
+        desc: "James Mullarney provides quantitative financial models, Bitcoin ETF inflow tracking, Solana metrics, and macro comparison metrics.",
+        markets: ["BTC", "Solana", "Macro", "ETF Inflows"],
+        strategy: "DCF Financial Models & On-Chain",
+        liveUrl: "https://www.youtube.com/@InvestAnswers/live",
+        channelUrl: "https://www.youtube.com/@InvestAnswers"
+      },
+      {
+        id: "gareth_soloway",
+        name: "Gareth Soloway - Verified Investing",
+        handle: "@GarethSoloway",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "395K+",
+        subsRaw: 395000,
+        schedule: "Daily Live Morning Show (9:00 AM EST)",
+        frequency: "daily",
+        desc: "Proprietary technical trader mapping multi-year cycle pivots, classical trendlines, and reversal levels across Bitcoin, Gold, and the S&P 500.",
+        markets: ["BTC", "Gold", "S&P 500", "DXY"],
+        strategy: "Classical Technical Analysis & Pivots",
+        liveUrl: "https://www.youtube.com/@GarethSoloway/live",
+        channelUrl: "https://www.youtube.com/@GarethSoloway"
+      },
+      {
+        id: "tone_vays",
+        name: "Tone Vays",
+        handle: "@ToneVays",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "125K+",
+        subsRaw: 125000,
+        schedule: "Daily Morning Bitcoin Live Charting",
+        frequency: "daily",
+        desc: "Wall Street veteran analyst. Delivers raw daily price action charting using his proprietary MRI (Momentum Reversal Indicator).",
+        markets: ["BTC", "Macro Trends"],
+        strategy: "MRI Reversals & Price Action",
+        liveUrl: "https://www.youtube.com/@ToneVays/live",
+        channelUrl: "https://www.youtube.com/@ToneVays"
+      },
+      {
+        id: "wolf_of_all_streets",
+        name: "The Wolf of All Streets (Scott Melker)",
+        handle: "@TheWolfOfAllStreets",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "170K+",
+        subsRaw: 170000,
+        schedule: "Mon – Fri 9:00 AM EST Live Stream",
+        frequency: "daily",
+        desc: "Scott Melker hosts top macroeconomists, fund managers, and technical traders to discuss market structure and Bitcoin cycle trends.",
+        markets: ["BTC", "Ethereum", "Macro Economy"],
+        strategy: "Divergences & Market Sentiment",
+        liveUrl: "https://www.youtube.com/@TheWolfOfAllStreets/live",
+        channelUrl: "https://www.youtube.com/@TheWolfOfAllStreets"
+      },
+      {
+        id: "crypto_kirby",
+        name: "Crypto Kirby",
+        handle: "@CryptoKirby",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "160K+",
+        subsRaw: 160000,
+        schedule: "Daily VIP Bitcoin Trade Breakdowns",
+        frequency: "daily",
+        desc: "High-intensity technical analysis breaking down Bitcoin liquidation heatmaps, leverage traps, Fibonacci golden pockets, and order blocks.",
+        markets: ["BTC", "Derivative Open Interest"],
+        strategy: "Fibonacci & Liquidation Traps",
+        liveUrl: "https://www.youtube.com/@CryptoKirby/live",
+        channelUrl: "https://www.youtube.com/@CryptoKirby"
+      },
+      {
+        id: "more_crypto_online",
+        name: "More Crypto Online",
+        handle: "@MoreCryptoOnline",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "165K+",
+        subsRaw: 165000,
+        schedule: "Daily Wave Count Live Streams",
+        frequency: "daily",
+        desc: "Premier Elliott Wave analyst mapping micro and macro degree wave counts on Bitcoin, Ethereum, and Solana with clear invalidations.",
+        markets: ["BTC", "ETH", "SOL"],
+        strategy: "Elliott Wave Theory & Fibonacci",
+        liveUrl: "https://www.youtube.com/@MoreCryptoOnline/live",
+        channelUrl: "https://www.youtube.com/@MoreCryptoOnline"
+      },
+      {
+        id: "michael_pizzino",
+        name: "Michael Pizzino",
+        handle: "@MichaelPizzino",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "85K+",
+        subsRaw: 85000,
+        schedule: "Daily Market Structure Live Analysis",
+        frequency: "daily",
+        desc: "Mechanical market structure day and swing trader. Uses Gann geometry, higher-highs/higher-lows confirmations, and macro trend alignments.",
+        markets: ["BTC", "ETH", "S&P 500"],
+        strategy: "Gann Cycles & Market Structure",
+        liveUrl: "https://www.youtube.com/@MichaelPizzino/live",
+        channelUrl: "https://www.youtube.com/@MichaelPizzino"
+      },
+      {
+        id: "sheldon_sniper",
+        name: "Sheldon The Sniper",
+        handle: "@SheldonTheSniper",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "420K+",
+        subsRaw: 420000,
+        schedule: "Daily Morning Live Scalping Shows",
+        frequency: "daily",
+        desc: "High-frequency chart pattern scalper identifying breakout triangles, horizontal support retests, and stop-loss placements on trending crypto coins.",
+        markets: ["BTC", "Top Altcoins"],
+        strategy: "Chart Patterns & High-Beta Scalping",
+        liveUrl: "https://www.youtube.com/@SheldonTheSniper/live",
+        channelUrl: "https://www.youtube.com/@SheldonTheSniper"
+      },
+      {
+        id: "datadash",
+        name: "DataDash (Nicholas Merten)",
+        handle: "@DataDash",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "510K+",
+        subsRaw: 510000,
+        schedule: "Regular Weekly Macro Crypto Streams",
+        frequency: "regular",
+        desc: "Macro liquidity and cycle analyst connecting global central bank liquidity, bond yields, and real interest rates to Bitcoin bull/bear regimes.",
+        markets: ["BTC", "Global Liquidity", "Treasury Yields"],
+        strategy: "Macro Liquidity & Cycle Timing",
+        liveUrl: "https://www.youtube.com/@DataDash/live",
+        channelUrl: "https://www.youtube.com/@DataDash"
+      },
+      {
+        id: "eric_krown",
+        name: "Eric Krown Crypto",
+        handle: "@EricKrownCrypto",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "125K+",
+        subsRaw: 125000,
+        schedule: "Daily Live Technical Analysis",
+        frequency: "daily",
+        desc: "Statistical and mathematical modeling of Bitcoin price volatility, Bollinger Band squeezes, Keltner Channels, and probability setups.",
+        markets: ["BTC", "Volatility Bands"],
+        strategy: "Bollinger Squeezes & Probabilistic TA",
+        liveUrl: "https://www.youtube.com/@EricKrownCrypto/live",
+        channelUrl: "https://www.youtube.com/@EricKrownCrypto"
+      },
+      {
+        id: "miles_deutscher",
+        name: "Miles Deutscher",
+        handle: "@MilesDeutscher",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "460K+",
+        subsRaw: 460000,
+        schedule: "Weekly Live Alpha & Narrative Breakdowns",
+        frequency: "regular",
+        desc: "Leading DeFi researcher and narrative trader identifying early capital rotation across AI crypto tokens, Layer 2 networks, and Bitcoin ecosystems.",
+        markets: ["BTC", "DeFi", "AI Tokens"],
+        strategy: "Narrative & On-Chain Inflows",
+        liveUrl: "https://www.youtube.com/@MilesDeutscher/live",
+        channelUrl: "https://www.youtube.com/@MilesDeutscher"
+      },
+      {
+        id: "virtual_bacon",
+        name: "VirtualBacon",
+        handle: "@VirtualBacon",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "290K+",
+        subsRaw: 290000,
+        schedule: "Weekly Live Portfolio Strategy & Alpha",
+        frequency: "weekly",
+        desc: "Clear fundamental framework covering Bitcoin 4-year cycle timing, risk-adjusted portfolio allocation, token unlocks, and innovations.",
+        markets: ["BTC", "ETH", "Crypto Unlocks"],
+        strategy: "Cycle Timing & Tokenomics",
+        liveUrl: "https://www.youtube.com/@VirtualBacon/live",
+        channelUrl: "https://www.youtube.com/@VirtualBacon"
+      },
+      {
+        id: "ivan_on_tech",
+        name: "Ivan on Tech",
+        handle: "@IvanOnTech",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "520K+",
+        subsRaw: 520000,
+        schedule: "Daily Morning 'Good Morning Crypto' Live",
+        frequency: "daily",
+        desc: "Fast-moving live morning crypto talk show covering technical developments, blockchain scalability, breaking crypto news, and Bitcoin market sentiment.",
+        markets: ["BTC", "Web3 Infrastructure"],
+        strategy: "Tech Fundamentals & Sentiment",
+        liveUrl: "https://www.youtube.com/@IvanOnTech/live",
+        channelUrl: "https://www.youtube.com/@IvanOnTech"
+      },
+      {
+        id: "altcoin_daily",
+        name: "Altcoin Daily",
+        handle: "@AltcoinDaily",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "1.45M+",
+        subsRaw: 1450000,
+        schedule: "Daily Breaking Market Reports & Shows",
+        frequency: "daily",
+        desc: "Aaron and Austin Arnold report daily on top market-moving developments in Bitcoin, altcoin partnerships, regulatory filings, and ETF data.",
+        markets: ["BTC", "ETH", "Top Altcoins"],
+        strategy: "News Catalyst & Trend Following",
+        liveUrl: "https://www.youtube.com/@AltcoinDaily/live",
+        channelUrl: "https://www.youtube.com/@AltcoinDaily"
+      },
+      {
+        id: "lark_davis",
+        name: "Lark Davis",
+        handle: "@TheCryptoLark",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "490K+",
+        subsRaw: 490000,
+        schedule: "Daily Live Streams & Wealth Strategy",
+        frequency: "daily",
+        desc: "Experienced investor providing clear macro Bitcoin market analysis, wealth preservation, crypto bull market strategies, and DCA profit-taking methods.",
+        markets: ["BTC", "Crypto ETFs"],
+        strategy: "Macro DCA & Trend Analysis",
+        liveUrl: "https://www.youtube.com/@TheCryptoLark/live",
+        channelUrl: "https://www.youtube.com/@TheCryptoLark"
+      },
+      {
+        id: "cheeky_crypto",
+        name: "Cheeky Crypto",
+        handle: "@CheekyCrypto",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "180K+",
+        subsRaw: 180000,
+        schedule: "Daily Multiple Live Analysis Streams",
+        frequency: "daily",
+        desc: "British crypto technical desk broadcasting deep dive Elliott Wave counts, Fibonacci targets, and daily live charting across Bitcoin and Cardano.",
+        markets: ["BTC", "ADA", "XRP"],
+        strategy: "Elliott Wave & Fibonacci Targets",
+        liveUrl: "https://www.youtube.com/@CheekyCrypto/live",
+        channelUrl: "https://www.youtube.com/@CheekyCrypto"
+      },
+      {
+        id: "elliotrades",
+        name: "EllioTrades",
+        handle: "@EllioTrades",
+        category: "crypto",
+        categoryLabel: "Crypto & BTC",
+        subs: "590K+",
+        subsRaw: 590000,
+        schedule: "Regular Live Streams During Market Shifts",
+        frequency: "regular",
+        desc: "Specialist in crypto market cycle sentiment, NFT/gaming infrastructure, venture investing trends, and macro Bitcoin catalyst analysis.",
+        markets: ["BTC", "Web3 Gaming"],
+        strategy: "Catalyst Momentum & Cycle Rotation",
+        liveUrl: "https://www.youtube.com/@EllioTrades/live",
+        channelUrl: "https://www.youtube.com/@EllioTrades"
+      },
+
+      // ── STOCKS & EQUITIES ──
+      {
+        id: "tradertv_live",
+        name: "TraderTV Live",
+        handle: "@TraderTVLive",
+        category: "stocks",
+        categoryLabel: "Stocks & Equities",
+        subs: "585K+",
+        subsRaw: 585000,
+        schedule: "Weekdays 8:30 AM – 4:00 PM EST (Full Day)",
+        frequency: "daily",
+        desc: "North America's premier all-day live day trading show. Features live executions, Level 2 tape reading, earnings breakdowns, and market open momentum.",
+        markets: ["SPY", "QQQ", "TSLA", "NVDA"],
+        strategy: "Momentum & Tape Reading",
+        liveUrl: "https://www.youtube.com/@TraderTVLive/live",
+        channelUrl: "https://www.youtube.com/@TraderTVLive"
+      },
+      {
+        id: "warrior_trading",
+        name: "Ross Cameron - Warrior Trading",
+        handle: "@WarriorTrading",
+        category: "stocks",
+        categoryLabel: "Stocks & Equities",
+        subs: "1.2M+",
+        subsRaw: 1200000,
+        schedule: "Daily Pre-Market 8:00 AM – 9:30 AM EST",
+        frequency: "daily",
+        desc: "Renowned small-cap momentum day trader. Live streams pre-market watchlists, low-float gappers, momentum scanners, and live executions.",
+        markets: ["Small-Caps", "Low Float", "Gap & Go"],
+        strategy: "Breakouts & Volume Surges",
+        liveUrl: "https://www.youtube.com/@WarriorTrading/live",
+        channelUrl: "https://www.youtube.com/@WarriorTrading"
+      },
+      {
+        id: "the_stock_guy",
+        name: "The Stock Guy",
+        handle: "@TheStockGuy",
+        category: "stocks",
+        categoryLabel: "Stocks & Equities",
+        subs: "360K+",
+        subsRaw: 360000,
+        schedule: "Mon – Fri 9:00 AM – 1:00 PM EST",
+        frequency: "daily",
+        desc: "High-energy live market commentary breaking down Wall Street news, macroeconomic reports, retail sentiment, and active equity setups.",
+        markets: ["US Equities", "Macro News", "Tech"],
+        strategy: "Market Psychology & News Flow",
+        liveUrl: "https://www.youtube.com/@TheStockGuy/live",
+        channelUrl: "https://www.youtube.com/@TheStockGuy"
+      },
+      {
+        id: "umar_ashraf",
+        name: "Umar Ashraf (TradeZella)",
+        handle: "@UmarAshraf",
+        category: "stocks",
+        categoryLabel: "Stocks & Equities",
+        subs: "420K+",
+        subsRaw: 420000,
+        schedule: "Regular Pre-Market Live Watchlists",
+        frequency: "regular",
+        desc: "Stock and options day trader, founder of TradeZella. Focuses on tape reading, key supply/demand levels, and trade execution psychology.",
+        markets: ["SPY", "QQQ", "TSLA", "AMD"],
+        strategy: "Options Flow & Tape Reading",
+        liveUrl: "https://www.youtube.com/@UmarAshraf/live",
+        channelUrl: "https://www.youtube.com/@UmarAshraf"
+      },
+      {
+        id: "meet_kevin",
+        name: "Meet Kevin",
+        handle: "@MeetKevin",
+        category: "stocks",
+        categoryLabel: "Stocks & Equities",
+        subs: "2.05M+",
+        subsRaw: 2050000,
+        schedule: "Daily Market Open Live (8:30 AM EST)",
+        frequency: "daily",
+        desc: "Licensed financial educator and active fund manager streaming daily market opens, corporate earnings, and Federal Reserve FOMC decisions.",
+        markets: ["US Stocks", "Real Estate", "Fed Rates"],
+        strategy: "Macro Fundamentals & Earnings Catalysts",
+        liveUrl: "https://www.youtube.com/@MeetKevin/live",
+        channelUrl: "https://www.youtube.com/@MeetKevin"
+      },
+      {
+        id: "live_traders",
+        name: "Live Traders (Anmol Singh)",
+        handle: "@LiveTraders",
+        category: "stocks",
+        categoryLabel: "Stocks & Equities",
+        subs: "480K+",
+        subsRaw: 480000,
+        schedule: "Daily Live Trading Room & Pre-Market",
+        frequency: "daily",
+        desc: "Professional trading education firm teaching institutional price action, gap trading, risk-reward ratios, and intraday equity management.",
+        markets: ["US Equities", "SPY", "Earnings Gaps"],
+        strategy: "Gap and Go & Price Action",
+        liveUrl: "https://www.youtube.com/@LiveTraders/live",
+        channelUrl: "https://www.youtube.com/@LiveTraders"
+      },
+      {
+        id: "zip_trader",
+        name: "ZipTrader (Charlie)",
+        handle: "@ZipTrader",
+        category: "stocks",
+        categoryLabel: "Stocks & Equities",
+        subs: "690K+",
+        subsRaw: 690000,
+        schedule: "Daily Market Watchlists & Live Shows",
+        frequency: "daily",
+        desc: "Charlie breaks down daily stock setups, technical breakouts, catalyst momentum, and market trends across growth stocks and the S&P 500.",
+        markets: ["Growth Stocks", "Swing Setups", "SPY"],
+        strategy: "Catalyst Momentum & Price Action",
+        liveUrl: "https://www.youtube.com/@ZipTrader/live",
+        channelUrl: "https://www.youtube.com/@ZipTrader"
+      },
+      {
+        id: "humbled_trader",
+        name: "Humbled Trader (Shay)",
+        handle: "@HumbledTrader",
+        category: "stocks",
+        categoryLabel: "Stocks & Equities",
+        subs: "1.2M+",
+        subsRaw: 1200000,
+        schedule: "Weekly Market Open Live & Q&As",
+        frequency: "regular",
+        desc: "Shay provides realistic, transparent day trading education, risk management advice, and breakdown of retail trading psychology traps.",
+        markets: ["US Stocks", "Small & Large Caps"],
+        strategy: "Risk-First Day Trading & Discipline",
+        liveUrl: "https://www.youtube.com/@HumbledTrader/live",
+        channelUrl: "https://www.youtube.com/@HumbledTrader"
+      },
+      {
+        id: "stock_moe",
+        name: "Stock Moe",
+        handle: "@StockMoe",
+        category: "stocks",
+        categoryLabel: "Stocks & Equities",
+        subs: "640K+",
+        subsRaw: 640000,
+        schedule: "Daily Live Streams & Recaps",
+        frequency: "daily",
+        desc: "Former financial advisor and educator covering market-moving headlines, growth stocks, EV sector, and long-term index allocation.",
+        markets: ["Stocks", "Crypto", "EVs"],
+        strategy: "Portfolio Allocation & News Reaction",
+        liveUrl: "https://www.youtube.com/@StockMoe/live",
+        channelUrl: "https://www.youtube.com/@StockMoe"
+      },
+      {
+        id: "stocks_to_trade",
+        name: "StocksToTrade (Tim Bohen)",
+        handle: "@StocksToTrade",
+        category: "stocks",
+        categoryLabel: "Stocks & Equities",
+        subs: "240K+",
+        subsRaw: 240000,
+        schedule: "Daily Pre-Market Prep (8:30 AM EST)",
+        frequency: "daily",
+        desc: "Host of the 'Pre-Market Prep' show breaking down hot pre-market runners, float sizes, catalyst news, and intraday day trading setups.",
+        markets: ["Pre-market Movers", "Small Caps"],
+        strategy: "Float Analysis & Catalyst Spikes",
+        liveUrl: "https://www.youtube.com/@StocksToTrade/live",
+        channelUrl: "https://www.youtube.com/@StocksToTrade"
+      },
+      {
+        id: "true_trading_group",
+        name: "True Trading Group",
+        handle: "@TrueTradingGroup",
+        category: "stocks",
+        categoryLabel: "Stocks & Equities",
+        subs: "225K+",
+        subsRaw: 225000,
+        schedule: "Daily Live Streams & Market Hours",
+        frequency: "daily",
+        desc: "Led by Michael Edward, former hedge fund award winner. Streams daily market hours coverage, earnings reactions, and technical setups.",
+        markets: ["Stocks", "Options", "Futures"],
+        strategy: "Multi-Screen Technical Analysis",
+        liveUrl: "https://www.youtube.com/@TrueTradingGroup/live",
+        channelUrl: "https://www.youtube.com/@TrueTradingGroup"
+      },
+      {
+        id: "matt_kohrs",
+        name: "Matt Kohrs",
+        handle: "@MattKohrs",
+        category: "stocks",
+        categoryLabel: "Stocks & Equities",
+        subs: "510K+",
+        subsRaw: 510000,
+        schedule: "Daily Market Open Live (9:15 AM EST)",
+        frequency: "daily",
+        desc: "Independent market streamer focusing on live equity market open price action, high-volume stock options, and financial news.",
+        markets: ["Stocks", "Options", "Retail Momentum"],
+        strategy: "Live Execution & Momentum",
+        liveUrl: "https://www.youtube.com/@MattKohrs/live",
+        channelUrl: "https://www.youtube.com/@MattKohrs"
+      },
+      {
+        id: "shadow_trader",
+        name: "ShadowTrader (Peter Reznicek)",
+        handle: "@ShadowTrader",
+        category: "stocks",
+        categoryLabel: "Stocks & Equities",
+        subs: "75K+",
+        subsRaw: 75000,
+        schedule: "Daily Live Market Profile (9:30 AM – 4:00 PM EST)",
+        frequency: "daily",
+        desc: "Institutional trader Peter Reznicek breaks down S&P 500 Market Profile, $TICK and $ADD breadth internals, and value areas live during market hours.",
+        markets: ["SPY", "S&P 500", "Market Breadth"],
+        strategy: "Market Profile & Market Internals",
+        liveUrl: "https://www.youtube.com/@ShadowTrader/live",
+        channelUrl: "https://www.youtube.com/@ShadowTrader"
+      },
+      {
+        id: "trading_fraternity",
+        name: "Trading Fraternity (Josh)",
+        handle: "@TradingFraternity",
+        category: "stocks",
+        categoryLabel: "Stocks & Equities",
+        subs: "275K+",
+        subsRaw: 275000,
+        schedule: "Daily All-Day Stock Market Live Show",
+        frequency: "daily",
+        desc: "Full-day daily live market show tracking real-time news wires, options flow, tech momentum, and live banter during market hours.",
+        markets: ["Tech Equities", "Options"],
+        strategy: "Live News Wire & Momentum Flow",
+        liveUrl: "https://www.youtube.com/@TradingFraternity/live",
+        channelUrl: "https://www.youtube.com/@TradingFraternity"
+      },
+
+      // ── FUTURES & PROP TRADING ──
+      {
+        id: "topstep_tv",
+        name: "TopstepTV",
+        handle: "@TopstepOfficial",
+        category: "futures",
+        categoryLabel: "Futures & Prop",
+        subs: "260K+",
+        subsRaw: 260000,
+        schedule: "Full Day (8:15 AM – 4:00 PM EST)",
+        frequency: "daily",
+        desc: "Premier futures prop-firm live broadcasting desk. Daily opening calls, live market execution, group coaching, and power hour sessions.",
+        markets: ["NQ", "ES", "Crude Oil", "Gold", "Micro BTC"],
+        strategy: "Institutional Order Flow & Risk Rules",
+        liveUrl: "https://www.youtube.com/@TopstepOfficial/live",
+        channelUrl: "https://www.youtube.com/@TopstepOfficial"
+      },
+      {
+        id: "patrick_wieland",
+        name: "Patrick Wieland",
+        handle: "@PatrickWieland",
+        category: "futures",
+        categoryLabel: "Futures & Prop",
+        subs: "310K+",
+        subsRaw: 310000,
+        schedule: "Daily Market Open (9:00 AM EST)",
+        frequency: "daily",
+        desc: "High-energy index futures day trader streaming live from his trading floor. Specializes in momentum scalping and funded accounts.",
+        markets: ["NQ Futures", "ES", "Gold"],
+        strategy: "Momentum Scalping & Prop Execution",
+        liveUrl: "https://www.youtube.com/@PatrickWieland/live",
+        channelUrl: "https://www.youtube.com/@PatrickWieland"
+      },
+      {
+        id: "trades_by_matt",
+        name: "Trades by Matt",
+        handle: "@TradesbyMatt",
+        category: "futures",
+        categoryLabel: "Futures & Prop",
+        subs: "190K+",
+        subsRaw: 190000,
+        schedule: "Daily All-Day Stream (Market Open to Close)",
+        frequency: "daily",
+        desc: "Live index futures executions, multi-account trade copying, dealer gamma exposure models, and daily live market interaction.",
+        markets: ["NQ", "ES", "Prop Accounts"],
+        strategy: "Order Flow & Prop Scalping",
+        liveUrl: "https://www.youtube.com/@TradesbyMatt/live",
+        channelUrl: "https://www.youtube.com/@TradesbyMatt"
+      },
+      {
+        id: "carmine_rosato",
+        name: "Carmine Rosato",
+        handle: "@CarmineRosato",
+        category: "futures",
+        categoryLabel: "Futures & Prop",
+        subs: "235K+",
+        subsRaw: 235000,
+        schedule: "Market Open & Trade Recaps",
+        frequency: "daily",
+        desc: "Institutional order flow trader focusing on footprint charts, volume profiles, delta divergences, and mechanical setups on S&P 500 E-mini futures.",
+        markets: ["ES Futures", "SPY", "NQ"],
+        strategy: "Footprint Charts & Delta Divergence",
+        liveUrl: "https://www.youtube.com/@CarmineRosato/live",
+        channelUrl: "https://www.youtube.com/@CarmineRosato"
+      },
+      {
+        id: "trade_brigade",
+        name: "Trade Brigade",
+        handle: "@TradeBrigade",
+        category: "futures",
+        categoryLabel: "Futures & Prop",
+        subs: "115K+",
+        subsRaw: 115000,
+        schedule: "Daily Pre-Market (8:00 AM EST)",
+        frequency: "daily",
+        desc: "Detailed pre-market technical analysis, supply and demand levels, and intraday game planning across major US equity indices.",
+        markets: ["ES", "NQ", "SPY", "QQQ"],
+        strategy: "Supply & Demand / Pivot Levels",
+        liveUrl: "https://www.youtube.com/@TradeBrigade/live",
+        channelUrl: "https://www.youtube.com/@TradeBrigade"
+      },
+      {
+        id: "thomas_wade",
+        name: "Thomas Wade",
+        handle: "@ThomasWade",
+        category: "futures",
+        categoryLabel: "Futures & Prop",
+        subs: "140K+",
+        subsRaw: 140000,
+        schedule: "Daily Market Recaps & Live Charting",
+        frequency: "daily",
+        desc: "Mechanical price action day trader teaching 21 EMA bounces, second entries, and trend-following mechanics on ES futures tick charts.",
+        markets: ["ES Futures", "Tick Charts"],
+        strategy: "21 EMA & Second Entry Price Action",
+        liveUrl: "https://www.youtube.com/@ThomasWade/live",
+        channelUrl: "https://www.youtube.com/@ThomasWade"
+      },
+      {
+        id: "mack_pats",
+        name: "Mack - PATsTrading",
+        handle: "@MackPATsTrading",
+        category: "futures",
+        categoryLabel: "Futures & Prop",
+        subs: "180K+",
+        subsRaw: 180000,
+        schedule: "Daily Bar-by-Bar Video Recaps",
+        frequency: "daily",
+        desc: "Pioneer of the 2000-tick chart price action system for ES futures. Rules-based second entry setups, trap recognition, and channel trading.",
+        markets: ["ES 2000-Tick", "NQ"],
+        strategy: "Pure Price Action Tick Charts",
+        liveUrl: "https://www.youtube.com/@MackPATsTrading/live",
+        channelUrl: "https://www.youtube.com/@MackPATsTrading"
+      },
+      {
+        id: "axia_futures",
+        name: "Axia Futures",
+        handle: "@AxiaFutures",
+        category: "futures",
+        categoryLabel: "Futures & Prop",
+        subs: "125K+",
+        subsRaw: 125000,
+        schedule: "Daily Debriefs & Live Desks",
+        frequency: "regular",
+        desc: "London-based proprietary trading firm breaking down market profile, footprint ladder execution, central bank macro events, and bond flows.",
+        markets: ["Bund", "Gilts", "ES", "Crude Oil"],
+        strategy: "Ladder Execution & Market Profile",
+        liveUrl: "https://www.youtube.com/@AxiaFutures/live",
+        channelUrl: "https://www.youtube.com/@AxiaFutures"
+      },
+      {
+        id: "no_bs_day_trading",
+        name: "John Grady - No BS Day Trading",
+        handle: "@NoBSDayTrading",
+        category: "futures",
+        categoryLabel: "Futures & Prop",
+        subs: "95K+",
+        subsRaw: 95000,
+        schedule: "Weekly Live Reviews & Depth Analysis",
+        frequency: "weekly",
+        desc: "Legendary DOM (Depth of Market) tape reader specializing in US Treasuries and index futures order book liquidity mechanics.",
+        markets: ["US Treasury 30Y", "Ultra Bond", "ES"],
+        strategy: "DOM & Order Book Liquidity",
+        liveUrl: "https://www.youtube.com/@NoBSDayTrading/live",
+        channelUrl: "https://www.youtube.com/@NoBSDayTrading"
+      },
+      {
+        id: "apex_trader_funding",
+        name: "Apex Trader Funding",
+        handle: "@ApexTraderFunding",
+        category: "futures",
+        categoryLabel: "Futures & Prop",
+        subs: "80K+",
+        subsRaw: 80000,
+        schedule: "Live Webinars & Prop Trading Sessions",
+        frequency: "regular",
+        desc: "Proprietary futures funding community hosting live market sessions, trailing threshold risk rules, and index scalping reviews.",
+        markets: ["NQ", "ES", "RTY"],
+        strategy: "Prop Challenge Risk Management",
+        liveUrl: "https://www.youtube.com/@ApexTraderFunding/live",
+        channelUrl: "https://www.youtube.com/@ApexTraderFunding"
+      },
+      {
+        id: "real_simple_ariel",
+        name: "RealSimpleAriel",
+        handle: "@RealSimpleAriel",
+        category: "futures",
+        categoryLabel: "Futures & Prop",
+        subs: "85K+",
+        subsRaw: 85000,
+        schedule: "Daily Live Morning Sessions (9:00 AM EST)",
+        frequency: "daily",
+        desc: "Transparent futures day trading focusing on prop-firm evaluation challenges, trailing drawdowns, contract risk scaling, and order flow.",
+        markets: ["NQ", "ES Futures"],
+        strategy: "Order Flow & Prop Funded Rules",
+        liveUrl: "https://www.youtube.com/@RealSimpleAriel/live",
+        channelUrl: "https://www.youtube.com/@RealSimpleAriel"
+      },
+      {
+        id: "inner_circle_trader",
+        name: "Inner Circle Trader (ICT - Michael J. Huddleston)",
+        handle: "@InnerCircleTrader",
+        category: "futures",
+        categoryLabel: "Futures & Prop",
+        subs: "1.35M+",
+        subsRaw: 1350000,
+        schedule: "Periodic Tape Reading & Live Market Reviews",
+        frequency: "regular",
+        desc: "Creator of the ICT methodology. Breaks down institutional liquidity algorithms, Fair Value Gaps (FVG), order blocks, and session killzones.",
+        markets: ["NQ", "ES", "DXY", "BTC"],
+        strategy: "ICT SMC & Liquidity Sweeps",
+        liveUrl: "https://www.youtube.com/@InnerCircleTrader/live",
+        channelUrl: "https://www.youtube.com/@InnerCircleTrader"
+      },
+      {
+        id: "t_trades",
+        name: "TTrades",
+        handle: "@TTrades_edu",
+        category: "futures",
+        categoryLabel: "Futures & Prop",
+        subs: "190K+",
+        subsRaw: 190000,
+        schedule: "Regular Live Educational Sessions & Recaps",
+        frequency: "regular",
+        desc: "Crystal-clear breakdown of ICT concepts, Premium vs Discount arrays, daily bias identification, liquidity pools, and Judas swings.",
+        markets: ["ES", "NQ", "DXY"],
+        strategy: "ICT PD Arrays & Time-Price",
+        liveUrl: "https://www.youtube.com/@TTrades_edu/live",
+        channelUrl: "https://www.youtube.com/@TTrades_edu"
+      },
+      {
+        id: "casper_smc",
+        name: "Casper SMC",
+        handle: "@CasperSMC",
+        category: "futures",
+        categoryLabel: "Futures & Prop",
+        subs: "160K+",
+        subsRaw: 160000,
+        schedule: "Live Market Analysis & Setups",
+        frequency: "regular",
+        desc: "Clean institutional order flow and Smart Money Concepts charting on Bitcoin, crypto perps, and equity indices.",
+        markets: ["BTC", "ETH", "NQ", "Gold"],
+        strategy: "Liquidity Runs & Mitigation Blocks",
+        liveUrl: "https://www.youtube.com/@CasperSMC/live",
+        channelUrl: "https://www.youtube.com/@CasperSMC"
+      },
+
+      // ── OPTIONS & VOLATILITY ──
+      {
+        id: "tasty_trade",
+        name: "tastytrade",
+        handle: "@tastytrade",
+        category: "options",
+        categoryLabel: "Options & Vol",
+        subs: "340K+",
+        subsRaw: 340000,
+        schedule: "Weekdays 8:00 AM – 5:00 PM EST (8+ Hours Live)",
+        frequency: "daily",
+        desc: "Comprehensive financial live network founded by Tom Sosnoff. Quantitative option trading, 0DTE probability, IV rank, and options Greeks.",
+        markets: ["SPX Options", "Equities", "Futures"],
+        strategy: "Probability of Profit & Short Volatility",
+        liveUrl: "https://www.youtube.com/@tastytrade/live",
+        channelUrl: "https://www.youtube.com/@tastytrade"
+      },
+      {
+        id: "options_millionaire",
+        name: "Options Millionaire",
+        handle: "@OptionsMillionaire",
+        category: "options",
+        categoryLabel: "Options & Vol",
+        subs: "110K+",
+        subsRaw: 110000,
+        schedule: "Daily Market Open Live Audio/Visual (9:15 AM EST)",
+        frequency: "daily",
+        desc: "Institutional options volume and dark pool flow trader calling out SPY and QQQ strike zones, gamma flips, and intraday option entries.",
+        markets: ["SPY Options", "QQQ Options"],
+        strategy: "Volume & Institutional Flow S/R",
+        liveUrl: "https://www.youtube.com/@OptionsMillionaire/live",
+        channelUrl: "https://www.youtube.com/@OptionsMillionaire"
+      },
+      {
+        id: "smb_capital",
+        name: "SMB Capital",
+        handle: "@SMBCapital",
+        category: "options",
+        categoryLabel: "Options & Vol",
+        subs: "580K+",
+        subsRaw: 580000,
+        schedule: "Daily Professional Trading Desks",
+        frequency: "daily",
+        desc: "Elite NYC proprietary trading firm. Senior prop desk traders share trade playbooks, options hedging, 0DTE scalping, and risk management.",
+        markets: ["Options", "Large-Cap Equities"],
+        strategy: "Proprietary Trade Playbooks",
+        liveUrl: "https://www.youtube.com/@SMBCapital/live",
+        channelUrl: "https://www.youtube.com/@SMBCapital"
+      },
+      {
+        id: "spot_gamma",
+        name: "SpotGamma",
+        handle: "@SpotGamma",
+        category: "options",
+        categoryLabel: "Options & Vol",
+        subs: "65K+",
+        subsRaw: 65000,
+        schedule: "Daily Morning Live Call (8:15 AM EST)",
+        frequency: "daily",
+        desc: "Market maker gamma exposure (GEX) analytics firm. Daily live pre-market analysis of Call Walls, Put Walls, Volatility Triggers, and OPEX pin risk.",
+        markets: ["S&P 500 (SPX)", "0DTE Options", "VIX"],
+        strategy: "Market Maker Gamma Exposure (GEX)",
+        liveUrl: "https://www.youtube.com/@SpotGamma/live",
+        channelUrl: "https://www.youtube.com/@SpotGamma"
+      },
+      {
+        id: "option_alpha",
+        name: "Option Alpha",
+        handle: "@OptionAlpha",
+        category: "options",
+        categoryLabel: "Options & Vol",
+        subs: "290K+",
+        subsRaw: 290000,
+        schedule: "Weekly Volatility & Bot Building Streams",
+        frequency: "weekly",
+        desc: "Kirk Du Plessis breaks down automated options trading bots, credit spreads, iron condors, implied volatility rank, and backtesting metrics.",
+        markets: ["SPY", "IWM", "QQQ Options"],
+        strategy: "Systematic Options & Volatility",
+        liveUrl: "https://www.youtube.com/@OptionAlpha/live",
+        channelUrl: "https://www.youtube.com/@OptionAlpha"
+      },
+      {
+        id: "simpler_trading",
+        name: "Simpler Trading",
+        handle: "@SimplerTrading",
+        category: "options",
+        categoryLabel: "Options & Vol",
+        subs: "260K+",
+        subsRaw: 260000,
+        schedule: "Daily Live Market Updates & Pre-Market",
+        frequency: "daily",
+        desc: "Founded by John Carter. Famous for the TTM Squeeze indicator, options asymmetric risk setups, and Fibonacci price targets.",
+        markets: ["Options", "Stocks", "Futures"],
+        strategy: "TTM Squeeze & Asymmetric Spreads",
+        liveUrl: "https://www.youtube.com/@SimplerTrading/live",
+        channelUrl: "https://www.youtube.com/@SimplerTrading"
+      },
+
+      // ── FOREX & COMMODITIES ──
+      {
+        id: "wicks_dont_lie",
+        name: "Raja Banks (WicksDontLie)",
+        handle: "@WicksDontLie",
+        category: "forex",
+        categoryLabel: "Forex & Gold",
+        subs: "580K+",
+        subsRaw: 580000,
+        schedule: "London (2:30 AM EST) & NY (6:30 AM EST)",
+        frequency: "daily",
+        desc: "World's most popular daily live Forex and Gold scalper. Executes live market orders during London and New York opens with strict candlestick rules.",
+        markets: ["Gold (XAUUSD)", "GBPJPY", "US30"],
+        strategy: "Candle Structure & Clean Price Action",
+        liveUrl: "https://www.youtube.com/@WicksDontLie/live",
+        channelUrl: "https://www.youtube.com/@WicksDontLie"
+      },
+      {
+        id: "trader_tom",
+        name: "TraderTom (Tom Hougaard)",
+        handle: "@TraderTom",
+        category: "forex",
+        categoryLabel: "Forex & Gold",
+        subs: "195K+",
+        subsRaw: 195000,
+        schedule: "Daily London Open (2:50 AM EST / 07:50 GMT)",
+        frequency: "daily",
+        desc: "High-stakes proprietary day trader trading live millions on FTSE 100, DAX 40, and Dow Jones. Renowned author of 'Best Loser Wins'.",
+        markets: ["DAX 40", "FTSE 100", "Dow Jones"],
+        strategy: "Adding to Winners & High Stakes Scalping",
+        liveUrl: "https://www.youtube.com/@TraderTom/live",
+        channelUrl: "https://www.youtube.com/@TraderTom"
+      },
+      {
+        id: "the_trading_channel",
+        name: "The Trading Channel (Steven Hart)",
+        handle: "@TheTradingChannel",
+        category: "forex",
+        categoryLabel: "Forex & Gold",
+        subs: "2.4M+",
+        subsRaw: 2400000,
+        schedule: "Regular Live Sessions & Strategy Breakdowns",
+        frequency: "regular",
+        desc: "Steven Hart teaches structured technical trading, pullback strategies, breakout invalidations, and trend following across Forex and indices.",
+        markets: ["Forex Majors", "Gold", "US30"],
+        strategy: "Structure Breaks & Trend Following",
+        liveUrl: "https://www.youtube.com/@TheTradingChannel/live",
+        channelUrl: "https://www.youtube.com/@TheTradingChannel"
+      },
+      {
+        id: "a1_trading",
+        name: "Nick Syiek (A1 Trading)",
+        handle: "@A1Trading",
+        category: "forex",
+        categoryLabel: "Forex & Gold",
+        subs: "215K+",
+        subsRaw: 215000,
+        schedule: "Weekly Live Global Market Shows",
+        frequency: "regular",
+        desc: "Forex desk integrating Commitments of Traders (COT) institutional reports, retail sentiment data, central bank rate paths, and DXY charting.",
+        markets: ["DXY", "Gold (XAUUSD)", "EURUSD"],
+        strategy: "Institutional COT & Macro Sentiment",
+        liveUrl: "https://www.youtube.com/@A1Trading/live",
+        channelUrl: "https://www.youtube.com/@A1Trading"
+      },
+      {
+        id: "doyle_exchange",
+        name: "Doyle Exchange",
+        handle: "@DoyleExchange",
+        category: "forex",
+        categoryLabel: "Forex & Gold",
+        subs: "310K+",
+        subsRaw: 310000,
+        schedule: "Daily Live Scalping Sessions",
+        frequency: "daily",
+        desc: "High-speed intraday scalper sharing live trade setups on US30 (Dow Jones), NAS100 (Nasdaq), and Gold with disciplined risk-reward parameters.",
+        markets: ["US30", "NAS100", "Gold"],
+        strategy: "Momentum Scalping & S/R",
+        liveUrl: "https://www.youtube.com/@DoyleExchange/live",
+        channelUrl: "https://www.youtube.com/@DoyleExchange"
+      },
+      {
+        id: "don_vo",
+        name: "DonVo (Forex Trading)",
+        handle: "@DonVo",
+        category: "forex",
+        categoryLabel: "Forex & Gold",
+        subs: "175K+",
+        subsRaw: 175000,
+        schedule: "Daily Live London & NY Trading Rooms",
+        frequency: "daily",
+        desc: "Community trading desk hosting live London and New York session execution on major forex pairs, Gold, and US equity indices.",
+        markets: ["Forex Pairs", "XAUUSD", "US30"],
+        strategy: "Intraday Breakouts & Session Highs/Lows",
+        liveUrl: "https://www.youtube.com/@DonVo/live",
+        channelUrl: "https://www.youtube.com/@DonVo"
+      },
+
+      // ── MACRO & FINANCIAL MEDIA ──
+      {
+        id: "bloomberg_tv",
+        name: "Bloomberg Television",
+        handle: "@Bloomberg",
+        category: "macro",
+        categoryLabel: "Macro & Media",
+        subs: "5.5M+",
+        subsRaw: 5500000,
+        schedule: "24/7 Global Financial Markets Live Stream",
+        frequency: "daily",
+        desc: "Global financial news leader broadcasting continuous real-time market action, economic releases, corporate earnings, and top institutional interviews.",
+        markets: ["Global Equities", "Treasuries", "Currencies"],
+        strategy: "Institutional Financial News Wire",
+        liveUrl: "https://www.youtube.com/@Bloomberg/live",
+        channelUrl: "https://www.youtube.com/@Bloomberg"
+      },
+      {
+        id: "yahoo_finance",
+        name: "Yahoo Finance",
+        handle: "@YahooFinance",
+        category: "macro",
+        categoryLabel: "Macro & Media",
+        subs: "1.4M+",
+        subsRaw: 1400000,
+        schedule: "Weekdays 9:00 AM – 5:00 PM EST Continuous Live",
+        frequency: "daily",
+        desc: "Full-day market coverage anchoring Opening Bell, Midday Movers, Closing Bell, Fed interest rate decisions, and corporate earnings calls.",
+        markets: ["US Equities", "Fed Rates", "Earnings"],
+        strategy: "Market Hours Financial News Desk",
+        liveUrl: "https://www.youtube.com/@YahooFinance/live",
+        channelUrl: "https://www.youtube.com/@YahooFinance"
+      },
+      {
+        id: "cnbc_television",
+        name: "CNBC Television",
+        handle: "@CNBCtelevision",
+        category: "macro",
+        categoryLabel: "Macro & Media",
+        subs: "3.8M+",
+        subsRaw: 3800000,
+        schedule: "Daily Market Open, Fed Coverage & Breaking News",
+        frequency: "daily",
+        desc: "America's premier business television network. Features real-time coverage of Federal Reserve meetings, inflation data, and Wall Street interviews.",
+        markets: ["Dow Jones", "S&P 500", "Nasdaq"],
+        strategy: "Institutional Analysis & Central Bank Media",
+        liveUrl: "https://www.youtube.com/@CNBCtelevision/live",
+        channelUrl: "https://www.youtube.com/@CNBCtelevision"
+      },
+      {
+        id: "schwab_network",
+        name: "Schwab Network (TD Ameritrade)",
+        handle: "@SchwabNetwork",
+        category: "macro",
+        categoryLabel: "Macro & Media",
+        subs: "210K+",
+        subsRaw: 210000,
+        schedule: "Weekdays 8:30 AM – 5:00 PM EST Live Show",
+        frequency: "daily",
+        desc: "Live broadcast for active traders. Explores daily options sentiment, market technician perspectives, macroeconomic indicators, and stock charting.",
+        markets: ["Stocks", "Options", "Futures"],
+        strategy: "Active Trader Education & Level 2",
+        liveUrl: "https://www.youtube.com/@SchwabNetwork/live",
+        channelUrl: "https://www.youtube.com/@SchwabNetwork"
+      },
+      {
+        id: "federal_reserve",
+        name: "Federal Reserve Board",
+        handle: "@FederalReserveBoard",
+        category: "macro",
+        categoryLabel: "Macro & Media",
+        subs: "140K+",
+        subsRaw: 140000,
+        schedule: "Live During FOMC Rate Decisions & Press Conferences",
+        frequency: "regular",
+        desc: "Official live broadcasts of FOMC interest rate announcements, economic projections, and Federal Reserve Chair Jerome Powell's live press conferences.",
+        markets: ["Fed Funds Rate", "US Dollar", "Yield Curve"],
+        strategy: "Monetary Policy & Macro Economics",
+        liveUrl: "https://www.youtube.com/@FederalReserveBoard/live",
+        channelUrl: "https://www.youtube.com/@FederalReserveBoard"
+      }
+    ];
+
+    // State
+    let filteredData = [...DATASET];
+    let selectedHandles = new Set();
+    let currentCategory = "all";
+    let sortColumn = "subs";
+    let sortDirection = "desc";
+    let viewMode = "sheet";
+
+    window.addEventListener("DOMContentLoaded", () => {
+      filterData();
+    });
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      document.getElementById("viewModeSheet").classList.toggle("active", mode === "sheet");
+      document.getElementById("viewModeCards").classList.toggle("active", mode === "cards");
+
+      document.getElementById("sheetWrapper").style.display = mode === "sheet" ? "block" : "none";
+      document.getElementById("cardsWrapper").style.display = mode === "cards" ? "block" : "none";
+
+      if (mode === "cards") {
+        renderCardsView();
+      }
+    }
+
+    function setSheetTab(cat, tabElement) {
+      currentCategory = cat;
+      document.querySelectorAll(".sheet-tab").forEach(t => t.classList.remove("active"));
+      if (tabElement) tabElement.classList.add("active");
+      
+      const filterSelect = document.getElementById("sheetCategoryFilter");
+      if (filterSelect) filterSelect.value = cat;
+
+      filterData();
+    }
+
+    function setSortFromHeader(col) {
+      if (sortColumn === col) {
+        sortDirection = sortDirection === "asc" ? "desc" : "asc";
+      } else {
+        sortColumn = col;
+        sortDirection = (col === "subs") ? "desc" : "asc";
+      }
+
+      const sortSelect = document.getElementById("sheetSort");
+      if (col === "subs") {
+        sortSelect.value = sortDirection === "desc" ? "subs-desc" : "subs-asc";
+      } else if (col === "name") {
+        sortSelect.value = "name-asc";
+      }
+
+      filterData();
+    }
+
+    function filterData() {
+      const query = document.getElementById("sheetSearch").value.trim().toLowerCase();
+      const catSelect = document.getElementById("sheetCategoryFilter").value;
+      const sortSelect = document.getElementById("sheetSort").value;
+
+      // Sync active tab
+      currentCategory = catSelect;
+      document.querySelectorAll(".sheet-tab").forEach(t => {
+        t.classList.toggle("active", t.getAttribute("data-cat") === catSelect);
+      });
+
+      let list = DATASET.filter(row => {
+        // Category
+        if (currentCategory !== "all" && row.category !== currentCategory) {
+          return false;
+        }
+
+        // Search Query across multiple fields
+        if (query) {
+          const mName = row.name.toLowerCase().includes(query);
+          const mHandle = row.handle.toLowerCase().includes(query);
+          const mDesc = row.desc.toLowerCase().includes(query);
+          const mStrat = row.strategy.toLowerCase().includes(query);
+          const mTickers = row.markets.some(m => m.toLowerCase().includes(query));
+          return mName || mHandle || mDesc || mStrat || mTickers;
+        }
+        return true;
+      });
+
+      // Sorting
+      if (sortSelect === "subs-desc") {
+        list.sort((a, b) => b.subsRaw - a.subsRaw);
+      } else if (sortSelect === "subs-asc") {
+        list.sort((a, b) => a.subsRaw - b.subsRaw);
+      } else if (sortSelect === "name-asc") {
+        list.sort((a, b) => a.name.localeCompare(b.name));
+      } else if (sortSelect === "frequency") {
+        const order = { "daily": 1, "regular": 2, "weekly": 3 };
+        list.sort((a, b) => (order[a.frequency] || 9) - (order[b.frequency] || 9));
+      }
+
+      filteredData = list;
+      renderSheetTable();
+      if (viewMode === "cards") renderCardsView();
+      updateFormulaStats();
+    }
+
+    function renderSheetTable() {
+      const tbody = document.getElementById("sheetTableBody");
+      
+      if (!filteredData.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="11" style="text-align: center; padding: 48px; color: var(--text-muted); font-size: 0.9rem">
+              🔍 No trading channels found matching your current filter formula.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filteredData.map((row, idx) => {
+        const isChecked = selectedHandles.has(row.handle) ? "checked" : "";
+        const rowSelectedClass = selectedHandles.has(row.handle) ? "row-selected" : "";
+        const initials = row.name.split(" ").map(w => w[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
+
+        const tickerPills = row.markets.map(m => {
+          const isHigh = ["BTC", "SPY", "NQ", "GOLD"].includes(m.toUpperCase());
+          return `<span class="ticker-pill ${isHigh ? 'highlight' : ''}">${m}</span>`;
+        }).join("");
+
+        return `
+          <tr id="row-${row.id}" class="${rowSelectedClass}">
+            <!-- Col A: # -->
+            <td class="col-freeze-idx">${idx + 1}</td>
+            
+            <!-- Col B: Checkbox -->
+            <td class="col-freeze-check">
+              <input type="checkbox" value="${row.handle}" ${isChecked} onchange="toggleSelect('${row.handle}', this)" style="cursor:pointer; accent-color:#ff0033">
+            </td>
+
+            <!-- Col C: Channel Name (Frozen Left) -->
+            <td class="col-freeze-name">
+              <div class="cell-channel">
+                <div class="cell-avatar ${row.category}">
+                  ${initials}
+                </div>
+                <div>
+                  <div class="cell-name-text" title="${row.name}">${row.name}</div>
+                  <div style="font-size:0.7rem; color:var(--text-muted)">${row.frequency.toUpperCase()} STREAMER</div>
+                </div>
+              </div>
+            </td>
+
+            <!-- Col D: Handle -->
+            <td>
+              <span class="cell-handle-badge" onclick="copyText('${row.handle}')" title="Click to copy handle">
+                ${row.handle} 📋
+              </span>
+            </td>
+
+            <!-- Col E: Category -->
+            <td>
+              <span class="badge-cat ${row.category}">${row.categoryLabel}</span>
+            </td>
+
+            <!-- Col F: Subscribers -->
+            <td>
+              <span class="cell-subs">👥 ${row.subs}</span>
+            </td>
+
+            <!-- Col G: Live Routine Schedule -->
+            <td>
+              <div class="cell-routine">
+                <span>⏰</span>
+                <span>${row.schedule}</span>
+              </div>
+            </td>
+
+            <!-- Col H: Key Assets Tickers -->
+            <td>
+              <div class="cell-tickers">
+                ${tickerPills}
+              </div>
+            </td>
+
+            <!-- Col I: Strategy & Style -->
+            <td>
+              <span class="cell-strategy">🎯 ${row.strategy}</span>
+            </td>
+
+            <!-- Col J: Brief Description -->
+            <td>
+              <div class="cell-desc" title="${row.desc}">
+                ${row.desc}
+              </div>
+            </td>
+
+            <!-- Col K: Actions -->
+            <td style="text-align: center">
+              <div class="cell-action-btns">
+                <a href="${row.liveUrl}" target="_blank" rel="noopener noreferrer" class="btn-cell-live">
+                  <span>🔴</span> Live
+                </a>
+                <a href="${row.channelUrl}" target="_blank" rel="noopener noreferrer" class="btn-cell-channel">
+                  <span>📺</span> Channel
+                </a>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      updateSelectionUI();
+    }
+
+    function renderCardsView() {
+      const container = document.getElementById("cardsGrid");
+      if (!filteredData.length) {
+        container.innerHTML = `<div style="grid-column: 1/-1; padding: 40px; text-align: center; color: var(--text-muted)">No channels found.</div>`;
+        return;
+      }
+
+      container.innerHTML = filteredData.map(row => {
+        const isChecked = selectedHandles.has(row.handle) ? "checked" : "";
+        const initials = row.name.split(" ").map(w => w[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
+
+        return `
+          <div class="card-creator" style="border-left: 4px solid var(--accent-${row.category})">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="cell-avatar ${row.category}">${initials}</div>
+                <div>
+                  <div style="font-weight:700; color:#fff">${row.name}</div>
+                  <div class="cell-handle-badge" onclick="copyText('${row.handle}')" style="margin-top:2px">${row.handle} 📋</div>
+                </div>
+              </div>
+              <input type="checkbox" value="${row.handle}" ${isChecked} onchange="toggleSelect('${row.handle}', this)" style="accent-color:#ff0033; cursor:pointer">
+            </div>
+
+            <div style="display:flex; gap:6px; margin-bottom:10px;">
+              <span class="badge-cat ${row.category}">${row.categoryLabel}</span>
+              <span class="cell-subs" style="font-size:0.75rem">👥 ${row.subs}</span>
+            </div>
+
+            <div style="font-size:0.78rem; color:#cbd5e1; margin-bottom:10px">
+              ⏰ <strong>Routine:</strong> ${row.schedule}
+            </div>
+
+            <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:12px; line-height:1.4">
+              ${row.desc}
+            </div>
+
+            <div style="display:flex; gap:8px; margin-top:auto">
+              <a href="${row.liveUrl}" target="_blank" class="btn-cell-live" style="flex:1; justify-content:center">🔴 Watch Live</a>
+              <a href="${row.channelUrl}" target="_blank" class="btn-cell-channel" style="flex:1; justify-content:center">📺 Channel Home</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ── Selection Logic ───────────────────────────────────────
+    function toggleSelect(handle, cb) {
+      if (cb.checked) {
+        selectedHandles.add(handle);
+      } else {
+        selectedHandles.delete(handle);
+      }
+      updateSelectionUI();
+    }
+
+    function toggleSelectAll(masterCb) {
+      if (masterCb.checked) {
+        filteredData.forEach(r => selectedHandles.add(r.handle));
+      } else {
+        filteredData.forEach(r => selectedHandles.delete(r.handle));
+      }
+      renderSheetTable();
+      if (viewMode === "cards") renderCardsView();
+      updateSelectionUI();
+    }
+
+    function updateSelectionUI() {
+      const count = selectedHandles.size;
+      document.getElementById("statSelected").textContent = count;
+      document.getElementById("btnCopyCount").textContent = count;
+
+      const master = document.getElementById("masterCheckbox");
+      if (master && filteredData.length) {
+        master.checked = filteredData.every(r => selectedHandles.has(r.handle));
+      }
+
+      // Highlight selected rows in table
+      document.querySelectorAll("#sheetTableBody tr").forEach(tr => {
+        const cb = tr.querySelector("input[type='checkbox']");
+        if (cb) {
+          tr.classList.toggle("row-selected", cb.checked);
+        }
+      });
+    }
+
+    function updateFormulaStats() {
+      document.getElementById("statVisible").textContent = filteredData.length;
+      const cat = currentCategory.toUpperCase();
+      const q = document.getElementById("sheetSearch").value.trim();
+      let formula = `=FILTER(YOUTUBE_DESKS, CATEGORY="${cat}"`;
+      if (q) formula += `, CONTAINS("${q}")`;
+      formula += `) • ${filteredData.length} ROWS MATCHED`;
+      document.getElementById("formulaText").textContent = formula;
+    }
+
+    // ── Copy & Export Routines ────────────────────────────────
+    function copySelectedHandles() {
+      const list = selectedHandles.size > 0 
+        ? Array.from(selectedHandles) 
+        : filteredData.map(r => r.handle);
+
+      const text = list.join(", ");
+      copyText(text, `Copied ${list.length} channel handles!`);
+    }
+
+    function exportEnvConfig() {
+      const list = selectedHandles.size > 0 
+        ? Array.from(selectedHandles) 
+        : DATASET.map(r => r.handle);
+
+      const envString = `YT_TARGET_CHANNELS=${list.join(",")}`;
+      
+      document.getElementById("modalTitle").textContent = "YouTube Bot Target Channels (.env)";
+      document.getElementById("modalDesc").innerHTML = `Configured <strong>${list.length} target channels</strong>. Paste directly into your <code>.env</code> file:`;
+      document.getElementById("modalCodeArea").value = envString;
+      document.getElementById("exportModal").style.display = "flex";
+    }
+
+    function exportCSV() {
+      const headers = [
+        "Index", "Channel Name", "Handle", "Category", "Subscribers", 
+        "Live Routine Schedule", "Primary Assets", "Trading Strategy", 
+        "Description", "Direct Live Stream URL", "Channel URL"
+      ];
+
+      const rows = filteredData.map((r, i) => [
+        i + 1,
+        `"${r.name.replace(/"/g, '""')}"`,
+        `"${r.handle}"`,
+        `"${r.categoryLabel}"`,
+        `"${r.subs}"`,
+        `"${r.schedule.replace(/"/g, '""')}"`,
+        `"${r.markets.join(', ')}"`,
+        `"${r.strategy.replace(/"/g, '""')}"`,
+        `"${r.desc.replace(/"/g, '""')}"`,
+        `"${r.liveUrl}"`,
+        `"${r.channelUrl}"`
+      ]);
+
+      const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+      const downloadAnchor = document.createElement("a");
+      downloadAnchor.setAttribute("href", encodeURI(csvContent));
+      downloadAnchor.setAttribute("download", `youtube_live_trading_sheet_${currentCategory}.csv`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+      showToast("Spreadsheet downloaded as CSV!");
+    }
+
+    function exportJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(filteredData, null, 2));
+      const downloadAnchor = document.createElement("a");
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", "youtube_live_trading_channels.json");
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+      showToast("Exported directory as JSON!");
+    }
+
+    function closeModal() {
+      document.getElementById("exportModal").style.display = "none";
+    }
+
+    function copyModalCode() {
+      const code = document.getElementById("modalCodeArea").value;
+      copyText(code, "Copied .env configuration!");
+      closeModal();
+    }
+
+    function copyText(text, message = "Copied to clipboard!") {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(message);
+      }).catch(() => {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        textarea.remove();
+        showToast(message);
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.querySelector("span").textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2500);
+    }
+  </script>
+</body>
+</html>

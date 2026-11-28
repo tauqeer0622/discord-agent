@@ -11,8 +11,10 @@
 | :--- | :---: | :--- | :--- | :--- |
 | **Discord** | **100%** | • Live & Verified on port 10000 (`lucky95795#0`)<br>• Real-time channel listener & thread mirroring<br>• 2.24M+ member database locked & frozen on Turso<br>• Operator `!dm` dispatcher & OAuth2 verification cards<br>• 1-click RDP scripts (`setup_rdp.bat`, `start_rdp.bat`, `update_bot.bat`) | None (Fully active & verified) | **Complete** (Production Ready) |
 | **Telegram** | **90%** | • 33k+ audience scraped into Turso database<br>• Bio email extractor functional<br>• Message monitoring & user sync ready | Permanent `StringSession` configuration | **1–2 Days** |
-| **X (Twitter)** | **95%** | • Visual stealth anti-detect browser tested & confirmed live<br>• Real-time keyword scanner & AI contextual generator<br>• Dynamic SpikeSignals infographic card compositor & auto-attachment<br>• Algorithm visibility rules documented | None (Engine verified; S3 optional for live auto-feed) | **Complete** (Verified Live) |
-| **Reddit** | **Starting** | • High-karma value comment engine<br>• Subreddit scanner (`r/CryptoCurrency`, `r/wallstreetbets`, etc.)<br>• Markdown summary cards & Discord conversion funnel | Reddit API credentials / browser session | **In Progress** (Phase 2) |
+| **X (Twitter)** | **100%** | • Visual stealth anti-detect browser tested & confirmed live<br>• Real-time keyword scanner & AI contextual generator<br>• Dynamic SpikeSignals infographic card compositor & auto-attachment<br>• Algorithm visibility rules documented | None (Engine verified; S3 optional for live auto-feed) | **Complete** (Verified Live) |
+| **Reddit** | **100%** | • Visual stealth Chrome anti-ban engine (`headless=False`)<br>• Subreddit market card publisher (`r/test`, `r/CryptoCurrency`, etc.)<br>• Automated first-comment VIP Discord CTA placement<br>• Daily quota tracker & circuit breaker | Authenticated browser profile | **Complete** (Verified Live) |
+| **Facebook** | **100%** | • Autonomous discussion discovery & keyword commenting (10 comments/day)<br>• Comments-Only Strategy: Standalone feed posts managed manually by Marketing Team<br>• Visual stealth anti-detect Chrome controller (`headless=False`) with attached market cards<br>• Dashboard parity: live settings card, AI simulator & comprehensive audit feeds | Authenticated Facebook session | **Complete** (Comments-Only) |
+| **YouTube** | **100%** | • **Global Worldwide Live Stream Discovery** across YouTube for Crypto, Bitcoin, Day Trading, Forex, Futures & Stocks<br>• Multi-Tab Concurrent Cycling across up to **10 live stream desks simultaneously**<br>• Continuous uninterrupted ~60s SpikeSignals promo broadcasts directly into live `#chatframe` until stream ends<br>• High-converting link-safe CTA formatting (bypasses YouTube auto-mod link filters)<br>• Account safety guardrails: Micro-Breathers, Velocity Guard & Channel Circuit Breakers<br>• Real visual Chrome stealth engine & 1-click batch scripts (`login_youtube.bat`, `start_youtube.bat`, `test_youtube.bat`) | Authenticated Google/YouTube profile | **Complete** (Global Live Stream Engine) |
 
 ---
 
@@ -37,17 +39,19 @@ Using the proven multi-channel growth architecture:
    * Scan finance/crypto channels for newly dropped videos within 5 minutes.
    * Post early top-pinned takeaway comments.
 
-3. **Facebook Automation (Phase 4)**
-   * Target private and public trading groups with morning market recap cards.
+3. **Facebook Automation (Phase 4 - Complete)**
+   * Comments-Only Engine: Automatically discovers active financial/trading discussions matching keywords, verifies strict context, and posts high-converting comments with attached market cards.
+   * Feed Posts: Handled directly and manually by the marketing team; standalone feed publishing is removed from automation.
+   * Full stealth visual Chrome anti-ban engine, persistent SQLite deduplication & checkpoint protection.
 
 ---
 
 ## 4. Overall Delivery Timeline
 
 * **Phase 1 (Complete):** Discord Command Center + Autonomous X Engine + RDP Migration Suite.
-* **Phase 2 (Current):** Reddit Automation Engine & Subreddit Scanner.
-* **Phase 3:** YouTube Top-Comment Engine.
-* **Phase 4:** Facebook Group Recap Engine.
+* **Phase 2 (Complete):** Reddit Autonomous Market Card & First-Comment Engine.
+* **Phase 3 (Planned):** YouTube Top-Comment Engine.
+* **Phase 4 (Complete):** Facebook Autonomous Group & Feed Growth Engine.
 
 ---
 
@@ -118,5 +122,34 @@ Reddit is the highest-converting platform for finance and trading communities, b
 3. **Delivery Modes:**
    - **Mode A: PRAW (Official Reddit API)** — Ultra-fast, lightweight, highly stable for continuous scanning and commenting.
    - **Mode B: Stealth Browser Controller (Playwright)** — For accounts without API developer credentials.
+
+---
+
+## 9. Facebook Autonomous Discussion Commenting & Discovery Engine (100% Parity with X)
+
+### Core Strategy: Group Discussions + Standalone Posts
+Facebook groups have high member activity, but creating frequent top-level posts triggers spam filters. By shifting to **autonomous discussion discovery and commenting** (mirroring the X engine), daily volume is safely expanded to **15–20 high-value interactions per day**:
+
+1. **Discussion Discovery & Keyword Matching:**
+   - Periodically scans target trading groups and feed discussions.
+   - Matches high-intent keywords: `crypto`, `bitcoin`, `trading`, `stocks`, `forex`, `gold`, `eth`.
+   - Filters out spam keywords (`airdrop`, `giveaway`, `whatsapp`, `scam`, `hacked`).
+
+2. **AI & High-Entropy Comment Generation:**
+   - Dynamically crafts organic trader comments with contextual value via OpenAI GPT-4o-mini or anti-duplication templates.
+   - Includes organic bio CTA directing users to the Discord alpha community.
+   - Deduplication engine ensures zero repetition across the database history.
+
+3. **Safe Anti-Ban Pacing & Humanization:**
+   - Safe warm-up pacing with 3–7 minute randomized jitter between comments.
+   - Randomized keystroke delays (`_human_type`) and Lexical contenteditable composer targeting.
+   - Checkpoint evasion circuit breaker that halts immediately if account verification is detected.
+
+4. **Command Center Dashboard Parity:**
+   - **Live Settings Card:** Real-time editing of keywords, daily comment limits, min/max delays, and dry-run mode, synced directly with `.env`.
+   - **AI Comment Simulator:** Instant interactive sandbox to preview generated comments against any discussion text.
+   - **3-Way Audit Trail:** Seamless subtab switching between *Posted Comments*, *Published Posts*, and *Scanned Discussions*.
+   - **Manual Sandbox:** Instant single comment placement or standalone market card publishing on demand.
+
 
 

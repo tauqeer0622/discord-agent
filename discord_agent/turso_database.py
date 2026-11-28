@@ -35,18 +35,43 @@ def _get_turso_config():
         url = "https://" + url[len("libsql://"):]
     return url, token
 
+def _is_endpoint_reachable(url_str: str, timeout: float = 2.0) -> bool:
+    """Fast socket probe to verify remote Turso host is reachable within 2s, avoiding long hangs."""
+    if not url_str or url_str.startswith("file:"):
+        return True
+    try:
+        import socket
+        import urllib.parse
+        parsed = urllib.parse.urlparse(url_str)
+        host = parsed.hostname
+        if not host:
+            return True
+        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        sock = socket.create_connection((host, port), timeout=timeout)
+        sock.close()
+        return True
+    except Exception as exc:
+        logger.warning("Remote Turso host %s is unreachable (%s). Fast fallback to local libSQL file.", url_str, exc)
+        return False
+
 TURSO_URL, TURSO_TOKEN = _get_turso_config()
 
 if not TURSO_URL:
     LOCAL_DB_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "turso_local.db")
     TURSO_URL = f"file:{LOCAL_DB_FILE}"
     logger.warning("TURSO_DATABASE_URL not found in .env. Operating on local libSQL file: %s", LOCAL_DB_FILE)
+elif not _is_endpoint_reachable(TURSO_URL, timeout=2.0):
+    LOCAL_DB_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "turso_local.db")
+    logger.warning("Configured TURSO_DATABASE_URL (%s) is offline/unreachable. Switched to local libSQL file: %s", TURSO_URL, LOCAL_DB_FILE)
+    TURSO_URL = f"file:{LOCAL_DB_FILE}"
+    TURSO_TOKEN = None
 else:
     logger.info("Turso active: Connecting to %s", TURSO_URL.split("@")[-1] if "@" in TURSO_URL else TURSO_URL)
 
 _sync_client = None
 _client_lock = threading.Lock()
 _resilient_wrapper = None
+_last_quota_warning_time = 0.0
 
 
 def reset_client():
@@ -62,18 +87,25 @@ def reset_client():
 
 
 def _get_raw_client():
-    """Return the raw synchronous libsql_client connection."""
+    """Return the raw synchronous libsql_client connection with instant local fallback."""
     global _sync_client, TURSO_URL, TURSO_TOKEN
     with _client_lock:
         if _sync_client is None:
             if not TURSO_URL or TURSO_URL.startswith("file:"):
                 c_url, c_token = _get_turso_config()
-                if c_url:
+                if c_url and _is_endpoint_reachable(c_url, timeout=2.0):
                     TURSO_URL = c_url
                     TURSO_TOKEN = c_token
-            if TURSO_TOKEN and not TURSO_URL.startswith("file:"):
-                _sync_client = libsql_client.create_client_sync(url=TURSO_URL, auth_token=TURSO_TOKEN)
-            else:
+            try:
+                if TURSO_TOKEN and not TURSO_URL.startswith("file:"):
+                    _sync_client = libsql_client.create_client_sync(url=TURSO_URL, auth_token=TURSO_TOKEN)
+                else:
+                    _sync_client = libsql_client.create_client_sync(url=TURSO_URL)
+            except Exception as e:
+                logger.warning("Turso connection attempt failed (%s). Falling back to local file replica.", e)
+                LOCAL_DB_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "turso_local.db")
+                TURSO_URL = f"file:{LOCAL_DB_FILE}"
+                TURSO_TOKEN = None
                 _sync_client = libsql_client.create_client_sync(url=TURSO_URL)
         return _sync_client
 
@@ -440,12 +472,20 @@ def bulk_upsert_users(users_data: List[Dict[str, Any]]) -> int:
     # Execute in chunks of 500
     chunk_size = 500
     inserted = 0
+    global _last_quota_warning_time
     for i in range(0, len(stmts), chunk_size):
         chunk = stmts[i:i + chunk_size]
         try:
             execute_batch(chunk)
             inserted += len(chunk)
         except Exception as exc:
+            err_str = str(exc).lower()
+            if "operation was blocked" in err_str or "reads are blocked" in err_str or "upgrade your plan" in err_str:
+                now_t = time.time()
+                if now_t - _last_quota_warning_time > 300:
+                    _last_quota_warning_time = now_t
+                    logger.warning("Turso database quota reached: SQL read/write operations are blocked by Turso plan. Pausing sync until quota resets.")
+                break
             logger.warning("Turso batch execution fallback for %d items (%s). Inserting sequentially...", len(chunk), exc)
             # Fallback one-by-one for this chunk
             for s, args in chunk:

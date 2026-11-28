@@ -61,8 +61,8 @@
 
     /* ── Layout ──────────────────────────────────────────────────── */
     #main{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:2rem 2rem 4rem}
-    .view{display:none;animation:fadeUp .4s ease both}
-    .view.on{display:block}
+    .view{display:none;opacity:1}
+    .view.on{display:block;animation:fadeUp .3s ease both}
     @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 
     /* ── Admin tab bar ───────────────────────────────────────────── */
@@ -681,6 +681,109 @@
     .x-subtab{padding:6px 16px;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;background:transparent;color:var(--text3);border:1px solid transparent;transition:all .2s}
     .x-subtab.on{background:rgba(29,155,240,.15);color:#38bdf8;border-color:rgba(29,155,240,.35)}
 
+    /* ── 🔴 Reddit Growth & Infographics Engine ─────────────────── */
+    .reddit-hero-banner{background:linear-gradient(135deg,rgba(255,69,0,.12),rgba(255,140,0,.14));border:1px solid rgba(255,69,0,.3);border-radius:18px;padding:22px;margin-bottom:1.5rem;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+    .reddit-funnel-step{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.08);padding:5px 12px;border-radius:8px;font-size:.74rem;color:var(--text2)}
+    .reddit-funnel-arrow{color:#ff4500;font-weight:900;font-size:.85rem}
+    .reddit-sub-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,69,0,.1);border:1px solid rgba(255,69,0,.25);color:#ff7a45;padding:4px 10px;border-radius:8px;font-size:.75rem;font-weight:700}
+    .reddit-preview-card{background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+
+    /* ── 🔵 Facebook Growth & Group Engine ─────────────────── */
+    .fb-hero-banner{background:linear-gradient(135deg,rgba(24,119,242,.12),rgba(59,130,246,.14));border:1px solid rgba(24,119,242,.3);border-radius:18px;padding:22px;margin-bottom:1.5rem;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+    .fb-funnel-step{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.08);padding:5px 12px;border-radius:8px;font-size:.74rem;color:var(--text2)}
+    .fb-funnel-arrow{color:#1877f2;font-weight:900;font-size:.85rem}
+    .fb-group-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(24,119,242,.1);border:1px solid rgba(24,119,242,.25);color:#60a5fa;padding:4px 10px;border-radius:8px;font-size:.75rem;font-weight:700}
+    /* ── Universal Clear & Responsive Buttons System ── */
+    .btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#1877f2,#0d65d9);color:#ffffff !important;border:1px solid rgba(255,255,255,.2);border-radius:10px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(24,119,242,.35);transition:all .2s cubic-bezier(.4,0,.2,1);user-select:none;outline:none}
+    .btn-primary:hover:not(:disabled){background:linear-gradient(135deg,#2563eb,#1d4ed8) !important;border-color:rgba(255,255,255,.45) !important;transform:translateY(-2px);box-shadow:0 6px 20px rgba(37,99,235,.55);color:#ffffff !important}
+    .btn-primary:active:not(:disabled){transform:translateY(1px) scale(.98);box-shadow:0 1px 4px rgba(24,119,242,.3)}
+    .btn-primary:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+
+    .btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.08);color:#f1f5f9 !important;border:1px solid rgba(255,255,255,.18);border-radius:10px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:all .2s cubic-bezier(.4,0,.2,1);user-select:none;outline:none}
+    .btn-secondary:hover:not(:disabled){background:rgba(255,255,255,.16) !important;border-color:rgba(255,255,255,.38) !important;color:#ffffff !important;transform:translateY(-1.5px);box-shadow:0 5px 16px rgba(0,0,0,.45)}
+    .btn-secondary:active:not(:disabled){transform:translateY(1px) scale(.98);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+    .btn-secondary:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+
+    .fb-subtab{padding:7px 16px;border-radius:9px;font-size:.78rem;font-weight:700;cursor:pointer;background:transparent;color:var(--text3);border:1px solid transparent;transition:all .2s cubic-bezier(.4,0,.2,1);user-select:none}
+    .fb-subtab:hover{color:#ffffff;background:rgba(255,255,255,.08);transform:translateY(-1px)}
+    .fb-subtab:active{transform:translateY(0)}
+    .fb-subtab.on{background:linear-gradient(135deg,rgba(24,119,242,.28),rgba(59,130,246,.28));color:#93c5fd;border-color:rgba(96,165,250,.5);box-shadow:0 2px 10px rgba(24,119,242,.25)}
+
+    .fb-sticky-action{position:sticky;right:0;background:#090d16 !important;z-index:5;box-shadow:-8px 0 16px rgba(0,0,0,.6)}
+
+    /* ── High Contrast, Tactile Responsive Action Button ── */
+    .fb-action-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 14px;border-radius:8px;background:linear-gradient(135deg,#1877f2,#0d65d9);border:1px solid rgba(147,197,253,.45);color:#ffffff !important;font-size:.78rem;font-weight:700;letter-spacing:.01em;text-decoration:none !important;box-shadow:0 2px 8px rgba(24,119,242,.35);transition:all .2s cubic-bezier(.4,0,.2,1);white-space:nowrap;cursor:pointer;user-select:none}
+    .fb-action-btn:hover{background:linear-gradient(135deg,#2563eb,#1d4ed8) !important;border-color:#93c5fd !important;color:#ffffff !important;transform:translateY(-2px);box-shadow:0 5px 16px rgba(37,99,235,.55)}
+    .fb-action-btn:active{transform:translateY(1px) scale(.98);box-shadow:0 1px 4px rgba(24,119,242,.3)}
+    .fb-action-btn.secondary{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#cbd5e1 !important}
+
+    .fb-audit-table th,.fb-audit-table td{vertical-align:middle}
+    /* ── Engine State Toggle (Red Stopped / Green Running) ── */
+    .fb-toggle-btn{display:inline-flex;align-items:center;gap:10px;padding:8px 18px 8px 10px;border-radius:9999px;cursor:pointer;font-weight:800;font-size:.85rem;letter-spacing:.01em;transition:all .25s cubic-bezier(.4,0,.2,1);user-select:none;border:1px solid transparent;outline:none}
+    .fb-toggle-btn:hover{transform:translateY(-1px)}
+    .fb-toggle-btn:active{transform:translateY(0)}
+    .fb-toggle-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+    .fb-toggle-btn.stopped{background:linear-gradient(135deg,rgba(239,68,68,.18),rgba(185,28,28,.28));border-color:rgba(239,68,68,.55);color:#fca5a5;box-shadow:0 0 16px rgba(239,68,68,.25),inset 0 1px 0 rgba(255,255,255,.08)}
+    .fb-toggle-btn.stopped:hover{background:linear-gradient(135deg,rgba(239,68,68,.3),rgba(185,28,28,.4));border-color:#ef4444;color:#fff;box-shadow:0 0 22px rgba(239,68,68,.45)}
+    .fb-toggle-btn.running{background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(5,150,105,.35));border-color:rgba(52,211,153,.6);color:#a7f3d0;box-shadow:0 0 20px rgba(16,185,129,.35),inset 0 1px 0 rgba(255,255,255,.1)}
+    .fb-toggle-btn.running:hover{background:linear-gradient(135deg,rgba(16,185,129,.35),rgba(5,150,105,.48));border-color:#34d399;color:#fff;box-shadow:0 0 25px rgba(16,185,129,.55)}
+    .fb-toggle-pill{position:relative;width:44px;height:24px;border-radius:9999px;display:inline-block;transition:background .25s ease;flex-shrink:0}
+    .fb-toggle-btn.stopped .fb-toggle-pill{background:#7f1d1d;border:1px solid rgba(239,68,68,.6)}
+    .fb-toggle-btn.running .fb-toggle-pill{background:#065f46;border:1px solid rgba(52,211,153,.7)}
+    .fb-toggle-knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;transition:transform .25s cubic-bezier(.4,0,.2,1),background .25s ease;box-shadow:0 2px 5px rgba(0,0,0,.4)}
+    .fb-toggle-btn.stopped .fb-toggle-knob{background:#ef4444;transform:translateX(0)}
+    .fb-toggle-btn.running .fb-toggle-knob{background:#10b981;transform:translateX(20px);box-shadow:0 0 8px #34d399}
+
+    /* ── 🔴 YouTube Growth & Live Stream Chat Engine ─────────── */
+    .yt-hero-banner{background:linear-gradient(135deg,rgba(239,68,68,.12),rgba(220,38,38,.14));border:1px solid rgba(239,68,68,.3);border-radius:18px;padding:22px;margin-bottom:1.5rem;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;transition:background .35s ease,border-color .35s ease,box-shadow .35s ease}
+    .yt-hero-banner.running{background:linear-gradient(135deg,rgba(16,185,129,.14),rgba(5,150,105,.18));border-color:rgba(52,211,153,.45);box-shadow:0 0 25px rgba(16,185,129,.15)}
+    .yt-funnel-step{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.08);padding:5px 12px;border-radius:8px;font-size:.74rem;color:var(--text2)}
+    .yt-funnel-arrow{color:#ef4444;font-weight:900;font-size:.85rem}
+    .yt-channel-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:#fca5a5;padding:4px 10px;border-radius:8px;font-size:.75rem;font-weight:700}
+    .yt-subtab{padding:7px 16px;border-radius:9px;font-size:.78rem;font-weight:700;cursor:pointer;background:transparent;color:var(--text3);border:1px solid transparent;transition:all .2s cubic-bezier(.4,0,.2,1);user-select:none}
+    .yt-subtab:hover{color:#ffffff;background:rgba(255,255,255,.08);transform:translateY(-1px)}
+    .yt-subtab:active{transform:translateY(0)}
+    .yt-subtab.on{background:linear-gradient(135deg,rgba(239,68,68,.28),rgba(220,38,38,.28));color:#fca5a5;border-color:rgba(248,113,113,.5);box-shadow:0 2px 10px rgba(239,68,68,.25)}
+    .yt-action-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 14px;border-radius:8px;background:linear-gradient(135deg,#ef4444,#dc2626);border:1px solid rgba(252,165,165,.45);color:#ffffff !important;font-size:.78rem;font-weight:700;letter-spacing:.01em;text-decoration:none !important;box-shadow:0 2px 8px rgba(239,68,68,.35);transition:all .2s cubic-bezier(.4,0,.2,1);white-space:nowrap;cursor:pointer;user-select:none}
+    .yt-action-btn:hover{background:linear-gradient(135deg,#dc2626,#b91c1c) !important;border-color:#fca5a5 !important;color:#ffffff !important;transform:translateY(-2px);box-shadow:0 5px 16px rgba(220,38,38,.55)}
+    .yt-action-btn:active{transform:translateY(1px) scale(.98);box-shadow:0 1px 4px rgba(239,68,68,.3)}
+    .yt-action-btn.secondary{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#cbd5e1 !important}
+    .yt-toggle-btn{display:inline-flex;align-items:center;gap:10px;padding:8px 18px 8px 10px;border-radius:9999px;cursor:pointer;font-weight:800;font-size:.85rem;letter-spacing:.01em;transition:all .25s cubic-bezier(.4,0,.2,1);user-select:none;border:1px solid transparent;outline:none}
+    .yt-toggle-btn:hover{transform:translateY(-1px)}
+    .yt-toggle-btn:active{transform:translateY(0)}
+    .yt-toggle-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+    .yt-toggle-btn.stopped{background:linear-gradient(135deg,rgba(239,68,68,.18),rgba(185,28,28,.28));border-color:rgba(239,68,68,.55);color:#fca5a5;box-shadow:0 0 16px rgba(239,68,68,.25),inset 0 1px 0 rgba(255,255,255,.08)}
+    .yt-toggle-btn.stopped:hover{background:linear-gradient(135deg,rgba(239,68,68,.3),rgba(185,28,28,.4));border-color:#ef4444;color:#fff;box-shadow:0 0 22px rgba(239,68,68,.45)}
+    .yt-toggle-btn.running{background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(5,150,105,.35));border-color:rgba(52,211,153,.6);color:#a7f3d0;box-shadow:0 0 20px rgba(16,185,129,.35),inset 0 1px 0 rgba(255,255,255,.1)}
+    .yt-toggle-btn.running:hover{background:linear-gradient(135deg,rgba(16,185,129,.35),rgba(5,150,105,.48));border-color:#34d399;color:#fff;box-shadow:0 0 25px rgba(16,185,129,.55)}
+    .yt-toggle-pill{position:relative;width:44px;height:24px;border-radius:9999px;display:inline-block;transition:background .25s ease;flex-shrink:0}
+    .yt-toggle-btn.stopped .yt-toggle-pill{background:#7f1d1d;border:1px solid rgba(239,68,68,.6)}
+    .yt-toggle-btn.running .yt-toggle-pill{background:#065f46;border:1px solid rgba(52,211,153,.7)}
+    .yt-toggle-knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;transition:transform .25s cubic-bezier(.4,0,.2,1),background .25s ease;box-shadow:0 2px 5px rgba(0,0,0,.4)}
+    .yt-toggle-btn.stopped .yt-toggle-knob{background:#ef4444;transform:translateX(0)}
+    .yt-toggle-btn.running .yt-toggle-knob{background:#10b981;transform:translateX(20px);box-shadow:0 0 8px #34d399}
+    /* ── 📸 Instagram Growth & Trading Creator Engine ─────────── */
+    .ig-hero-banner{background:linear-gradient(135deg,rgba(225,48,108,.12),rgba(131,58,180,.14));border:1px solid rgba(225,48,108,.3);border-radius:18px;padding:22px;margin-bottom:1.5rem;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;transition:background .35s ease,border-color .35s ease,box-shadow .35s ease}
+    .ig-hero-banner.running{background:linear-gradient(135deg,rgba(16,185,129,.14),rgba(5,150,105,.18));border-color:rgba(52,211,153,.45);box-shadow:0 0 25px rgba(16,185,129,.15)}
+    .ig-funnel-step{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.08);padding:5px 12px;border-radius:8px;font-size:.74rem;color:var(--text2)}
+    .ig-funnel-arrow{color:#e1306c;font-weight:900;font-size:.85rem}
+    .ig-subtab{padding:7px 16px;border-radius:9px;font-size:.78rem;font-weight:700;cursor:pointer;background:transparent;color:var(--text3);border:1px solid transparent;transition:all .2s cubic-bezier(.4,0,.2,1);user-select:none}
+    .ig-subtab:hover{color:#ffffff;background:rgba(255,255,255,.08);transform:translateY(-1px)}
+    .ig-subtab.on{background:linear-gradient(135deg,rgba(225,48,108,.28),rgba(131,58,180,.28));color:#f472b6;border-color:rgba(244,114,182,.5);box-shadow:0 2px 10px rgba(225,48,108,.25)}
+    .ig-toggle-btn{display:inline-flex;align-items:center;gap:10px;padding:8px 18px 8px 10px;border-radius:9999px;cursor:pointer;font-weight:800;font-size:.85rem;letter-spacing:.01em;transition:all .25s cubic-bezier(.4,0,.2,1);user-select:none;border:1px solid transparent;outline:none}
+    .ig-toggle-btn:hover{transform:translateY(-1px)}
+    .ig-toggle-btn.stopped{background:linear-gradient(135deg,rgba(225,48,108,.18),rgba(131,58,180,.28));border-color:rgba(225,48,108,.55);color:#f472b6;box-shadow:0 0 16px rgba(225,48,108,.25)}
+    .ig-toggle-btn.stopped:hover{background:linear-gradient(135deg,rgba(225,48,108,.3),rgba(131,58,180,.4));border-color:#e1306c;color:#fff}
+    .ig-toggle-btn.running{background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(5,150,105,.35));border-color:rgba(52,211,153,.6);color:#a7f3d0;box-shadow:0 0 20px rgba(16,185,129,.35)}
+    .ig-toggle-btn.running:hover{background:linear-gradient(135deg,rgba(16,185,129,.35),rgba(5,150,105,.48));border-color:#34d399;color:#fff}
+    .ig-toggle-pill{position:relative;width:44px;height:24px;border-radius:9999px;display:inline-block;transition:background .25s ease;flex-shrink:0}
+    .ig-toggle-btn.stopped .ig-toggle-pill{background:#831843;border:1px solid rgba(225,48,108,.6)}
+    .ig-toggle-btn.running .ig-toggle-pill{background:#065f46;border:1px solid rgba(52,211,153,.7)}
+    .ig-toggle-knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;transition:transform .25s cubic-bezier(.4,0,.2,1),background .25s ease}
+    .ig-toggle-btn.stopped .ig-toggle-knob{background:#e1306c;transform:translateX(0)}
+    .ig-toggle-btn.running .ig-toggle-knob{background:#10b981;transform:translateX(20px);box-shadow:0 0 8px #34d399}
+
+
     /* ── Responsive ──────────────────────────────────────────────── */
     @media(max-width:1100px){.grid,.cfg-grid,.cmp-grid{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:1fr 1fr}}
     @media(max-width:768px){.stats,.cfg-stats{grid-template-columns:repeat(2,1fr)}.user-cards{grid-template-columns:1fr}#header{padding:0 1rem}#main{padding:1rem 1rem 3rem}.tbl-head,.tbl-row,.tg-tbl-head,.tg-tbl-row{grid-template-columns:120px 1fr 100px}}
@@ -797,6 +900,10 @@
       <div class="tab"    id="tabCampaign"        onclick="setTab('campaign')">📢 Mass DM Broadcast</div>
       <div class="tab"    id="tabEmails"          onclick="setTab('emails')">✉️ Captured Emails <span class="pill" id="emailsTabPill" style="margin-left:5px;background:rgba(34,197,94,.18);color:#4ade80;border-color:rgba(34,197,94,.35);padding:1px 7px;font-size:11px">0</span></div>
       <div class="tab"    id="tabXGrowth"         onclick="setTab('xgrowth')">𝕏 Twitter Growth <span class="pill" id="xTabPill" style="margin-left:5px;background:rgba(29,155,240,.18);color:#38bdf8;border-color:rgba(29,155,240,.35);padding:1px 7px;font-size:11px">Idle</span></div>
+      <div class="tab"    id="tabRedditGrowth"    onclick="setTab('redditgrowth')">🔴 Reddit Growth <span class="pill" id="redditTabPill" style="margin-left:5px;background:rgba(255,69,0,.18);color:#ff7a45;border-color:rgba(255,69,0,.35);padding:1px 7px;font-size:11px">Ready</span></div>
+      <div class="tab"    id="tabFacebookGrowth"  onclick="setTab('facebookgrowth')">🔵 Facebook Growth <span class="pill" id="fbTabPill" style="margin-left:5px;background:rgba(24,119,242,.18);color:#60a5fa;border-color:rgba(24,119,242,.35);padding:1px 7px;font-size:11px">Ready</span></div>
+      <div class="tab"    id="tabYouTubeGrowth"   onclick="setTab('youtubegrowth')"><span id="ytTabDot">🔴</span> YouTube Growth <span class="pill" id="ytTabPill" style="margin-left:5px;background:rgba(239,68,68,.18);color:#fca5a5;border-color:rgba(239,68,68,.35);padding:1px 7px;font-size:11px">Ready</span></div>
+      <div class="tab"    id="tabInstagramGrowth" onclick="setTab('instagramgrowth')"><span id="igTabDot">📸</span> Instagram Growth <span class="pill" id="igTabPill" style="margin-left:5px;background:rgba(225,48,108,.18);color:#f472b6;border-color:rgba(225,48,108,.35);padding:1px 7px;font-size:11px">Ready</span></div>
     </div>
 
     <!-- ── OVERVIEW TAB ─────────────────────────────────────── -->
@@ -1240,6 +1347,54 @@
         </div>
       </div>
 
+      <!-- ✈️ Safeguarded 2-Step Telegram DM Outreach Panel -->
+      <div class="card wide-card" style="margin-bottom:1.5rem">
+        <div class="card-head">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <span class="card-title">✈️ Telegram 2-Step DM Outreach (Safeguarded: Max 15/Day)</span>
+            <span class="pill" id="tgOutreachPill" style="background:rgba(56,189,248,.15);color:#38bdf8;border-color:rgba(56,189,248,.35)">Idle (0/15 today)</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button type="button" class="btn-primary" id="tgOutreachToggleBtn" onclick="toggleTgOutreach()" style="background:#22c55e;padding:6px 14px;font-size:.78rem;font-weight:700">
+              ▶ Start Outreach
+            </button>
+            <button type="button" class="btn-secondary" onclick="openTgOutreachLogin()" style="padding:6px 12px;font-size:.76rem">
+              🔐 Login Outreach Account
+            </button>
+            <button type="button" class="btn-secondary" onclick="testTgOutreachDryRun()" style="padding:6px 12px;font-size:.76rem">
+              ⚡ Test Dry-Run DM
+            </button>
+            <button type="button" class="btn-secondary" onclick="loadTgOutreach()" style="padding:6px 12px;font-size:.76rem">
+              ↻ Refresh
+            </button>
+          </div>
+        </div>
+        <div style="padding:1rem 1.5rem">
+          <div style="font-size:0.8rem;color:var(--text2);line-height:1.5;margin-bottom:1rem;background:rgba(56,189,248,0.05);border:1px solid rgba(56,189,248,0.15);padding:10px 14px;border-radius:8px">
+            <strong style="color:#38bdf8">Anti-Ban 2-Step Flow:</strong> Sends unique, zero-link icebreakers to up to <strong>15 <code>@username</code> leads/day</strong> from the 33k+ trading directory with 4–8 min delays. Only delivers your VIP invite link (Step 2) <em>after</em> the trader replies (mutual conversation), completely avoiding <code>PeerFloodError</code> bans.
+            <span id="tgOutreachStatusText" style="color:#38bdf8;margin-left:8px;font-weight:700">Status: Stopped</span>
+          </div>
+          
+          <div class="table-wrap" style="max-height:280px;overflow-y:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:.8rem">
+              <thead>
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.08);color:var(--text3);text-align:left">
+                  <th style="padding:8px 12px">Sent At</th>
+                  <th style="padding:8px 12px">Recipient</th>
+                  <th style="padding:8px 12px">Group Source</th>
+                  <th style="padding:8px 12px">Step 1 Message</th>
+                  <th style="padding:8px 12px">Mode</th>
+                  <th style="padding:8px 12px">Status</th>
+                </tr>
+              </thead>
+              <tbody id="tgOutreachBody">
+                <tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text3)">No Telegram outreach DMs logged yet. Click "⚡ Test Dry-Run DM" to preview.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <!-- Communities Yield Breakdown -->
       <div class="card wide-card" style="margin-bottom:1.5rem">
         <div class="card-head">
@@ -1296,7 +1451,7 @@
             <div style="font-size:.75rem;color:var(--text3);margin-top:2px">All administrators, staff, and bots were excluded during extraction</div>
           </div>
           <div style="display:flex;gap:10px;align-items:center">
-            <a href="/api/telegram/export" download class="btn-primary" style="background:linear-gradient(135deg,#0284c7,#0369a1);border:1px solid rgba(56,189,248,.4);padding:7px 15px;font-size:.76rem;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;box-shadow:0 0 16px rgba(2,132,199,.3)">
+            <a href="/api/telegram/export" download class="btn-primary" onclick="if(authToken){this.href='/api/telegram/export?token='+encodeURIComponent(authToken)}" style="background:linear-gradient(135deg,#0284c7,#0369a1);border:1px solid rgba(56,189,248,.4);padding:7px 15px;font-size:.76rem;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;box-shadow:0 0 16px rgba(2,132,199,.3)">
               ⬇️ Export Full CSV (33k+)
             </a>
             <span class="pill" id="tgPill" style="background:rgba(56,189,248,.15);color:#38bdf8;border-color:rgba(56,189,248,.35)">0 leads</span>
@@ -1698,6 +1853,982 @@
       </div>
     </div>
 
+    <!-- ── REDDIT GROWTH TAB ──────────────────────────────────── -->
+    <div id="tabPanelRedditGrowth" style="display:none">
+      <!-- Omnichannel Reddit Infographics & Conversion Funnel Banner -->
+      <div class="reddit-hero-banner">
+        <div style="max-width:680px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+            <span style="font-size:1.25rem;font-weight:900;color:#fff">🔴 Reddit Autonomous Market Card & Traffic Growth Engine</span>
+            <span class="status-chip idle" id="redditEngineStateBadge">Idle</span>
+            <span class="pill" id="redditAccountBadge" style="background:rgba(255,69,0,.15);color:#ff7a45;border-color:rgba(255,69,0,.35)">Account: Checking...</span>
+            <span class="pill" style="background:rgba(34,197,94,.15);color:#4ade80;border-color:rgba(34,197,94,.35)">🛡️ Warm-Up Safe Mode: Active</span>
+            <span class="pill" style="background:rgba(59,130,246,.15);color:#60a5fa;border-color:rgba(59,130,246,.35)">⚡ Anti-Ban Circuit Breaker: Armed</span>
+          </div>
+          <div style="font-size:.82rem;color:var(--text2);line-height:1.5;margin-bottom:12px">
+            Autonomous Reddit publisher schedules SpikeSignals daily market infographic cards across verified financial subreddits, automatically submits an insightful first-comment breakdown, and funnels high-intent traders into your VIP Discord server with strict anti-ban pacing.
+          </div>
+          <!-- Visual Funnel Flow -->
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <div class="reddit-funnel-step"><span>📊</span> <strong>1. Daily Market Cards</strong></div>
+            <span class="reddit-funnel-arrow">➔</span>
+            <div class="reddit-funnel-step"><span>🤖</span> <strong>2. Automated Subreddit Posts</strong></div>
+            <span class="reddit-funnel-arrow">➔</span>
+            <div class="reddit-funnel-step"><span>💬</span> <strong>3. First-Comment VIP Discord CTA</strong></div>
+            <span class="reddit-funnel-arrow">➔</span>
+            <div class="reddit-funnel-step"><span>👾</span> <strong>4. 1-Tap OAuth2 Discord Inflow</strong></div>
+          </div>
+        </div>
+
+        <!-- Automation Controls -->
+        <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end">
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="button" class="btn-primary" id="btnStartRedditEngine" onclick="startRedditAutomation()" style="padding:10px 20px;font-size:.85rem;background:linear-gradient(135deg,#ff4500,#ff6b00);box-shadow:0 0 20px rgba(255,69,0,.35)">
+              ▶️ Start Reddit Engine
+            </button>
+            <button type="button" class="btn-secondary" id="btnStopRedditEngine" onclick="stopRedditAutomation()" style="padding:10px 18px;font-size:.85rem;border-color:rgba(239,68,68,.3);color:#f87171" disabled>
+              ⏹️ Stop Engine
+            </button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn-secondary" onclick="openRedditLoginHelper()" style="padding:7px 14px;font-size:.78rem">
+              🌐 Open Visible Reddit Login
+            </button>
+            <button type="button" class="btn-secondary" onclick="refreshRedditDashboard()" style="padding:7px 14px;font-size:.78rem">
+              🔄 Refresh Data
+            </button>
+          </div>
+          <div style="font-size:.72rem;color:var(--text3);text-align:right" id="redditActivityIndicator">
+            Activity: Standby
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats" style="margin-bottom:1.5rem">
+        <div class="stat c-all">
+          <div class="stat-ico">📰</div>
+          <div class="stat-val" id="redditStatTotalPosts">0</div>
+          <div class="stat-lbl">Total Posts Published</div>
+        </div>
+        <div class="stat c-done">
+          <div class="stat-ico">✅</div>
+          <div class="stat-val" id="redditStatTodayPosts">0 / 4</div>
+          <div class="stat-lbl">Today's Posts (Limit Tracker)</div>
+        </div>
+        <div class="stat c-biz">
+          <div class="stat-ico">💬</div>
+          <div class="stat-val" id="redditStatCommentsPlaced">0</div>
+          <div class="stat-lbl">First-Comment CTAs Posted</div>
+        </div>
+        <div class="stat c-urg">
+          <div class="stat-ico">🎯</div>
+          <div class="stat-val" id="redditStatActiveSubs">0</div>
+          <div class="stat-lbl">Target Subreddits Monitored</div>
+        </div>
+      </div>
+
+      <!-- Main Workspace Grid (Split View) -->
+      <div class="cfg-grid" style="grid-template-columns: 1fr 400px; gap: 1.5rem; margin-bottom: 2rem">
+        <!-- Left: Operations, Live Logs & Post Feeds -->
+        <div style="display:flex;flex-direction:column;gap:1.5rem">
+          <!-- Live Activity Log Terminal -->
+          <div class="card">
+            <div class="card-head">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span class="card-title">🖥️ Real-time Reddit Engine Activity & Browser Audit</span>
+                <span class="pill" id="redditLogCountPill">0 logs</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <label style="font-size:.74rem;color:var(--text3);display:flex;align-items:center;gap:6px;cursor:pointer">
+                  <input type="checkbox" id="redditLogAutoScroll" checked> Auto-scroll
+                </label>
+                <button type="button" class="btn-secondary" onclick="loadRedditLogs()" style="padding:4px 10px;font-size:.72rem">🔄 Refresh Logs</button>
+              </div>
+            </div>
+            <div style="padding:14px">
+              <div class="x-console" id="redditLogsConsole">
+                <div class="x-log-row"><span class="x-log-time">--:--:--</span><span class="x-log-tag INFO">INFO</span><span>Waiting for Reddit engine activity...</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reddit Posts Audit History Table -->
+          <div class="card">
+            <div class="card-head">
+              <div style="display:flex;align-items:center;gap:12px">
+                <span class="card-title">📋 Published Infographics & Post Audit History</span>
+                <span class="pill" id="redditPostCountPill">0 posts</span>
+              </div>
+              <button type="button" class="btn-secondary" onclick="loadRedditPosts()" style="padding:4px 10px;font-size:.72rem">🔄 Refresh Posts</button>
+            </div>
+
+            <div style="overflow-x:auto">
+              <table class="data-table" style="width:100%;border-collapse:collapse;font-size:.82rem">
+                <thead>
+                  <tr style="border-bottom:1px solid var(--border);color:var(--text3);text-align:left">
+                    <th style="padding:12px 16px">Subreddit</th>
+                    <th style="padding:12px 16px">Post Title</th>
+                    <th style="padding:12px 16px">First Comment</th>
+                    <th style="padding:12px 16px">Mode</th>
+                    <th style="padding:12px 16px">Status</th>
+                    <th style="padding:12px 16px">Posted At</th>
+                    <th style="padding:12px 16px;text-align:right">Reddit Link</th>
+                  </tr>
+                </thead>
+                <tbody id="redditPostsTableBody">
+                  <tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text3)">Loading published Reddit posts...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Card Preview, Target Subreddits & Instant Sandbox -->
+        <div style="display:flex;flex-direction:column;gap:1.5rem">
+          <!-- Live Card Preview -->
+          <div class="card" style="padding:18px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:10px">
+              <div>
+                <div style="font-size:.95rem;font-weight:800;color:#fff">🖼️ Active Market Infographic Card</div>
+                <div style="font-size:.72rem;color:var(--text3)">SpikeSignals Daily Liquidity & Movers</div>
+              </div>
+              <span class="pill" id="redditCardSlotPill" style="background:rgba(255,69,0,.15);color:#ff7a45;border-color:rgba(255,69,0,.35)">Slot 154</span>
+            </div>
+
+            <div class="reddit-preview-card">
+              <img id="redditCardPreviewImg" src="/api/x/media/spikesignals_slot_154.jpg" alt="Active Infographic" style="width:100%;border-radius:8px;border:1px solid rgba(255,255,255,.08);object-fit:cover;max-height:220px" onerror="this.onerror=null; this.src='/api/x/media/market_analytics.jpg';">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:var(--text3)">
+                <span id="redditCardFilename">spikesignals_slot_154.jpg</span>
+                <span>Ready to publish</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instant Post Sandbox & Subreddit Trigger -->
+          <div class="card" style="padding:18px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:10px">
+              <div>
+                <div style="font-size:.95rem;font-weight:800;color:#fff">🚀 Instant Post Sandbox</div>
+                <div style="font-size:.72rem;color:var(--text3)">Trigger safe single submission</div>
+              </div>
+            </div>
+
+            <div class="x-form-group">
+              <label class="x-form-label">Target Subreddit</label>
+              <select class="form-select" id="redditPostTargetSub">
+                <option value="test" selected>r/test (Safe Sandbox)</option>
+                <option value="CryptoCurrency">r/CryptoCurrency</option>
+                <option value="wallstreetbets">r/wallstreetbets</option>
+                <option value="stocks">r/stocks</option>
+                <option value="Daytrading">r/Daytrading</option>
+                <option value="Bitcoin">r/Bitcoin</option>
+              </select>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+              <input type="checkbox" id="redditDryRunCheck">
+              <label for="redditDryRunCheck" style="font-size:.8rem;color:var(--text2);cursor:pointer">Dry Run simulation (no live post)</label>
+            </div>
+
+            <button type="button" class="btn-primary" onclick="submitSingleRedditPost()" id="btnSubmitRedditPost" style="width:100%;padding:10px;font-size:.82rem;background:linear-gradient(135deg,#ff4500,#ff6b00);box-shadow:0 0 16px rgba(255,69,0,.3)">
+              🚀 Publish Market Card Now
+            </button>
+            <div id="redditPostStatusMsg" style="font-size:.75rem;margin-top:8px;text-align:center;display:none"></div>
+          </div>
+
+          <!-- Strategy & Target Subreddits Info Card -->
+          <div class="card" style="padding:18px">
+            <div style="margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:10px">
+              <div style="font-size:.95rem;font-weight:800;color:#fff">🎯 Multi-Subreddit Schedule & Anti-Ban Strategy</div>
+              <div style="font-size:.72rem;color:var(--text3)">Active account protection & safe pacing</div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:.78rem">
+              <div>
+                <span style="color:var(--text3)">Active Targets:</span>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px" id="redditTargetSubChips">
+                  <span class="reddit-sub-chip">r/test (Safe Sandbox)</span>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.05)">
+                <span style="color:var(--text3)">Warm-Up Mode:</span>
+                <span style="font-weight:700;color:#4ade80">Active (Restricts to Safe Subs)</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.05)">
+                <span style="color:var(--text3)">Pacing Jitter:</span>
+                <span style="font-weight:700;color:#fff">30 — 45 mins randomized</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.05)">
+                <span style="color:var(--text3)">Daily Max Cap:</span>
+                <span style="font-weight:700;color:#4ade80">2 posts/day (Safe Cap)</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.05)">
+                <span style="color:var(--text3)">CTA Link Strategy:</span>
+                <span style="font-weight:700;color:#60a5fa">Clean (Redirects via Reddit Bio)</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.05)">
+                <span style="color:var(--text3)">Circuit Breaker:</span>
+                <span style="font-weight:700;color:#facc15">Auto-Pauses on Filter Detection</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FACEBOOK GROWTH TAB ─────────────────────────────────── -->
+    <div id="tabPanelFacebookGrowth" style="display:none">
+      <!-- Omnichannel Facebook Discussion & Comment Funnel Banner -->
+      <div class="fb-hero-banner">
+        <div style="max-width:680px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+            <span style="font-size:1.25rem;font-weight:900;color:#fff">🔵 Facebook Discussion & Comment Growth Engine</span>
+            <span class="status-chip idle" id="fbEngineStateBadge">Idle</span>
+            <span class="pill" id="fbAccountBadge" style="background:rgba(24,119,242,.15);color:#60a5fa;border-color:rgba(24,119,242,.35)">Account: Checking...</span>
+            <span class="pill" style="background:rgba(59,130,246,.15);color:#60a5fa;border-color:rgba(59,130,246,.35)">💬 Comments & Discussions Only</span>
+            <span class="pill" style="background:rgba(34,197,94,.15);color:#4ade80;border-color:rgba(34,197,94,.35)">🛡️ Safe Warm-Up Mode: Active</span>
+            <span class="pill" style="background:rgba(59,130,246,.15);color:#60a5fa;border-color:rgba(59,130,246,.35)">⚡ Checkpoint Circuit Breaker: Armed</span>
+          </div>
+          <div style="font-size:.82rem;color:var(--text2);line-height:1.5;margin-bottom:12px">
+            Autonomous Facebook growth engine monitors active trading groups and discussions, verifies authentic financial context, and crafts high-converting comments with attached market cards.
+          </div>
+          <!-- Visual Funnel Flow -->
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <div class="fb-funnel-step"><span>🔍</span> <strong>1. Scan Trading Discussions</strong></div>
+            <span class="fb-funnel-arrow">➔</span>
+            <div class="fb-funnel-step"><span>🤖</span> <strong>2. AI Contextual Comments</strong></div>
+            <span class="fb-funnel-arrow">➔</span>
+            <div class="fb-funnel-step"><span>📊</span> <strong>3. Attach Market Card</strong></div>
+            <span class="fb-funnel-arrow">➔</span>
+            <div class="fb-funnel-step"><span>👾</span> <strong>4. VIP Discord Inflow</strong></div>
+          </div>
+        </div>
+
+        <!-- Automation Controls -->
+        <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end">
+          <!-- Engine State Toggle (Red Stopped / Green Active) -->
+          <button type="button" id="btnToggleFacebookEngine" onclick="toggleFacebookAutomation()" class="fb-toggle-btn stopped" title="Toggle Facebook Engine">
+            <span class="fb-toggle-pill">
+              <span class="fb-toggle-knob"></span>
+            </span>
+            <span id="fbToggleStateText" class="fb-toggle-label">🔴 Engine Stopped <span style="font-size:.72rem;font-weight:500;opacity:.8;margin-left:4px">(Click to Start)</span></span>
+          </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn-secondary" onclick="openFacebookLoginHelper()" style="padding:8px 16px;font-size:.78rem">
+              🌐 Open Facebook Browser Login
+            </button>
+            <button type="button" class="btn-secondary" onclick="refreshFacebookDashboard()" style="padding:8px 16px;font-size:.78rem">
+              🔄 Refresh Data
+            </button>
+          </div>
+          <div style="font-size:.72rem;color:var(--text3);text-align:right" id="fbActivityIndicator">
+            Activity: Standby
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats" style="margin-bottom:1.5rem">
+        <div class="stat c-all">
+          <div class="stat-ico">🔍</div>
+          <div class="stat-val" id="fbStatScanned">0</div>
+          <div class="stat-lbl">Discussions Scanned</div>
+        </div>
+        <div class="stat c-done">
+          <div class="stat-ico">💬</div>
+          <div class="stat-val" id="fbStatTodayComments">0 / 10</div>
+          <div class="stat-lbl">Today's Comments (Daily Cap)</div>
+        </div>
+        <div class="stat c-biz">
+          <div class="stat-ico">💬</div>
+          <div class="stat-val" id="fbStatTotalComments">0</div>
+          <div class="stat-lbl">Total Placed Comments</div>
+        </div>
+        <div class="stat c-urg">
+          <div class="stat-ico">👥</div>
+          <div class="stat-val" id="fbStatActiveGroups">1</div>
+          <div class="stat-lbl">Target Destinations Monitored</div>
+        </div>
+      </div>
+
+      <!-- Main Workspace Grid (Split View) -->
+      <!-- Main Workspace Grid (Balanced 2-Column Split View) -->
+      <div class="cfg-grid" style="grid-template-columns: 1fr 430px; gap: 1.5rem; margin-bottom: 1.5rem; align-items: start">
+        <!-- Left: Campaign Settings & Growth Strategy -->
+        <div style="display:flex;flex-direction:column;gap:1.5rem">
+          <!-- Campaign Config Card -->
+          <div class="card" style="padding:18px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:12px">
+              <div>
+                <div style="font-size:.95rem;font-weight:800;color:#fff">⚙️ Growth Strategy Settings</div>
+                <div style="font-size:.72rem;color:var(--text3)">Synced with .env & runtime config</div>
+              </div>
+              <button type="button" class="btn-primary" onclick="saveFacebookConfig()" id="btnSaveFacebookConfig" style="padding:7px 18px;font-size:.78rem">💾 Save Config</button>
+            </div>
+
+            <div class="x-form-group">
+              <label class="x-form-label">Brand / Project Name</label>
+              <input type="text" class="x-input" id="fbCfgCompanyName" placeholder="e.g. SpikeSignals">
+            </div>
+
+            <div class="x-form-group">
+              <label class="x-form-label">One-Liner / Value Proposition</label>
+              <input type="text" class="x-input" id="fbCfgCompanyOneLiner" placeholder="e.g. Real-time institutional orderflow, liquidity & macro setups">
+            </div>
+
+            <div class="x-form-group">
+              <label class="x-form-label">Call To Action (CTA) Text</label>
+              <textarea class="x-input" id="fbCfgCompanyCta" rows="2" style="resize:vertical" placeholder="Setup & liquidity thresholds mapped on my profile/bio if anyone wants the charts."></textarea>
+            </div>
+
+            <div class="x-form-group">
+              <label class="x-form-label">Target Keywords (Comma Separated)</label>
+              <textarea class="x-input" id="fbCfgKeywords" rows="2" style="resize:vertical" placeholder="crypto, bitcoin, btc, trading, stocks, forex, gold, eth"></textarea>
+            </div>
+
+            <div class="x-form-group">
+              <label class="x-form-label">Negative Filter Keywords (Anti-spam)</label>
+              <input type="text" class="x-input" id="fbCfgNegKeywords" placeholder="airdrop, giveaway, whatsapp, scam, recover, hacked, dm me, presale">
+            </div>
+
+            <div class="x-form-group">
+              <label class="x-form-label">Target Groups (Comma Separated URLs / Names)</label>
+              <input type="text" class="x-input" id="fbCfgTargetGroups" placeholder="feed, groups/cryptotradersclub, groups/forexsignalsglobal">
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px" class="x-form-group">
+              <div>
+                <label class="x-form-label">Daily Comment Limit</label>
+                <input type="number" class="x-input" id="fbCfgDailyLimit" min="1" max="50" value="10">
+              </div>
+              <div>
+                <label class="x-form-label">Delay (Min - Max s)</label>
+                <div style="display:flex;gap:4px;align-items:center">
+                  <input type="number" class="x-input" id="fbCfgMinDelay" placeholder="240" value="240" style="padding:8px 6px">
+                  <span style="color:var(--text3)">-</span>
+                  <input type="number" class="x-input" id="fbCfgMaxDelay" placeholder="480" value="480" style="padding:8px 6px">
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;padding:12px;background:rgba(0,0,0,.3);border-radius:10px;border:1px solid var(--border);margin-top:6px">
+              <label style="display:flex;align-items:center;gap:8px;font-size:.78rem;cursor:pointer">
+                <input type="checkbox" id="fbCfgAttachImage">
+                <span><strong>Attach Market Card</strong> with comments</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:.78rem;cursor:pointer">
+                <input type="checkbox" id="fbCfgWarmup" checked>
+                <span><strong>Warm-Up Safe Mode</strong> (Strict human pacing)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Instant Live Actions & Real-Time Engine Console -->
+        <div style="display:flex;flex-direction:column;gap:1.5rem">
+          <!-- Instant Live Actions Card -->
+          <div class="card" style="padding:18px">
+            <div style="margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:10px">
+              <div style="font-size:.95rem;font-weight:800;color:#fff">🚀 Instant Live Comment</div>
+              <div style="font-size:.72rem;color:var(--text3)">Trigger manual single live comment</div>
+            </div>
+
+            <div class="x-form-group">
+              <label class="x-form-label">Target Discussion Destination</label>
+              <select class="form-select" id="fbCommentTargetGroup">
+                <option value="feed" selected>Keyword Discussions (Global)</option>
+                <option value="crypto_trading_club">Crypto Traders Club</option>
+                <option value="forex_signals_global">Forex & Macro Signals Global</option>
+                <option value="day_trading_strategies">Day Trading & Technical Analysis</option>
+                <option value="wallstreetbets_fb">Stock Market & Options Hub</option>
+              </select>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
+              <button type="button" class="btn-primary" onclick="submitSingleFacebookComment()" id="btnCommentFacebookNow" style="width:100%;padding:11px;font-size:.84rem">
+                💬 Comment on Active Discussion Now
+              </button>
+            </div>
+            <div id="fbCommentStatusMsg" style="font-size:.75rem;margin-top:8px;text-align:center;display:none"></div>
+          </div>
+
+          <!-- Real-Time Activity Console Card -->
+          <div class="card" style="padding:18px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:10px">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:.92rem;font-weight:800;color:#fff">🖥️ Real-time Engine Console</span>
+                <span class="pill" id="fbLogCountPill" style="font-size:10px;padding:2px 7px">0 logs</span>
+              </div>
+              <button type="button" class="btn-secondary" onclick="loadFacebookLogs()" style="padding:4px 10px;font-size:.72rem" title="Refresh logs">🔄 Refresh</button>
+            </div>
+            <div class="x-console" id="fbLogsConsole" style="height:210px;font-size:.72rem;padding:10px 12px;border-radius:8px">
+              <div class="x-log-row"><span class="x-log-time">--:--:--</span><span class="x-log-tag INFO">INFO</span><span>Waiting for Facebook engine activity...</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-Width Audit Trail Section (100% Width for Perfect 100% Normal Zoom Visibility) -->
+      <div class="card" style="margin-bottom: 2rem; width: 100%">
+        <div class="card-head">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <span class="card-title">📊 Discussion & Comments Audit Trail</span>
+            <div style="display:flex;gap:4px;background:var(--bg2);padding:3px;border-radius:10px;border:1px solid var(--border);flex-wrap:wrap">
+              <button type="button" class="fb-subtab on" id="subtabFbComments" onclick="switchFacebookSubtab('comments')">💬 Posted Comments Audit</button>
+              <button type="button" class="fb-subtab" id="subtabFbScanned" onclick="switchFacebookSubtab('scanned')">🔍 Scanned Discussions</button>
+              <button type="button" class="fb-subtab" id="subtabFbLogs" onclick="switchFacebookSubtab('logs')">🖥️ Live Activity Logs <span class="pill" id="fbSubtabLogCount" style="font-size:10px;padding:1px 6px;margin-left:4px">0</span></button>
+            </div>
+          </div>
+          <input type="text" class="srch" id="fbFeedSearchInput" placeholder="Filter comments, discussions, or authors..." oninput="filterFacebookFeed()" style="width:240px;padding:6px 12px;font-size:.78rem">
+        </div>
+
+        <!-- View 1: Posted Comments Table View -->
+        <div id="fbCommentsTableView" style="overflow-x:auto;width:100%;max-height:480px;overflow-y:auto">
+          <table class="data-table fb-audit-table" style="width:100%;border-collapse:collapse;font-size:.82rem">
+            <thead style="position:sticky;top:0;background:#0d121f;z-index:4">
+              <tr style="border-bottom:1px solid var(--border);color:var(--text3);text-align:left">
+                <th style="padding:12px 16px;width:140px">Target Author</th>
+                <th style="padding:12px 16px;min-width:280px">Generated AI Comment & CTA</th>
+                <th style="padding:12px 16px;width:140px">Group / Destination</th>
+                <th style="padding:12px 16px;width:110px">Keyword</th>
+                <th style="padding:12px 16px;width:95px;text-align:center">Mode</th>
+                <th style="padding:12px 16px;width:130px">Posted At</th>
+                <th class="fb-sticky-action" style="padding:12px 16px;width:130px;text-align:right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="fbCommentsBody">
+              <tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text3)">Loading posted Facebook comments...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- View 2: Scanned Discussions Table View -->
+        <div id="fbScannedPostsTableView" style="overflow-x:auto;width:100%;max-height:480px;overflow-y:auto;display:none">
+          <table class="data-table fb-audit-table" style="width:100%;border-collapse:collapse;font-size:.82rem">
+            <thead style="position:sticky;top:0;background:#0d121f;z-index:4">
+              <tr style="border-bottom:1px solid var(--border);color:var(--text3);text-align:left">
+                <th style="padding:12px 16px;width:140px">Author</th>
+                <th style="padding:12px 16px;min-width:280px">Discussion Content</th>
+                <th style="padding:12px 16px;width:140px">Group</th>
+                <th style="padding:12px 16px;width:110px">Keyword</th>
+                <th style="padding:12px 16px;width:95px;text-align:center">Status</th>
+                <th style="padding:12px 16px;width:130px">Discovered At</th>
+                <th class="fb-sticky-action" style="padding:12px 16px;width:130px;text-align:right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="fbScannedPostsBody">
+              <tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text3)">Loading scanned Facebook discussions...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- View 4: Real-time Operational Logs View -->
+        <div id="fbLogsTableView" style="display:none;padding:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:.85rem;font-weight:700;color:#fff">🖥️ Facebook Engine & Headless Browser Execution Logs</span>
+              <span class="pill" style="background:rgba(24,119,242,.15);color:#60a5fa;border-color:rgba(24,119,242,.35)">Chronological Feed</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <label style="font-size:.74rem;color:var(--text3);display:flex;align-items:center;gap:6px;cursor:pointer">
+                <input type="checkbox" id="fbFullLogAutoScroll" checked> Auto-scroll to bottom
+              </label>
+              <button type="button" class="btn-secondary" onclick="loadFacebookLogs()" style="padding:6px 14px;font-size:.76rem">🔄 Refresh Logs</button>
+            </div>
+          </div>
+          <div class="x-console" id="fbFullLogsConsole" style="height:380px;font-size:.78rem;padding:12px 14px;border-radius:10px;background:#050811;border:1px solid var(--border)">
+            <div class="x-log-row"><span class="x-log-time">--:--:--</span><span class="x-log-tag INFO">INFO</span><span>Waiting for Facebook engine activity...</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── YOUTUBE GROWTH TAB ──────────────────────────────────── -->
+    <div id="tabPanelYouTubeGrowth" style="display:none">
+      <!-- Omnichannel YouTube Video Discussion & Comment Funnel Banner -->
+      <div class="yt-hero-banner" id="ytHeroBanner">
+        <div style="max-width:680px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+            <span style="font-size:1.25rem;font-weight:900;color:#fff"><span id="ytEngineTitleDot">🔴</span> YouTube Global Live Chat Engine</span>
+            <span class="status-chip idle" id="ytEngineStateBadge">Idle</span>
+            <span class="pill" id="ytAccountBadge" style="background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.35)">Account: Checking...</span>
+            <span class="pill" style="background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.35)">💬 Video Comments & Context Only</span>
+            <span class="pill" style="background:rgba(34,197,94,.15);color:#4ade80;border-color:rgba(34,197,94,.35)">🛡️ Human Mimicry Pacing: Active</span>
+            <span class="pill" style="background:rgba(59,130,246,.15);color:#60a5fa;border-color:rgba(59,130,246,.35)">⚡ Quota Protection: Armed</span>
+          </div>
+          <div style="font-size:.82rem;color:var(--text2);line-height:1.5;margin-bottom:12px">
+            Autonomous YouTube growth engine monitors top active trading videos, analyzes viewer comments, extracts high-intent financial context, and posts authentic, insightful commentary with SpikeSignals trading analysis & Discord CTA.
+          </div>
+          <!-- Visual Funnel Flow -->
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <div class="yt-funnel-step"><span>🔍</span> <strong>1. Discover Active Videos</strong></div>
+            <span class="yt-funnel-arrow">➔</span>
+            <div class="yt-funnel-step"><span>🤖</span> <strong>2. Contextual Breakdown</strong></div>
+            <span class="yt-funnel-arrow">➔</span>
+            <div class="yt-funnel-step"><span>💬</span> <strong>3. High-Value Comment</strong></div>
+            <span class="yt-funnel-arrow">➔</span>
+            <div class="yt-funnel-step"><span>👾</span> <strong>4. VIP Discord Inflow</strong></div>
+          </div>
+        </div>
+
+        <!-- Automation Controls -->
+        <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end">
+          <!-- Engine State Toggle (Red Stopped / Green Active) -->
+          <button type="button" id="btnToggleYouTubeEngine" onclick="toggleYouTubeAutomation()" class="yt-toggle-btn stopped" title="Toggle YouTube Engine">
+            <span class="yt-toggle-pill">
+              <span class="yt-toggle-knob"></span>
+            </span>
+            <span id="ytToggleStateText" class="yt-toggle-label">🔴 Engine Stopped <span style="font-size:.72rem;font-weight:500;opacity:.8;margin-left:4px">(Click to Start)</span></span>
+          </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn-secondary" onclick="openYouTubeLoginHelper()" style="padding:8px 16px;font-size:.78rem">
+              🌐 Open YouTube Browser Login
+            </button>
+            <button type="button" class="btn-secondary" onclick="refreshYouTubeDashboard()" style="padding:8px 16px;font-size:.78rem">
+              🔄 Refresh Data
+            </button>
+          </div>
+          <div style="font-size:.72rem;color:var(--text3);text-align:right" id="ytActivityIndicator">
+            Activity: Standby
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Performance Stat Chips -->
+      <div class="stats" style="grid-template-columns:repeat(4,1fr);margin-bottom:1.5rem">
+        <div class="stat c-all">
+          <div class="stat-ico">🔍</div>
+          <div class="stat-val" id="ytStatScanned">0</div>
+          <div class="stat-lbl">Scanned Videos</div>
+        </div>
+        <div class="stat c-rep">
+          <div class="stat-ico">💬</div>
+          <div class="stat-val" id="ytStatTodayComments">0 / ∞</div>
+          <div class="stat-lbl">Today's Comments</div>
+        </div>
+        <div class="stat c-done">
+          <div class="stat-ico">📈</div>
+          <div class="stat-val" id="ytStatTotalComments">0</div>
+          <div class="stat-lbl">Total Comments Posted</div>
+        </div>
+        <div class="stat" style="border-top-color:#ef4444">
+          <div class="stat-ico">🎯</div>
+          <div class="stat-val" id="ytStatActiveKeywords">6</div>
+          <div class="stat-lbl">Target Niches / Keywords</div>
+        </div>
+      </div>
+
+      <!-- Two-Column Workstation Layout -->
+      <div class="grid" style="grid-template-columns:1.2fr .8fr;gap:20px;margin-bottom:1.5rem">
+        <!-- LEFT COLUMN: Engine Settings & Configuration -->
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <div class="card" style="padding:20px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:10px">
+              <div style="font-size:1rem;font-weight:800;color:#fff">⚙️ YouTube Engine Settings & Safety Controls</div>
+              <button type="button" class="btn-primary" onclick="saveYouTubeConfig()" id="btnSaveYouTubeConfig" style="padding:7px 18px;font-size:.78rem">
+                💾 Save Configuration
+              </button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" class="x-form-group">
+              <div>
+                <label class="x-form-label">Brand / Product Name</label>
+                <input type="text" class="x-input" id="ytCfgCompanyName" value="SpikeSignals">
+              </div>
+              <div>
+                <label class="x-form-label">One-Line Brand Pitch</label>
+                <input type="text" class="x-input" id="ytCfgCompanyOneLiner" value="Institutional-grade crypto & stock anomaly radar">
+              </div>
+            </div>
+
+            <div class="x-form-group">
+              <label class="x-form-label">Brand Call To Action (Natural Mention)</label>
+              <input type="text" class="x-input" id="ytCfgCompanyCta" value="Check spikesignals.com or join our Discord community for real-time alerts">
+            </div>
+
+            <div class="x-form-group">
+              <label class="x-form-label">Target Video Search Keywords (comma-separated)</label>
+              <textarea class="x-input" id="ytCfgKeywords" rows="2" placeholder="bitcoin technical analysis, crypto trading live, ethereum price prediction, forex trading strategies, stock market today, day trading"></textarea>
+            </div>
+
+            <div class="x-form-group">
+              <label class="x-form-label">Negative Keywords / Exclusions (comma-separated)</label>
+              <textarea class="x-input" id="ytCfgNegKeywords" rows="2" placeholder="music, gameplay, giveaway, hack, scam, prank, movie, shorts"></textarea>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" class="x-form-group">
+              <div>
+                <label class="x-form-label">Daily Comment Limit</label>
+                <input type="number" class="x-input" id="ytCfgDailyLimit" min="1" max="50" value="15">
+              </div>
+              <div>
+                <label class="x-form-label">Delay Between Comments (Min - Max s)</label>
+                <div style="display:flex;gap:4px;align-items:center">
+                  <input type="number" class="x-input" id="ytCfgMinDelay" placeholder="180" value="180" style="padding:8px 6px">
+                  <span style="color:var(--text3)">-</span>
+                  <input type="number" class="x-input" id="ytCfgMaxDelay" placeholder="420" value="420" style="padding:8px 6px">
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;padding:12px;background:rgba(0,0,0,.3);border-radius:10px;border:1px solid var(--border);margin-top:6px">
+              <label style="display:flex;align-items:center;gap:8px;font-size:.78rem;cursor:pointer">
+                <input type="checkbox" id="ytCfgDryRun">
+                <span><strong>Dry Run Mode</strong> (Simulate scan and comments without posting)</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:.78rem;cursor:pointer">
+                <input type="checkbox" id="ytCfgHeadless" checked>
+                <span><strong>Headless Browser Mode</strong> (Hidden background execution)</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:.78rem;cursor:pointer">
+                <input type="checkbox" id="ytCfgWarmup" checked>
+                <span><strong>Safe Warmup Pacing</strong> (Random humanized keystrokes and scroll delays)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Interactive Comment Simulator Card -->
+          <div class="card" style="padding:18px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <div style="font-size:.9rem;font-weight:800;color:#ef4444">🧪 Interactive Comment Sandbox</div>
+              <span class="pill" id="ytAiModeBadge" style="background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.35)">OpenAI GPT-4o-mini</span>
+            </div>
+            <div style="font-size:.74rem;color:var(--text3);margin-bottom:12px">
+              Preview how the AI crafts an organic value-add reply with your CTA for any YouTube trading video.
+            </div>
+
+            <div class="x-form-group">
+              <label class="x-form-label">Sample Video Title</label>
+              <input type="text" class="x-input" id="ytTestVideoTitle" value="Bitcoin Breakout Imminent! Next Key Resistance & Liquidation Levels">
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px" class="x-form-group">
+              <div>
+                <label class="x-form-label">Channel Name</label>
+                <input type="text" class="x-input" id="ytTestChannelName" value="Crypto Daily Signals">
+              </div>
+              <div>
+                <label class="x-form-label">Keyword Match</label>
+                <input type="text" class="x-input" id="ytTestKeyword" value="bitcoin technical analysis">
+              </div>
+            </div>
+
+            <div class="x-form-group">
+              <label class="x-form-label">Top Comment / Context Excerpt</label>
+              <textarea class="x-input" id="ytTestContext" rows="2" placeholder="Will the 200 EMA hold on the 4H chart or are we heading back to support?"></textarea>
+            </div>
+
+            <button type="button" class="btn-primary" onclick="testGenerateYouTubeComment()" id="btnTestYtGenerate" style="width:100%;padding:9px;font-size:.8rem;margin-bottom:12px;background:linear-gradient(135deg,#ef4444,#dc2626)">
+              ✨ Simulate Generated YouTube Comment
+            </button>
+
+            <div id="ytTestResultBox" style="display:none;background:rgba(0,0,0,.45);border:1px solid var(--border);border-radius:10px;padding:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <span style="font-size:.72rem;font-weight:700;color:var(--green-l)">Generated Output:</span>
+                <span style="font-size:.7rem;font-family:monospace;color:var(--text3)" id="ytTestCharCount">0 chars</span>
+              </div>
+              <div style="font-size:.8rem;color:#f1f5f9;line-height:1.5;white-space:pre-wrap" id="ytTestResultText"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Quick Video Action & Real-Time Console -->
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <!-- Quick Manual Video Comment Card -->
+          <div class="card" style="padding:18px">
+            <div style="margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:10px">
+              <div style="font-size:.95rem;font-weight:800;color:#fff">💬 Direct Video Comment Dispatch</div>
+              <div style="font-size:.72rem;color:var(--text3)">Target a specific YouTube video immediately</div>
+            </div>
+
+            <div class="x-form-group">
+              <label class="x-form-label">Target YouTube Video URL or ID</label>
+              <input type="text" class="x-input" id="ytManualVideoUrl" placeholder="https://www.youtube.com/watch?v=..." value="">
+            </div>
+
+            <div class="x-form-group">
+              <label class="x-form-label">Comment Content (leave blank for Auto-AI generation)</label>
+              <textarea class="x-input" id="ytManualCommentText" rows="3" placeholder="Leave empty for autonomous high-value AI trading commentary, or enter specific text..."></textarea>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
+              <button type="button" class="btn-primary" onclick="submitSingleYouTubeComment()" id="btnCommentYouTubeNow" style="width:100%;padding:11px;font-size:.84rem;background:linear-gradient(135deg,#ef4444,#dc2626)">
+                💬 Comment on YouTube Video Now
+              </button>
+            </div>
+            <div id="ytCommentStatusMsg" style="font-size:.75rem;margin-top:8px;text-align:center;display:none"></div>
+          </div>
+
+          <!-- Real-Time Activity Console Card -->
+          <div class="card" style="padding:18px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:10px">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:.92rem;font-weight:800;color:#fff">🖥️ Real-time Engine Console</span>
+                <span class="pill" id="ytLogCountPill" style="font-size:10px;padding:2px 7px">0 logs</span>
+              </div>
+              <button type="button" class="btn-secondary" onclick="loadYouTubeLogs()" style="padding:4px 10px;font-size:.72rem" title="Refresh logs">🔄 Refresh</button>
+            </div>
+            <div class="x-console" id="ytLogsConsole" style="height:210px;font-size:.72rem;padding:10px 12px;border-radius:8px">
+              <div class="x-log-row"><span class="x-log-time">--:--:--</span><span class="x-log-tag INFO">INFO</span><span>Waiting for YouTube engine activity...</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-Width Audit Trail Section -->
+      <div class="card" style="margin-bottom: 2rem; width: 100%">
+        <div class="card-head">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <span class="card-title">📊 YouTube Video & Comments Audit Trail</span>
+            <div style="display:flex;gap:4px;background:var(--bg2);padding:3px;border-radius:10px;border:1px solid var(--border);flex-wrap:wrap">
+              <button type="button" class="yt-subtab on" id="subtabYtComments" onclick="switchYouTubeSubtab('comments')">💬 Posted Comments Audit</button>
+              <button type="button" class="yt-subtab" id="subtabYtScanned" onclick="switchYouTubeSubtab('scanned')">🔍 Scanned Videos</button>
+              <button type="button" class="yt-subtab" id="subtabYtLogs" onclick="switchYouTubeSubtab('logs')">🖥️ Live Activity Logs <span class="pill" id="ytSubtabLogCount" style="font-size:10px;padding:1px 6px;margin-left:4px">0</span></button>
+            </div>
+          </div>
+          <input type="text" class="srch" id="ytSearchInput" placeholder="Filter comments, videos, or channels..." oninput="filterYouTubeFeed()" style="width:240px;padding:6px 12px;font-size:.78rem">
+        </div>
+
+        <!-- View 1: Posted Comments Table View -->
+        <div id="ytCommentsTableView" style="overflow-x:auto;width:100%;max-height:480px;overflow-y:auto">
+          <table class="data-table yt-audit-table" style="width:100%;border-collapse:collapse;font-size:.82rem">
+            <thead style="position:sticky;top:0;background:#0d121f;z-index:4">
+              <tr style="border-bottom:1px solid var(--border);color:var(--text3);text-align:left">
+                <th style="padding:12px 16px;width:140px">Channel / Creator</th>
+                <th style="padding:12px 16px;min-width:240px">Video Title</th>
+                <th style="padding:12px 16px;min-width:280px">Posted Comment & CTA</th>
+                <th style="padding:12px 16px;width:120px">Keyword</th>
+                <th style="padding:12px 16px;width:95px;text-align:center">Status</th>
+                <th style="padding:12px 16px;width:130px">Posted At</th>
+                <th class="fb-sticky-action" style="padding:12px 16px;width:130px;text-align:right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="ytCommentsBody">
+              <tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text3)">Loading posted YouTube comments...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- View 2: Scanned Videos Table View -->
+        <div id="ytScannedVideosTableView" style="overflow-x:auto;width:100%;max-height:480px;overflow-y:auto;display:none">
+          <table class="data-table yt-audit-table" style="width:100%;border-collapse:collapse;font-size:.82rem">
+            <thead style="position:sticky;top:0;background:#0d121f;z-index:4">
+              <tr style="border-bottom:1px solid var(--border);color:var(--text3);text-align:left">
+                <th style="padding:12px 16px;width:140px">Channel</th>
+                <th style="padding:12px 16px;min-width:280px">Video Title</th>
+                <th style="padding:12px 16px;width:140px">Views / Comments</th>
+                <th style="padding:12px 16px;width:110px">Keyword</th>
+                <th style="padding:12px 16px;width:95px;text-align:center">Status</th>
+                <th style="padding:12px 16px;width:130px">Discovered At</th>
+                <th class="fb-sticky-action" style="padding:12px 16px;width:130px;text-align:right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="ytScannedVideosBody">
+              <tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text3)">Loading scanned YouTube videos...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- View 3: Real-time Operational Logs View -->
+        <div id="ytLogsTableView" style="display:none;padding:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:.85rem;font-weight:700;color:#fff">🖥️ YouTube Engine & Headless Browser Execution Logs</span>
+              <span class="pill" style="background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.35)">Chronological Feed</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <label style="font-size:.74rem;color:var(--text3);display:flex;align-items:center;gap:6px;cursor:pointer">
+                <input type="checkbox" id="ytFullLogAutoScroll" checked> Auto-scroll to bottom
+              </label>
+              <button type="button" class="btn-secondary" onclick="loadYouTubeLogs()" style="padding:6px 14px;font-size:.76rem">🔄 Refresh Logs</button>
+            </div>
+          </div>
+          <div class="x-console" id="ytFullLogsConsole" style="height:380px;font-size:.78rem;padding:12px 14px;border-radius:10px;background:#050811;border:1px solid var(--border)">
+            <div class="x-log-row"><span class="x-log-time">--:--:--</span><span class="x-log-tag INFO">INFO</span><span>Waiting for YouTube engine activity...</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ── INSTAGRAM GROWTH TAB ──────────────────────────────────── -->
+    <div id="tabPanelInstagramGrowth" style="display:none">
+      <div class="ig-hero-banner" id="igHeroBanner">
+        <div style="max-width:680px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+            <span style="font-size:1.25rem;font-weight:900;color:#fff"><span id="igEngineTitleDot">📸</span> Instagram Trading & Financial Audience Growth Engine</span>
+            <span class="status-chip idle" id="igEngineStateBadge">Idle</span>
+            <span class="pill" id="igAccountBadge" style="background:rgba(225,48,108,.15);color:#f472b6;border-color:rgba(225,48,108,.35)">Account: Checking...</span>
+            <span class="pill" style="background:rgba(34,197,94,.15);color:#4ade80;border-color:rgba(34,197,94,.35)">🛡️ Human Mimicry Pacing: Active</span>
+            <span class="pill" style="background:rgba(59,130,246,.15);color:#60a5fa;border-color:rgba(59,130,246,.35)">⚡ Anti-Spam Circuit Breaker: Armed</span>
+          </div>
+          <div style="font-size:.82rem;color:var(--text2);line-height:1.5;margin-bottom:12px">
+            Autonomous Instagram growth engine discovers high-momentum trading reels and posts from top financial creators (#trading, #technicalanalysis, #cryptotrading), evaluates engagement context, and posts authentic trader comments linking high-intent traders to BR Axis & SpikeSignals.
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <div class="ig-funnel-step"><span>🔍</span> <strong>1. Discover Reels & Creators</strong></div>
+            <span class="ig-funnel-arrow">➔</span>
+            <div class="ig-funnel-step"><span>📊</span> <strong>2. Analyze Trading Context</strong></div>
+            <span class="ig-funnel-arrow">➔</span>
+            <div class="ig-funnel-step"><span>💬</span> <strong>3. Place Curated Trader Comment</strong></div>
+            <span class="ig-funnel-arrow">➔</span>
+            <div class="ig-funnel-step"><span>👾</span> <strong>4. VIP Discord Community Inflow</strong></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end">
+          <button type="button" id="btnToggleInstagramEngine" onclick="toggleInstagramAutomation()" class="ig-toggle-btn stopped" title="Toggle Instagram Engine">
+            <span class="ig-toggle-pill"><span class="ig-toggle-knob"></span></span>
+            <span id="igToggleStateText" class="ig-toggle-label">📸 Engine Stopped <span style="font-size:.72rem;font-weight:500;opacity:.8;margin-left:4px">(Click to Start)</span></span>
+          </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn-secondary" onclick="openInstagramLoginHelper()" style="padding:8px 16px;font-size:.78rem">
+              🌐 Open Instagram Browser Login
+            </button>
+            <button type="button" class="btn-secondary" onclick="refreshInstagramDashboard()" style="padding:8px 16px;font-size:.78rem">
+              🔄 Refresh Data
+            </button>
+          </div>
+          <div style="font-size:.72rem;color:var(--text3);text-align:right" id="igActivityIndicator">
+            Activity: Standby
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats" style="grid-template-columns:repeat(4,1fr);margin-bottom:1.5rem">
+        <div class="stat c-all">
+          <div class="stat-ico">🔍</div>
+          <div class="stat-val" id="igStatScanned">0</div>
+          <div class="stat-lbl">Scanned Posts / Reels</div>
+        </div>
+        <div class="stat c-rep">
+          <div class="stat-ico">💬</div>
+          <div class="stat-val" id="igStatTodayComments">0 / 25</div>
+          <div class="stat-lbl">Today's Comments</div>
+        </div>
+        <div class="stat c-done">
+          <div class="stat-ico">📈</div>
+          <div class="stat-val" id="igStatTotalComments">0</div>
+          <div class="stat-lbl">Total Comments Posted</div>
+        </div>
+        <div class="stat" style="border-top-color:#e1306c">
+          <div class="stat-ico">🎯</div>
+          <div class="stat-val" id="igStatActiveTargets">12</div>
+          <div class="stat-lbl">Target Hashtags & Creators</div>
+        </div>
+      </div>
+
+      <!-- Two-Column Workstation Layout -->
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:20px;margin-bottom:1.5rem">
+        <!-- Manual Action Sandbox -->
+        <div class="card" style="padding:20px">
+          <div style="font-size:1rem;font-weight:800;color:#fff;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:10px">
+            🎯 Instant Comment Placement Sandbox
+          </div>
+          <div class="x-form-group" style="margin-bottom:12px">
+            <label class="x-form-label">Target Instagram Post or Reel URL</label>
+            <input type="text" class="x-input" id="igTargetPostUrl" placeholder="https://www.instagram.com/p/... or /reel/...">
+          </div>
+          <div class="x-form-group" style="margin-bottom:14px">
+            <label class="x-form-label">Custom Comment Override (Optional)</label>
+            <textarea class="x-input" id="igCustomCommentText" rows="3" placeholder="Leave blank to let engine auto-generate high-value trader commentary from curated set..."></textarea>
+          </div>
+          <button type="button" class="btn-primary" id="btnCommentInstagramNow" onclick="submitSingleInstagramComment()" style="width:100%;padding:10px;font-size:.85rem;background:linear-gradient(135deg,#e1306c,#c13584)">
+            🚀 Place Comment on Post Now
+          </button>
+          <div id="igCommentNowMsg" style="display:none;margin-top:10px;font-size:.78rem;text-align:center"></div>
+        </div>
+
+        <!-- Target Creators & Hashtags -->
+        <div class="card" style="padding:20px">
+          <div style="font-size:1rem;font-weight:800;color:#fff;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:10px">
+            🏷️ Target Financial Creators & Hashtags
+          </div>
+          <div style="font-size:.78rem;color:var(--text2);margin-bottom:10px">Target Creators Monitored:</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+            <span class="pill" style="background:rgba(225,48,108,.1);color:#f472b6;border-color:rgba(225,48,108,.25)">@tradingview</span>
+            <span class="pill" style="background:rgba(225,48,108,.1);color:#f472b6;border-color:rgba(225,48,108,.25)">@rayner.teo</span>
+            <span class="pill" style="background:rgba(225,48,108,.1);color:#f472b6;border-color:rgba(225,48,108,.25)">@trader.dna</span>
+            <span class="pill" style="background:rgba(225,48,108,.1);color:#f472b6;border-color:rgba(225,48,108,.25)">@warrior.trading</span>
+            <span class="pill" style="background:rgba(225,48,108,.1);color:#f472b6;border-color:rgba(225,48,108,.25)">@investopedia</span>
+            <span class="pill" style="background:rgba(225,48,108,.1);color:#f472b6;border-color:rgba(225,48,108,.25)">@bloombergbusiness</span>
+          </div>
+          <div style="font-size:.78rem;color:var(--text2);margin-bottom:10px">Primary Hashtags:</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <span class="pill" style="background:rgba(59,130,246,.1);color:#60a5fa;border-color:rgba(59,130,246,.25)">#trading</span>
+            <span class="pill" style="background:rgba(59,130,246,.1);color:#60a5fa;border-color:rgba(59,130,246,.25)">#technicalanalysis</span>
+            <span class="pill" style="background:rgba(59,130,246,.1);color:#60a5fa;border-color:rgba(59,130,246,.25)">#daytrading</span>
+            <span class="pill" style="background:rgba(59,130,246,.1);color:#60a5fa;border-color:rgba(59,130,246,.25)">#cryptotrading</span>
+            <span class="pill" style="background:rgba(59,130,246,.1);color:#60a5fa;border-color:rgba(59,130,246,.25)">#priceaction</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feed / Audit Section with Subtabs -->
+      <div class="card" style="padding:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:12px;flex-wrap:wrap;gap:10px">
+          <div style="display:flex;align-items:center;gap:6px">
+            <button type="button" class="ig-subtab on" id="igSubtabBtnComments" onclick="switchInstagramSubtab('comments')">💬 Placed Comments (<span id="igCommentsCountBadge">0</span>)</button>
+            <button type="button" class="ig-subtab" id="igSubtabBtnScanned" onclick="switchInstagramSubtab('scanned')">🔍 Scanned Posts (<span id="igScannedCountBadge">0</span>)</button>
+            <button type="button" class="ig-subtab" id="igSubtabBtnLogs" onclick="switchInstagramSubtab('logs')">🖥️ Live Logs</button>
+          </div>
+          <button type="button" class="btn-secondary" onclick="refreshInstagramDashboard()" style="padding:5px 12px;font-size:.74rem">🔄 Refresh</button>
+        </div>
+
+        <!-- Comments View -->
+        <div id="igViewComments">
+          <div style="overflow-x:auto">
+            <table class="data-table" style="width:100%;border-collapse:collapse;font-size:.82rem">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border);color:var(--text3);text-align:left">
+                  <th style="padding:10px 14px">Author / Creator</th>
+                  <th style="padding:10px 14px">Post / Caption</th>
+                  <th style="padding:10px 14px">Comment Placed</th>
+                  <th style="padding:10px 14px">Mode</th>
+                  <th style="padding:10px 14px">Status</th>
+                  <th style="padding:10px 14px">Time</th>
+                  <th style="padding:10px 14px;text-align:right">Link</th>
+                </tr>
+              </thead>
+              <tbody id="igCommentsTableBody">
+                <tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text3)">Loading Instagram comments...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Scanned Posts View -->
+        <div id="igViewScanned" style="display:none">
+          <div style="overflow-x:auto">
+            <table class="data-table" style="width:100%;border-collapse:collapse;font-size:.82rem">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border);color:var(--text3);text-align:left">
+                  <th style="padding:10px 14px">Author</th>
+                  <th style="padding:10px 14px">Caption / Context</th>
+                  <th style="padding:10px 14px">Matched Keyword</th>
+                  <th style="padding:10px 14px">Status</th>
+                  <th style="padding:10px 14px">Scanned At</th>
+                  <th style="padding:10px 14px;text-align:right">Link</th>
+                </tr>
+              </thead>
+              <tbody id="igScannedTableBody">
+                <tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text3)">Loading scanned posts...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Live Logs View -->
+        <div id="igViewLogs" style="display:none">
+          <div class="x-console" id="igLogsConsole" style="height:360px;font-size:.78rem;padding:12px 14px;border-radius:10px;background:#050811;border:1px solid var(--border)">
+            <div class="x-log-row"><span class="x-log-time">--:--:--</span><span class="x-log-tag INFO">INFO</span><span>Waiting for Instagram engine activity...</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div><!-- /admin view -->
 </main>
 
@@ -1794,6 +2925,8 @@ function unlockDashboard(token) {
   if (btnLogout) btnLogout.style.display = 'block';
   const errEl = $('authErrorMsg');
   if (errEl) errEl.textContent = '';
+  setMode(mode || 'admin');
+  setTab(tab || 'overview');
 }
 
 function togglePasswordVisibility() {
@@ -2073,14 +3206,18 @@ function setMode(m){
   const uO=$('optUser'),aO=$('optAdmin'),sl=$('slider');
   const uV=$('viewUser'),aV=$('viewAdmin');
   if(m==='admin'){
-    aO.classList.add('on'); uO.classList.remove('on');
-    sl.style.width=aO.offsetWidth+'px'; sl.style.left=(aO.offsetLeft+3)+'px';
-    aV.classList.add('on'); uV.classList.remove('on');
+    if(aO) aO.classList.add('on'); 
+    if(uO) uO.classList.remove('on');
+    if(sl && aO) { sl.style.width=aO.offsetWidth+'px'; sl.style.left=(aO.offsetLeft+3)+'px'; }
+    if(aV) aV.classList.add('on'); 
+    if(uV) uV.classList.remove('on');
     loadGuilds();
   } else {
-    uO.classList.add('on'); aO.classList.remove('on');
-    sl.style.width=uO.offsetWidth+'px'; sl.style.left='3px';
-    uV.classList.add('on'); aV.classList.remove('on');
+    if(uO) uO.classList.add('on'); 
+    if(aO) aO.classList.remove('on');
+    if(sl && uO) { sl.style.width=uO.offsetWidth+'px'; sl.style.left='3px'; }
+    if(uV) uV.classList.add('on'); 
+    if(aV) aV.classList.remove('on');
   }
 }
 
@@ -2100,6 +3237,10 @@ function setTab(t){
   $('tabCampaign').classList.toggle('on', t==='campaign');
   if ($('tabEmails')) $('tabEmails').classList.toggle('on', t==='emails');
   if ($('tabXGrowth')) $('tabXGrowth').classList.toggle('on', t==='xgrowth');
+  if ($('tabRedditGrowth')) $('tabRedditGrowth').classList.toggle('on', t==='redditgrowth');
+  if ($('tabFacebookGrowth')) $('tabFacebookGrowth').classList.toggle('on', t==='facebookgrowth');
+  if ($('tabYouTubeGrowth')) $('tabYouTubeGrowth').classList.toggle('on', t==='youtubegrowth');
+  if ($('tabInstagramGrowth')) $('tabInstagramGrowth').classList.toggle('on', t==='instagramgrowth');
   $('tabPanelOverview').style.display        = t==='overview'       ? '' : 'none';
   $('tabPanelConfigurations').style.display  = t==='configurations' ? '' : 'none';
   $('tabPanelUsers').style.display           = t==='users'          ? '' : 'none';
@@ -2107,12 +3248,20 @@ function setTab(t){
   $('tabPanelCampaign').style.display        = t==='campaign'       ? '' : 'none';
   if ($('tabPanelEmails')) $('tabPanelEmails').style.display = t==='emails' ? '' : 'none';
   if ($('tabPanelXGrowth')) $('tabPanelXGrowth').style.display = t==='xgrowth' ? '' : 'none';
+  if ($('tabPanelRedditGrowth')) $('tabPanelRedditGrowth').style.display = t==='redditgrowth' ? '' : 'none';
+  if ($('tabPanelFacebookGrowth')) $('tabPanelFacebookGrowth').style.display = t==='facebookgrowth' ? '' : 'none';
+  if ($('tabPanelYouTubeGrowth')) $('tabPanelYouTubeGrowth').style.display = t==='youtubegrowth' ? '' : 'none';
+  if ($('tabPanelInstagramGrowth')) $('tabPanelInstagramGrowth').style.display = t==='instagramgrowth' ? '' : 'none';
   if(t==='configurations') loadGuilds();
   if(t==='users') { loadGuilds(); loadUsers(); loadServerCoverage(); }
-  if(t==='telegram') { loadTelegramStats(); loadTelegramChannels(); loadTelegramUsers(); }
+  if(t==='telegram') { loadTelegramStats(); loadTelegramChannels(); loadTelegramUsers(); loadTgOutreach(); }
   if(t==='campaign') { loadCampaignServers(); updateCampaignAudienceCount(); pollCampaignStatus(); }
   if(t==='emails') { loadExtractedEmails(); }
   if(t==='xgrowth') { loadXStatus(); loadXPosts(); loadXComments(); loadXLogs(); }
+  if(t==='redditgrowth') { loadRedditStatus(); loadRedditPosts(); loadRedditLogs(); }
+  if(t==='facebookgrowth') { loadFacebookStatus(); loadFacebookComments(); loadFacebookScannedPosts(); loadFacebookLogs(); }
+  if(t==='youtubegrowth') { loadYouTubeStatus(); loadYouTubeComments(); loadYouTubeScannedVideos(); loadYouTubeLogs(); }
+  if(t==='instagramgrowth') { loadInstagramStatus(); loadInstagramComments(); loadInstagramScannedPosts(); loadInstagramLogs(); }
 }
 
 /* ── Status pill ─────────────────────────────────────────────── */
@@ -2881,6 +4030,11 @@ async function refresh(){
     renderConfigTab(configs);
     renderUser(cache);
     syncTelegramBadge();
+    if(tab==='xgrowth'){ loadXStatus(); }
+    else if(tab==='redditgrowth'){ loadRedditStatus(); }
+    else if(tab==='facebookgrowth'){ refreshFacebookDashboard(); }
+    else if(tab==='youtubegrowth'){ refreshYouTubeDashboard(); }
+    else if(tab==='instagramgrowth'){ refreshInstagramDashboard(); }
 
     dot.classList.remove('spin');
     $('syncTxt').textContent=`Updated ${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`;
@@ -3870,6 +5024,111 @@ function copyText(text, elem){
   });
 }
 
+/* ── Telegram 2-Step DM Outreach ─────────────────────────────── */
+let tgOutreachRunning = false;
+
+async function loadTgOutreach() {
+  try {
+    const resStatus = await fetch('/api/telegram/outreach/status');
+    if (resStatus.ok) {
+      const data = await resStatus.json();
+      tgOutreachRunning = data.state === 'running';
+      const btn = $('tgOutreachToggleBtn');
+      if (btn) {
+        btn.textContent = tgOutreachRunning ? '⏹ Stop Outreach' : '▶ Start Outreach';
+        btn.style.background = tgOutreachRunning ? '#ef4444' : '#22c55e';
+      }
+      const pill = $('tgOutreachPill');
+      if (pill) {
+        pill.textContent = `${data.state.toUpperCase()} (${data.sent_today}/${data.daily_limit} today)`;
+        pill.style.color = tgOutreachRunning ? '#4ade80' : (data.state === 'paused' ? '#fbbf24' : '#38bdf8');
+      }
+      const statusTxt = $('tgOutreachStatusText');
+      if (statusTxt) {
+        statusTxt.textContent = `Activity: ${data.activity || 'Idle'}`;
+      }
+    }
+
+    const resList = await fetch('/api/telegram/outreach/list');
+    if (resList.ok) {
+      const items = await resList.json();
+      const tbody = $('tgOutreachBody');
+      if (tbody) {
+        if (!items || items.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text3)">No Telegram outreach DMs logged yet. Click "⚡ Test Dry-Run DM" to preview.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = items.map(it => {
+          const isStep2 = it.status === 'sent_step2';
+          const isSuccess = it.status === 'sent_step1' || isStep2;
+          const isDryRun = it.status === 'dry_run' || it.mode === 'dry_run';
+          const modePill = isDryRun
+            ? '<span class="pill" style="background:rgba(245,158,11,.15);color:#fbbf24;border-color:rgba(245,158,11,.35)">Dry Run</span>'
+            : '<span class="pill" style="background:rgba(34,197,94,.15);color:#4ade80;border-color:rgba(34,197,94,.35)">Live</span>';
+          const statusPill = isStep2
+            ? '<span class="pill" style="background:rgba(56,189,248,.18);color:#38bdf8;border-color:rgba(56,189,248,.4)">Step 2 Sent 🔗</span>'
+            : (isSuccess
+                ? '<span class="pill" style="background:rgba(34,197,94,.15);color:#4ade80;border-color:rgba(34,197,94,.35)">Step 1 Sent ✅</span>'
+                : (isDryRun
+                    ? '<span class="pill" style="background:rgba(100,116,139,.2);color:#94a3b8">Simulated ⚡</span>'
+                    : `<span class="pill" style="background:rgba(239,68,68,.15);color:#fca5a5" title="${esc(it.error_message || '')}">${esc(it.status)}</span>`));
+          const msg = it.message_1 ? esc(it.message_1) : '—';
+          return `
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+              <td style="padding:8px 12px;color:var(--text3);white-space:nowrap">${esc(it.sent_at || '—')}</td>
+              <td style="padding:8px 12px;font-weight:700;color:#38bdf8">@${esc(it.username || it.user_id)}</td>
+              <td style="padding:8px 12px;color:var(--text2);font-size:.75rem">${esc(it.source_channel || 'Trading Community')}</td>
+              <td style="padding:8px 12px;max-width:320px;white-space:normal;word-break:break-word;color:var(--text);font-size:.76rem">${msg}</td>
+              <td style="padding:8px 12px">${modePill}</td>
+              <td style="padding:8px 12px">${statusPill}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+  } catch (e) {
+    console.error('loadTgOutreach error:', e);
+  }
+}
+
+async function toggleTgOutreach() {
+  const endpoint = tgOutreachRunning ? '/api/telegram/outreach/stop' : '/api/telegram/outreach/start';
+  try {
+    const res = await fetch(endpoint, { method: 'POST' });
+    const data = await res.json();
+    if (data.message) alert(data.message);
+    else if (data.error) alert('Error: ' + data.error);
+    await loadTgOutreach();
+  } catch (e) {
+    alert('Failed to toggle outreach: ' + e);
+  }
+}
+
+async function openTgOutreachLogin() {
+  try {
+    const res = await fetch('/api/telegram/outreach/open-login', { method: 'POST' });
+    const data = await res.json();
+    alert(data.message || 'Opened Telegram Outreach login terminal on host.');
+  } catch (e) {
+    alert('Could not launch login: ' + e);
+  }
+}
+
+async function testTgOutreachDryRun() {
+  try {
+    const res = await fetch('/api/telegram/outreach/test-now', { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+      alert(`[DRY RUN TEST SUCCESS]\nRecipient: @${data.username}\n\nStep 1 (Zero-Link Icebreaker):\n"${data.step1_icebreaker}"\n\nStep 2 (VIP Invite):\n"${data.step2_invite}"`);
+      await loadTgOutreach();
+    } else {
+      alert('Dry-run test notice: ' + (data.message || data.error || 'Failed'));
+    }
+  } catch (e) {
+    alert('Dry-run test error: ' + e);
+  }
+}
+
 /* ── Boot ────────────────────────────────────────────────────── */
 window.addEventListener('load', async () => {
   const hash = (window.location.hash || '').replace('#', '').toLowerCase();
@@ -3879,6 +5138,10 @@ window.addEventListener('load', async () => {
   else if (hash === 'campaign') tab = 'campaign';
   else if (hash === 'emails' || hash === 'captured-emails') tab = 'emails';
   else if (hash === 'overview') tab = 'overview';
+  else if (hash === 'xgrowth' || hash === 'x' || hash === 'twitter') tab = 'xgrowth';
+  else if (hash === 'redditgrowth' || hash === 'reddit') tab = 'redditgrowth';
+  else if (hash === 'facebookgrowth' || hash === 'facebook' || hash === 'fb') tab = 'facebookgrowth';
+  else if (hash === 'youtubegrowth' || hash === 'youtube' || hash === 'yt') tab = 'youtubegrowth';
 
   setMode(mode);
   setTab(tab);
@@ -3946,10 +5209,23 @@ window.addEventListener('load', async () => {
         loadXLogs();
         loadXComments();
       }
+      if (tab === 'redditgrowth') {
+        loadRedditStatus();
+        loadRedditLogs();
+      }
+      if (tab === 'facebookgrowth') {
+        refreshFacebookDashboard();
+      }
+      if (tab === 'youtubegrowth') {
+        refreshYouTubeDashboard();
+      }
     }
   }, REFRESH_MS);
   if (authToken) {
     loadXStatus();
+    loadRedditStatus();
+    loadFacebookStatus();
+    loadYouTubeStatus();
   }
 });
 
@@ -4319,7 +5595,13 @@ function renderXLogs(logs) {
     consoleEl.innerHTML = '<div class="x-log-row"><span class="x-log-time">--:--:--</span><span class="x-log-tag INFO">INFO</span><span>No logs recorded yet.</span></div>';
     return;
   }
-  consoleEl.innerHTML = logs.map(l => {
+  const chronLogs = [...logs].sort((a, b) => {
+    if (a.id && b.id) return a.id - b.id;
+    const timeA = new Date(a.created_at || a.timestamp || 0).getTime();
+    const timeB = new Date(b.created_at || b.timestamp || 0).getTime();
+    return timeA - timeB;
+  });
+  consoleEl.innerHTML = chronLogs.map(l => {
     const tag = esc(l.level || 'INFO');
     const timeStr = l.created_at ? new Date(l.created_at).toLocaleTimeString() : '00:00:00';
     return `<div class="x-log-row"><span class="x-log-time">${esc(timeStr)}</span><span class="x-log-tag ${tag}">${tag}</span><span>${esc(l.message || '')}</span></div>`;
@@ -4407,6 +5689,1239 @@ async function testGenerateXComment() {
     if (btn) { btn.disabled = false; btn.textContent = '✨ Simulate Generated Comment'; }
   }
 }
+
+/* ── 🔴 Reddit Growth Engine Handlers ────────────────────────── */
+async function loadRedditStatus() {
+  try {
+    const res = await fetch('/api/reddit/status');
+    const data = await res.json();
+    if (!data.available) {
+      if ($('redditEngineStateBadge')) {
+        $('redditEngineStateBadge').className = 'status-chip idle';
+        $('redditEngineStateBadge').textContent = 'Unavailable';
+      }
+      return;
+    }
+
+    const state = data.engine?.state || data.state || 'idle';
+    const badge = $('redditEngineStateBadge');
+    if (badge) {
+      badge.className = `status-chip ${state}`;
+      badge.textContent = state.toUpperCase();
+    }
+    const tabPill = $('redditTabPill');
+    if (tabPill) {
+      tabPill.textContent = state.toUpperCase();
+      tabPill.style.color = state === 'running' ? '#4ade80' : '#ff7a45';
+    }
+
+    if ($('btnStartRedditEngine')) $('btnStartRedditEngine').disabled = (state === 'running');
+    if ($('btnStopRedditEngine')) $('btnStopRedditEngine').disabled = (state !== 'running');
+
+    if ($('redditAccountBadge')) {
+      const u = data.engine?.browser_active ? 'Browser: Active' : (data.config?.reddit_username ? `u/${data.config.reddit_username}` : 'u/Authenticated');
+      $('redditAccountBadge').textContent = u;
+      $('redditAccountBadge').style.borderColor = 'rgba(74,222,128,.4)';
+      $('redditAccountBadge').style.color = '#4ade80';
+    }
+
+    const todayLimit = data.config?.daily_post_limit || data.engine?.daily_limit || 2;
+    if ($('redditStatTotalPosts')) $('redditStatTotalPosts').textContent = data.stats?.total_posts || 0;
+    if ($('redditStatTodayPosts')) $('redditStatTodayPosts').textContent = `${data.engine?.posts_today || 0} / ${todayLimit}`;
+    if ($('redditStatCommentsPlaced')) $('redditStatCommentsPlaced').textContent = data.stats?.successful_posts || 0;
+    
+    const targets = data.config?.target_subreddits || data.engine?.target_subreddits || ['test'];
+    if ($('redditStatActiveSubs')) $('redditStatActiveSubs').textContent = targets.length;
+    if ($('redditTargetSubChips')) {
+      $('redditTargetSubChips').innerHTML = targets.map(t => `<span class="reddit-sub-chip">r/${esc(t)}</span>`).join('');
+    }
+
+    if ($('redditActivityIndicator')) {
+      $('redditActivityIndicator').textContent = data.engine?.activity ? `Activity: ${data.engine.activity}` : (state === 'running' ? 'Active: Running schedule' : 'Activity: Standby');
+    }
+  } catch (e) {
+    console.error('Failed to load Reddit status:', e);
+  }
+}
+
+async function startRedditAutomation() {
+  const btn = $('btnStartRedditEngine');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch('/api/reddit/control/start', { method: 'POST' });
+    const data = await res.json();
+    if (data.status === 'started' || data.status === 'already_running') {
+      await loadRedditStatus();
+      await loadRedditLogs();
+    } else {
+      alert('Could not start Reddit engine: ' + (data.message || data.error));
+    }
+  } catch (e) {
+    alert('Start failed: ' + e);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function stopRedditAutomation() {
+  const btn = $('btnStopRedditEngine');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch('/api/reddit/control/stop', { method: 'POST' });
+    await res.json();
+    await loadRedditStatus();
+    await loadRedditLogs();
+  } catch (e) {
+    alert('Stop failed: ' + e);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function refreshRedditDashboard() {
+  await Promise.all([
+    loadRedditStatus(),
+    loadRedditPosts(),
+    loadRedditLogs()
+  ]);
+}
+
+async function openRedditLoginHelper() {
+  try {
+    const res = await fetch('/api/reddit/browser/open-login', { method: 'POST' });
+    const data = await res.json();
+    if (data.status === 'opened') {
+      alert('Chrome browser window opened on host machine.\nPlease log into your Reddit account, then close it or return here!');
+    }
+  } catch (e) {
+    alert('Could not open Reddit login: ' + e);
+  }
+}
+
+async function submitSingleRedditPost() {
+  const sub = $('redditPostTargetSub')?.value || 'test';
+  const dryRun = $('redditDryRunCheck')?.checked || false;
+  const btn = $('btnSubmitRedditPost');
+  const msg = $('redditPostStatusMsg');
+
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Posting Market Card to Reddit...'; }
+  if (msg) { msg.style.display = 'block'; msg.style.color = 'var(--text3)'; msg.textContent = 'Dispatching browser submission...'; }
+
+  try {
+    const res = await fetch('/api/reddit/post-now', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subreddit: sub, dry_run: dryRun })
+    });
+    const data = await res.json();
+    if (data.success) {
+      if (msg) {
+        msg.style.color = '#4ade80';
+        msg.innerHTML = `✅ Successfully submitted to r/${sub}! <a href="${data.post_url}" target="_blank" style="color:#ff7a45;text-decoration:underline;font-weight:700">View on Reddit ➔</a>`;
+      }
+      setTimeout(refreshRedditDashboard, 2000);
+    } else {
+      if (msg) {
+        msg.style.color = '#f87171';
+        msg.textContent = `❌ Failed: ${data.message || data.error || 'Unknown error'}`;
+      }
+    }
+  } catch (e) {
+    if (msg) { msg.style.color = '#f87171'; msg.textContent = 'Request error: ' + e; }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🚀 Publish Market Card Now'; }
+  }
+}
+
+async function loadRedditPosts() {
+  try {
+    const res = await fetch('/api/reddit/posts?limit=30');
+    const data = await res.json();
+    const posts = data.posts || [];
+    const tbody = $('redditPostsTableBody');
+
+    if (!posts.length) {
+      // Check for placed discussion comments
+      try {
+        const commRes = await fetch('/api/reddit/comments?limit=30');
+        const commData = await commRes.json();
+        const comments = commData.comments || [];
+        if (comments.length) {
+          if ($('redditPostCountPill')) $('redditPostCountPill').textContent = `${comments.length} comments placed`;
+          tbody.innerHTML = comments.map(c => {
+            const isSuccess = c.status === 'commented' || c.status === 'success';
+            const statusBadge = isSuccess
+              ? '<span class="status-chip running" style="font-size:.68rem">Commented</span>'
+              : `<span class="status-chip stopped" style="font-size:.68rem">${esc(c.status || 'failed')}</span>`;
+            const linkBtn = c.post_url && c.post_url.startsWith('http')
+              ? `<a href="${esc(c.post_url)}" target="_blank" class="source-link" style="color:#ff7a45">View Thread ↗</a>`
+              : '<span style="color:var(--text3)">—</span>';
+            return `
+              <tr style="border-bottom:1px solid rgba(255,255,255,.04)">
+                <td style="padding:12px 16px"><span class="reddit-sub-chip">r/${esc(c.subreddit || 'stocks')}</span></td>
+                <td style="padding:12px 16px;max-width:280px">
+                  <div style="font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(c.post_text || '')}">${esc(c.post_text || 'Discussion Thread').slice(0, 70)}</div>
+                  <div style="font-size:.7rem;color:var(--text3);margin-top:2px">Author: u/${esc(c.post_author || 'user')}</div>
+                </td>
+                <td style="padding:12px 16px;max-width:300px;color:#f3f4f6" title="${esc(c.comment_text || '')}">${esc(c.comment_text || '').slice(0, 90)}...</td>
+                <td style="padding:12px 16px"><span class="pill" style="font-size:.7rem">${esc(c.mode || 'live')}</span></td>
+                <td style="padding:12px 16px">${statusBadge}</td>
+                <td style="padding:12px 16px;font-size:.74rem;color:var(--text3)">${esc(c.commented_at || '—')}</td>
+                <td style="padding:12px 16px;text-align:right">${linkBtn}</td>
+              </tr>
+            `;
+          }).join('');
+          return;
+        }
+      } catch (errComm) {}
+
+      if ($('redditPostCountPill')) $('redditPostCountPill').textContent = '0 posts';
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text3)">No Reddit activity recorded yet.</td></tr>';
+      return;
+    }
+
+    if ($('redditPostCountPill')) $('redditPostCountPill').textContent = `${posts.length} posts`;
+
+    tbody.innerHTML = posts.map(p => {
+      const isSuccess = p.status === 'success';
+      const statusBadge = isSuccess
+        ? '<span class="status-chip running" style="font-size:.68rem">Published</span>'
+        : `<span class="status-chip stopped" style="font-size:.68rem">${esc(p.status)}</span>`;
+
+      const commentBadge = p.first_comment_status === 'posted'
+        ? '<span style="color:#4ade80;font-weight:700">✅ Comment Placed</span>'
+        : `<span style="color:var(--text3)">${esc(p.first_comment_status)}</span>`;
+
+      const linkBtn = p.post_url && p.post_url.startsWith('http')
+        ? `<a href="${esc(p.post_url)}" target="_blank" class="source-link" style="color:#ff7a45">View Post ↗</a>`
+        : '<span style="color:var(--text3)">—</span>';
+
+      return `
+        <tr style="border-bottom:1px solid rgba(255,255,255,.04)">
+          <td style="padding:12px 16px"><span class="reddit-sub-chip">r/${esc(p.subreddit)}</span></td>
+          <td style="padding:12px 16px;max-width:320px">
+            <div style="font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(p.title)}">${esc(p.title)}</div>
+            <div style="font-size:.7rem;color:var(--text3);margin-top:2px">${esc(p.image_path ? p.image_path.split(/[\\\\/]/).pop() : 'No card')}</div>
+          </td>
+          <td style="padding:12px 16px">${commentBadge}</td>
+          <td style="padding:12px 16px"><span class="pill" style="font-size:.7rem">${esc(p.mode)}</span></td>
+          <td style="padding:12px 16px">${statusBadge}</td>
+          <td style="padding:12px 16px;font-size:.74rem;color:var(--text3)">${esc(p.posted_at || '—')}</td>
+          <td style="padding:12px 16px;text-align:right">${linkBtn}</td>
+        </tr>
+      `;
+    }).join('');
+  } catch (e) {
+    console.error('Failed to load Reddit posts:', e);
+  }
+}
+
+async function loadRedditLogs() {
+  try {
+    const res = await fetch('/api/reddit/logs?limit=40');
+    const data = await res.json();
+    const logs = data.logs || [];
+    const con = $('redditLogsConsole');
+    if ($('redditLogCountPill')) $('redditLogCountPill').textContent = `${logs.length} logs`;
+
+    if (!logs.length) {
+      con.innerHTML = '<div class="x-log-row"><span class="x-log-time">--:--:--</span><span class="x-log-tag INFO">INFO</span><span>No Reddit operational logs recorded.</span></div>';
+      return;
+    }
+
+    const chronLogs = [...logs].sort((a, b) => {
+      if (a.id && b.id) return a.id - b.id;
+      const timeA = new Date(a.timestamp || a.created_at || 0).getTime();
+      const timeB = new Date(b.timestamp || b.created_at || 0).getTime();
+      return timeA - timeB;
+    });
+
+    con.innerHTML = chronLogs.map(l => {
+      const timeStr = l.timestamp ? l.timestamp.split(' ')[1] || l.timestamp : '--:--:--';
+      const lvl = esc(l.level || 'INFO');
+      return `<div class="x-log-row"><span class="x-log-time">${esc(timeStr)}</span><span class="x-log-tag ${lvl}">${lvl}</span><span>${esc(l.message)}</span></div>`;
+    }).join('');
+
+    if ($('redditLogAutoScroll') && $('redditLogAutoScroll').checked) {
+      con.scrollTop = con.scrollHeight;
+    }
+  } catch (e) {
+    console.error('Failed to load Reddit logs:', e);
+  }
+}
+
+/* ── 🔵 Facebook Growth Engine Handlers ───────────────────────── */
+let activeFbSubtab = 'comments';
+let isFbConfigLoaded = false;
+let allFbComments = [];
+let allFbScanned = [];
+
+async function loadFacebookStatus() {
+  try {
+    const res = await fetch('/api/facebook/status');
+    const data = await res.json();
+    if (!data.available) {
+      if ($('fbEngineStateBadge')) {
+        $('fbEngineStateBadge').className = 'status-chip idle';
+        $('fbEngineStateBadge').textContent = 'Unavailable';
+      }
+      return;
+    }
+
+    const state = data.engine?.state || data.state || 'idle';
+    const badge = $('fbEngineStateBadge');
+    if (badge) {
+      badge.className = `status-chip ${state}`;
+      badge.textContent = state.toUpperCase();
+    }
+    const tabPill = $('fbTabPill');
+    if (tabPill) {
+      tabPill.textContent = state.toUpperCase();
+      tabPill.style.color = state === 'running' ? '#4ade80' : '#60a5fa';
+    }
+
+    const toggleBtn = $('btnToggleFacebookEngine');
+    const toggleTxt = $('fbToggleStateText');
+    if (toggleBtn) {
+      toggleBtn.dataset.state = state;
+      if (state === 'running') {
+        toggleBtn.className = 'fb-toggle-btn running';
+        if (toggleTxt) toggleTxt.innerHTML = '🟢 Engine Active <span style="font-size:.72rem;font-weight:500;opacity:.8;margin-left:4px">(Click to Stop)</span>';
+      } else {
+        toggleBtn.className = 'fb-toggle-btn stopped';
+        if (toggleTxt) toggleTxt.innerHTML = '🔴 Engine Stopped <span style="font-size:.72rem;font-weight:500;opacity:.8;margin-left:4px">(Click to Start)</span>';
+      }
+    }
+    if ($('btnStartFacebookEngine')) $('btnStartFacebookEngine').disabled = (state === 'running');
+    if ($('btnStopFacebookEngine')) $('btnStopFacebookEngine').disabled = (state !== 'running');
+
+    if ($('fbAccountBadge')) {
+      const u = data.engine?.browser_active ? 'Browser: Active' : (data.engine?.authenticated ? 'Facebook: Authenticated' : 'Account: Ready');
+      $('fbAccountBadge').textContent = u;
+      $('fbAccountBadge').style.borderColor = 'rgba(74,222,128,.4)';
+      $('fbAccountBadge').style.color = '#4ade80';
+    }
+
+    const commentLimit = data.config?.daily_comment_limit || 10;
+    if ($('fbStatScanned')) $('fbStatScanned').textContent = data.stats?.total_scanned || 0;
+    if ($('fbStatTodayComments')) $('fbStatTodayComments').textContent = `${data.stats?.comments_today || 0} / ${commentLimit}`;
+    if ($('fbStatTotalComments')) $('fbStatTotalComments').textContent = data.stats?.total_comments || data.stats?.successful_comments || 0;
+    
+    const targets = data.config?.target_groups || data.engine?.target_groups || ['feed'];
+    if ($('fbStatActiveGroups')) $('fbStatActiveGroups').textContent = targets.length;
+
+    const aiBadge = $('fbAiModeBadge');
+    if (aiBadge) {
+      aiBadge.textContent = data.config?.has_openai_key ? 'OpenAI GPT-4o-mini' : 'Template Engine';
+      aiBadge.style.color = data.config?.has_openai_key ? '#60a5fa' : '#38bdf8';
+    }
+
+    if (!isFbConfigLoaded && data.config) {
+      const cfg = data.config;
+      if ($('fbCfgCompanyName')) $('fbCfgCompanyName').value = cfg.company_name || '';
+      if ($('fbCfgCompanyOneLiner')) $('fbCfgCompanyOneLiner').value = cfg.company_one_liner || '';
+      if ($('fbCfgCompanyCta')) $('fbCfgCompanyCta').value = cfg.company_cta || '';
+      if ($('fbCfgKeywords')) $('fbCfgKeywords').value = cfg.target_keywords || '';
+      if ($('fbCfgNegKeywords')) $('fbCfgNegKeywords').value = cfg.negative_keywords || '';
+      if ($('fbCfgTargetGroups')) $('fbCfgTargetGroups').value = Array.isArray(cfg.target_groups) ? cfg.target_groups.join(', ') : (cfg.target_groups || 'feed');
+      if ($('fbCfgDailyLimit')) $('fbCfgDailyLimit').value = cfg.daily_comment_limit || 10;
+      if ($('fbCfgMinDelay')) $('fbCfgMinDelay').value = cfg.min_delay_seconds || 240;
+      if ($('fbCfgMaxDelay')) $('fbCfgMaxDelay').value = cfg.max_delay_seconds || 480;
+      if ($('fbCfgDryRun')) $('fbCfgDryRun').checked = Boolean(cfg.dry_run);
+      if ($('fbCfgAttachImage')) $('fbCfgAttachImage').checked = Boolean(cfg.attach_image);
+      if ($('fbCfgWarmup')) $('fbCfgWarmup').checked = Boolean(cfg.warmup_mode !== false);
+      isFbConfigLoaded = true;
+    }
+
+    if ($('fbActivityIndicator')) {
+      $('fbActivityIndicator').textContent = data.engine?.activity ? `Activity: ${data.engine.activity}` : (state === 'running' ? 'Active: Monitoring discussions & feed' : 'Activity: Standby');
+    }
+  } catch (e) {
+    console.error('Failed to load Facebook status:', e);
+  }
+}
+
+let isFbToggling = false;
+async function toggleFacebookAutomation() {
+  if (isFbToggling) return;
+  const btn = $('btnToggleFacebookEngine');
+  const txt = $('fbToggleStateText');
+  const currentState = btn ? (btn.dataset.state || 'stopped') : 'stopped';
+  isFbToggling = true;
+  if (btn) btn.disabled = true;
+
+  try {
+    if (currentState === 'running') {
+      if (txt) txt.innerHTML = '⏳ Stopping Engine...';
+      const res = await fetch('/api/facebook/control/stop', { method: 'POST' });
+      await res.json();
+    } else {
+      if (txt) txt.innerHTML = '⏳ Starting Engine...';
+      const res = await fetch('/api/facebook/control/start', { method: 'POST' });
+      const data = await res.json();
+      if (data.status !== 'started' && data.status !== 'already_running') {
+        alert('Could not start Facebook engine: ' + (data.message || data.error));
+      }
+    }
+    await loadFacebookStatus();
+    await loadFacebookLogs();
+  } catch (e) {
+    alert('Engine toggle failed: ' + e);
+  } finally {
+    isFbToggling = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function startFacebookAutomation() {
+  const btn = $('btnStartFacebookEngine');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch('/api/facebook/control/start', { method: 'POST' });
+    const data = await res.json();
+    if (data.status === 'started' || data.status === 'already_running') {
+      await loadFacebookStatus();
+      await loadFacebookLogs();
+    } else {
+      alert('Could not start Facebook engine: ' + (data.message || data.error));
+    }
+  } catch (e) {
+    alert('Start failed: ' + e);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function stopFacebookAutomation() {
+  const btn = $('btnStopFacebookEngine');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch('/api/facebook/control/stop', { method: 'POST' });
+    await res.json();
+    await loadFacebookStatus();
+    await loadFacebookLogs();
+  } catch (e) {
+    alert('Stop failed: ' + e);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function refreshFacebookDashboard() {
+  await Promise.all([
+    loadFacebookStatus(),
+    loadFacebookComments(),
+    loadFacebookScannedPosts(),
+    loadFacebookLogs()
+  ]);
+}
+
+async function openFacebookLoginHelper() {
+  try {
+    const res = await fetch('/api/facebook/browser/open-login', { method: 'POST' });
+    const data = await res.json();
+    if (data.status === 'opened' || data.status === 'login_window_launched') {
+      alert('Chrome browser window opened on host machine.\nPlease log into your Facebook account, then return here!');
+    }
+  } catch (e) {
+    alert('Could not open Facebook login: ' + e);
+  }
+}
+
+function switchFacebookSubtab(tabName) {
+  activeFbSubtab = tabName;
+  if ($('subtabFbComments')) $('subtabFbComments').classList.toggle('on', tabName === 'comments');
+  if ($('subtabFbScanned')) $('subtabFbScanned').classList.toggle('on', tabName === 'scanned');
+  if ($('subtabFbLogs')) $('subtabFbLogs').classList.toggle('on', tabName === 'logs');
+  if ($('fbCommentsTableView')) $('fbCommentsTableView').style.display = tabName === 'comments' ? '' : 'none';
+  if ($('fbScannedPostsTableView')) $('fbScannedPostsTableView').style.display = tabName === 'scanned' ? '' : 'none';
+  if ($('fbLogsTableView')) $('fbLogsTableView').style.display = tabName === 'logs' ? '' : 'none';
+  if (tabName === 'logs') loadFacebookLogs();
+}
+
+async function loadFacebookComments() {
+  try {
+    const res = await fetch('/api/facebook/comments?limit=60&_t=' + Date.now());
+    if (!res.ok) return;
+    const data = await res.json();
+    allFbComments = data.comments || [];
+    renderFacebookComments(allFbComments);
+  } catch (e) {
+    console.error('Error loading Facebook comments:', e);
+  }
+}
+
+function renderFacebookComments(comments) {
+  const tbody = $('fbCommentsBody');
+  if (!tbody) return;
+  if (!comments || comments.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text3)">No Facebook comments posted yet. Start the engine to begin autonomous commenting!</td></tr>';
+    return;
+  }
+  tbody.innerHTML = comments.map(c => {
+    const author = (c.post_author || c.author) ? esc(c.post_author || c.author) : '—';
+    const isSuccess = c.status === 'success';
+    const isSkipped = c.status === 'skipped';
+    const isFailed = c.status === 'failed';
+    const modeBadge = isSuccess
+      ? '<span class="pill" style="background:rgba(34,197,94,.15);color:#4ade80;border-color:rgba(34,197,94,.35)">Posted ✅</span>'
+      : (isSkipped
+          ? `<span class="pill" style="background:rgba(100,116,139,.2);color:#94a3b8;border-color:rgba(100,116,139,.4)" title="${esc(c.error_message || 'Skipped')}">Skipped ⏭️</span>`
+          : (isFailed
+              ? `<span class="pill" style="background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.35)" title="${esc(c.error_message || 'Comment submission failed')}">Failed ⚠️</span>`
+              : '<span class="pill" style="background:rgba(245,158,11,.15);color:#fbbf24;border-color:rgba(245,158,11,.35)">Pending</span>'));
+    const rawTime = c.commented_at || c.posted_at;
+    const timeStr = rawTime ? (rawTime.includes('T') ? new Date(rawTime).toLocaleTimeString() : rawTime) : '—';
+    let linkUrl = (c.post_url || '').trim();
+    // Only link to actual post/comment permalinks! NEVER redirect to profile pages, generic homepage, or feed!
+    const isDirectPermalink = isSuccess && linkUrl && (
+      linkUrl.includes('/posts/') ||
+      linkUrl.includes('/photo') ||
+      linkUrl.includes('/photos') ||
+      linkUrl.includes('story_fbid') ||
+      linkUrl.includes('permalink') ||
+      linkUrl.includes('fbid=') ||
+      linkUrl.includes('/share/') ||
+      linkUrl.includes('/videos/') ||
+      linkUrl.includes('/reel/') ||
+      linkUrl.includes('/watch/') ||
+      (linkUrl.includes('/groups/') && /\d{5,}/.test(linkUrl))
+    ) && !linkUrl.includes('profile.php?id=') && !linkUrl.includes('/people/') && linkUrl !== 'https://www.facebook.com/' && linkUrl !== 'https://www.facebook.com' && linkUrl !== 'feed' && !linkUrl.includes('/search/');
+
+    let link = '<span style="color:var(--text3);font-size:.8rem">—</span>';
+    if (isDirectPermalink) {
+      link = `<a href="${esc(linkUrl)}" target="_blank" rel="noopener noreferrer" class="fb-action-btn">View Comment ↗</a>`;
+    }
+    return `
+      <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+        <td style="padding:10px 14px;font-weight:700;color:#60a5fa">${author}</td>
+        <td style="padding:10px 14px;max-width:340px;white-space:normal;word-break:break-word;color:var(--green-l);font-size:.78rem;line-height:1.4">${esc(c.comment_text || '')}</td>
+        <td style="padding:10px 14px"><span class="fb-group-chip">${esc(c.target_group || c.group_name || 'feed')}</span></td>
+        <td style="padding:10px 14px"><span class="pill" style="font-size:11px">${esc(c.matched_keyword || 'general')}</span></td>
+        <td style="padding:10px 14px;text-align:center">${modeBadge}</td>
+        <td style="padding:10px 14px;color:var(--text3);font-size:.75rem;white-space:nowrap">${esc(timeStr)}</td>
+        <td class="fb-sticky-action" style="padding:10px 14px;text-align:right">${link}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+
+
+async function loadFacebookScannedPosts() {
+  try {
+    const res = await fetch('/api/facebook/scanned-posts?limit=60');
+    if (!res.ok) return;
+    const data = await res.json();
+    allFbScanned = data.posts || [];
+    renderFacebookScannedPosts(allFbScanned);
+  } catch (e) {
+    console.error('Error loading Facebook scanned posts:', e);
+  }
+}
+
+function renderFacebookScannedPosts(posts) {
+  const tbody = $('fbScannedPostsBody');
+  if (!tbody) return;
+  if (!posts || posts.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text3)">No Facebook discussions scanned yet. Start the engine to begin discovering active trading threads!</td></tr>';
+    return;
+  }
+  tbody.innerHTML = posts.map(p => {
+    const author = p.author ? esc(p.author) : '—';
+    const statusColor = p.status === 'commented' ? '#4ade80' : (p.status === 'skipped' ? '#f87171' : '#60a5fa');
+    const rawTime = p.scanned_at || p.discovered_at;
+    const timeStr = rawTime ? (rawTime.includes('T') ? new Date(rawTime).toLocaleTimeString() : rawTime) : '—';
+    let linkUrl = p.url;
+    if (!linkUrl || linkUrl === 'feed' || linkUrl === 'https://www.facebook.com/me') {
+      linkUrl = 'https://www.facebook.com/';
+    } else if (linkUrl && /^\d+$/.test(linkUrl)) {
+      linkUrl = 'https://www.facebook.com/groups/' + linkUrl;
+    }
+    const link = linkUrl && linkUrl.startsWith('http') ? `<a href="${esc(linkUrl)}" target="_blank" rel="noopener noreferrer" class="fb-action-btn">View Thread ↗</a>` : '<span style="color:var(--text3);font-size:.8rem">—</span>';
+    return `
+      <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+        <td style="padding:10px 14px;font-weight:700;color:#60a5fa">${author}</td>
+        <td style="padding:10px 14px;max-width:340px;white-space:normal;word-break:break-word;color:var(--text2);font-size:.78rem">${esc(p.content || '')}</td>
+        <td style="padding:10px 14px"><span class="fb-group-chip">${esc(p.target_group || p.group_name || 'feed')}</span></td>
+        <td style="padding:10px 14px"><span class="pill" style="font-size:11px">${esc(p.matched_keyword || '')}</span></td>
+        <td style="padding:10px 14px;text-align:center"><span style="color:${statusColor};font-weight:700;font-size:.75rem">${esc(p.status || 'scanned')}</span></td>
+        <td style="padding:10px 14px;color:var(--text3);font-size:.75rem;white-space:nowrap">${esc(timeStr)}</td>
+        <td class="fb-sticky-action" style="padding:10px 14px;text-align:right">${link}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function filterFacebookFeed() {
+  const query = ($('fbFeedSearchInput')?.value || '').toLowerCase().trim();
+  if (activeFbSubtab === 'comments') {
+    if (!query) { renderFacebookComments(allFbComments); return; }
+    const filtered = allFbComments.filter(c =>
+      (c.post_author || c.author || '').toLowerCase().includes(query) ||
+      (c.comment_text || '').toLowerCase().includes(query) ||
+      (c.target_group || c.group_name || '').toLowerCase().includes(query) ||
+      (c.matched_keyword || '').toLowerCase().includes(query)
+    );
+    renderFacebookComments(filtered);
+  } else if (activeFbSubtab === 'scanned') {
+    if (!query) { renderFacebookScannedPosts(allFbScanned); return; }
+    const filtered = allFbScanned.filter(p =>
+      (p.author || '').toLowerCase().includes(query) ||
+      (p.content || '').toLowerCase().includes(query) ||
+      (p.target_group || p.group_name || '').toLowerCase().includes(query) ||
+      (p.matched_keyword || '').toLowerCase().includes(query)
+    );
+    renderFacebookScannedPosts(filtered);
+  } else if (activeFbSubtab === 'logs') {
+    const fullCon = $('fbFullLogsConsole');
+    if (!fullCon) return;
+    const rows = fullCon.querySelectorAll('.x-log-row');
+    rows.forEach(r => {
+      const txt = r.textContent.toLowerCase();
+      r.style.display = (!query || txt.includes(query)) ? '' : 'none';
+    });
+  }
+}
+
+async function saveFacebookConfig() {
+  const btn = $('btnSaveFacebookConfig');
+  if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+  const payload = {
+    company_name: $('fbCfgCompanyName')?.value || '',
+    company_one_liner: $('fbCfgCompanyOneLiner')?.value || '',
+    company_cta: $('fbCfgCompanyCta')?.value || '',
+    target_keywords: $('fbCfgKeywords')?.value || '',
+    negative_keywords: $('fbCfgNegKeywords')?.value || '',
+    target_groups: $('fbCfgTargetGroups')?.value || 'feed',
+    daily_comment_limit: parseInt($('fbCfgDailyLimit')?.value || '15', 10),
+    min_delay_seconds: parseInt($('fbCfgMinDelay')?.value || '180', 10),
+    max_delay_seconds: parseInt($('fbCfgMaxDelay')?.value || '420', 10),
+    dry_run: false,
+    attach_image: Boolean($('fbCfgAttachImage')?.checked),
+    warmup_mode: Boolean($('fbCfgWarmup')?.checked),
+  };
+  try {
+    const res = await fetch('/api/facebook/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.status === 'updated') {
+      if (btn) btn.textContent = '✅ Saved!';
+      setTimeout(() => { if (btn) { btn.disabled = false; btn.textContent = '💾 Save Config'; } }, 2000);
+      loadFacebookLogs();
+      loadFacebookStatus();
+    } else {
+      alert('Error: ' + (data.error || 'Failed to update Facebook config.'));
+      if (btn) { btn.disabled = false; btn.textContent = '💾 Save Config'; }
+    }
+  } catch (e) {
+    alert('Failed to save config: ' + e);
+    if (btn) { btn.disabled = false; btn.textContent = '💾 Save Config'; }
+  }
+}
+
+async function submitSingleFacebookComment() {
+  const group = $('fbCommentTargetGroup')?.value || 'feed';
+  const postText = 'What are the key support levels for trading today?';
+  const author = 'Trader';
+  const keyword = 'trading';
+  const dryRun = false;
+  const btn = $('btnCommentFacebookNow');
+  const msg = $('fbCommentStatusMsg');
+
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Submitting Comment...'; }
+  if (msg) { msg.style.display = 'block'; msg.style.color = 'var(--text3)'; msg.textContent = 'Dispatching comment to Facebook discussion...'; }
+
+  try {
+    const res = await fetch('/api/facebook/comment-now', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ group, post_text: postText, author, keyword, dry_run: dryRun })
+    });
+    const data = await res.json();
+    if (data.success) {
+      if (msg) {
+        msg.style.color = '#4ade80';
+        const linkHtml = data.post_url ? ` <a href="${data.post_url}" target="_blank" style="color:#60a5fa;text-decoration:underline;font-weight:700">View on Facebook ➔</a>` : '';
+        msg.innerHTML = `✅ Comment placed on discussion in ${group}!${linkHtml}`;
+      }
+      setTimeout(refreshFacebookDashboard, 2000);
+    } else {
+      if (msg) {
+        msg.style.color = '#f87171';
+        msg.textContent = `❌ Failed: ${data.message || data.error || 'Unknown error'}`;
+      }
+    }
+  } catch (e) {
+    if (msg) { msg.style.color = '#f87171'; msg.textContent = 'Request error: ' + e; }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '💬 Comment on Active Discussion Now'; }
+  }
+}
+
+function toggleFacebookLogsConsole() {
+  const wrap = $('fbLogsConsoleWrap');
+  const btn = $('fbLogsToggleBtn');
+  if (!wrap || !btn) return;
+  const isHidden = (wrap.style.display === 'none' || getComputedStyle(wrap).display === 'none');
+  if (isHidden) {
+    wrap.style.display = 'block';
+    btn.textContent = 'Hide Logs';
+    loadFacebookLogs();
+  } else {
+    wrap.style.display = 'none';
+    btn.textContent = 'Show Logs';
+  }
+}
+
+async function loadFacebookLogs() {
+  try {
+    const res = await fetch('/api/facebook/logs?limit=100');
+    const data = await res.json();
+    const logs = data.logs || [];
+    const con = $('fbLogsConsole');
+    const fullCon = $('fbFullLogsConsole');
+    const pill = $('fbLogCountPill');
+    const subtabPill = $('fbSubtabLogCount');
+    if (pill) pill.textContent = `${logs.length} logs`;
+    if (subtabPill) subtabPill.textContent = `${logs.length}`;
+
+    if (!logs.length) {
+      const emptyHtml = '<div class="x-log-row"><span class="x-log-time">--:--:--</span><span class="x-log-tag INFO">INFO</span><span>No Facebook operational logs recorded.</span></div>';
+      if (con) con.innerHTML = emptyHtml;
+      if (fullCon) fullCon.innerHTML = emptyHtml;
+      return;
+    }
+
+    const chronLogs = [...logs].sort((a, b) => {
+      if (a.id && b.id) return a.id - b.id;
+      const timeA = new Date(a.timestamp || a.created_at || 0).getTime();
+      const timeB = new Date(b.timestamp || b.created_at || 0).getTime();
+      return timeA - timeB;
+    });
+
+    const logsHtml = chronLogs.map(l => {
+      const timeStr = l.timestamp ? (l.timestamp.includes(' ') ? l.timestamp.split(' ')[1] : l.timestamp) : '--:--:--';
+      const lvl = esc(l.level || 'INFO');
+      return `<div class="x-log-row"><span class="x-log-time">${esc(timeStr)}</span><span class="x-log-tag ${lvl}">${lvl}</span><span>${esc(l.message)}</span></div>`;
+    }).join('');
+
+    if (con) {
+      con.innerHTML = logsHtml;
+      con.scrollTop = con.scrollHeight;
+    }
+    if (fullCon) {
+      fullCon.innerHTML = logsHtml;
+      if ($('fbFullLogAutoScroll') && $('fbFullLogAutoScroll').checked) {
+        fullCon.scrollTop = fullCon.scrollHeight;
+      }
+    }
+  } catch (e) {
+    console.error('Failed to load Facebook logs:', e);
+  }
+}
+
+/* ── 🔴 YouTube Growth Engine Handlers ───────────────────────── */
+let isYtConfigLoaded = false;
+let activeYtSubtab = 'comments';
+let allYtComments = [];
+let allYtScanned = [];
+
+async function loadYouTubeStatus() {
+  try {
+    const res = await fetch('/api/youtube/status?_t=' + Date.now());
+    const data = await res.json();
+    if (!data.available) {
+      if ($('ytEngineStateBadge')) {
+        $('ytEngineStateBadge').className = 'status-chip idle';
+        $('ytEngineStateBadge').textContent = 'Unavailable';
+      }
+      return;
+    }
+
+    const state = data.state || data.engine?.state || 'stopped';
+    const isRunning = (state === 'running');
+    const badge = $('ytEngineStateBadge');
+    if (badge) {
+      badge.className = `status-chip ${isRunning ? 'running' : 'idle'}`;
+      badge.textContent = state.toUpperCase();
+    }
+    const tabPill = $('ytTabPill');
+    if (tabPill) {
+      tabPill.textContent = state.toUpperCase();
+      tabPill.style.color = isRunning ? '#4ade80' : '#fca5a5';
+      tabPill.style.background = isRunning ? 'rgba(16,185,129,.18)' : 'rgba(239,68,68,.18)';
+      tabPill.style.borderColor = isRunning ? 'rgba(52,211,153,.35)' : 'rgba(239,68,68,.35)';
+    }
+    if ($('ytTabDot')) {
+      $('ytTabDot').textContent = isRunning ? '🟢' : '🔴';
+    }
+    if ($('ytEngineTitleDot')) {
+      $('ytEngineTitleDot').textContent = isRunning ? '🟢' : '🔴';
+    }
+    if ($('ytHeroBanner')) {
+      if (isRunning) {
+        $('ytHeroBanner').classList.add('running');
+      } else {
+        $('ytHeroBanner').classList.remove('running');
+      }
+    }
+
+    const toggleBtn = $('btnToggleYouTubeEngine');
+    const toggleTxt = $('ytToggleStateText');
+    if (toggleBtn && toggleTxt) {
+      toggleBtn.dataset.state = state;
+      if (isRunning) {
+        toggleBtn.classList.remove('stopped');
+        toggleBtn.classList.add('running');
+        toggleTxt.innerHTML = '⏹️ Stop YouTube Engine';
+      } else {
+        toggleBtn.classList.remove('running');
+        toggleBtn.classList.add('stopped');
+        toggleTxt.innerHTML = '▶️ Start YouTube Engine';
+      }
+    }
+
+    if ($('btnStartYtEngine')) $('btnStartYtEngine').disabled = (state === 'running');
+    if ($('btnStopYtEngine')) $('btnStopYtEngine').disabled = (state !== 'running');
+
+    if ($('ytAccountBadge')) {
+      const loginState = data.engine?.logged_in;
+      const isConn = loginState === true;
+      const isChecked = typeof loginState === 'boolean';
+      const browserActive = data.engine?.browser_active === true;
+      $('ytAccountBadge').textContent = isConn
+        ? (browserActive ? 'Google/YouTube: Connected' : 'Google/YouTube: Session last verified')
+        : (isChecked ? 'Google/YouTube: Sign-in required' : 'Google/YouTube: Not yet verified');
+      $('ytAccountBadge').style.borderColor = isConn ? 'rgba(34,197,94,.4)' : 'rgba(239,68,68,.4)';
+      $('ytAccountBadge').style.color = isConn ? '#4ade80' : '#fca5a5';
+    }
+
+    const commentLimit = (data.config?.daily_comment_limit === 0 || data.config?.daily_message_limit === 0) ? '∞' : (data.config?.daily_comment_limit || '∞');
+    if ($('ytStatScanned')) $('ytStatScanned').textContent = data.stats?.total_scanned || 0;
+    if ($('ytStatTodayComments')) $('ytStatTodayComments').textContent = `${data.stats?.comments_today || 0} / ${commentLimit}`;
+    if ($('ytStatTotalComments')) $('ytStatTotalComments').textContent = data.stats?.total_comments || data.stats?.successful_comments || 0;
+
+    const targets = data.config?.target_queries || ['crypto trading', 'bitcoin technical analysis'];
+    if ($('ytStatActiveQueries')) $('ytStatActiveQueries').textContent = targets.length;
+
+    const aiBadge = $('ytAiModeBadge');
+    if (aiBadge) {
+      aiBadge.textContent = data.config?.has_openai_key ? 'OpenAI GPT-4o-mini' : 'Template Engine';
+      aiBadge.style.color = data.config?.has_openai_key ? '#60a5fa' : '#fca5a5';
+    }
+
+    if (!isYtConfigLoaded && data.config) {
+      const cfg = data.config;
+      if ($('ytCfgCompanyName')) $('ytCfgCompanyName').value = cfg.company_name || '';
+      if ($('ytCfgCompanyOneLiner')) $('ytCfgCompanyOneLiner').value = cfg.company_one_liner || '';
+      if ($('ytCfgCompanyCta')) $('ytCfgCompanyCta').value = cfg.company_cta || '';
+      if ($('ytCfgCompanyUrl')) $('ytCfgCompanyUrl').value = cfg.company_url || '';
+      if ($('ytCfgQueries')) $('ytCfgQueries').value = Array.isArray(cfg.target_queries) ? cfg.target_queries.join(', ') : (cfg.target_queries || '');
+      if ($('ytCfgKeywords')) $('ytCfgKeywords').value = Array.isArray(cfg.target_keywords) ? cfg.target_keywords.join(', ') : (cfg.target_keywords || '');
+      if ($('ytCfgNegKeywords')) $('ytCfgNegKeywords').value = Array.isArray(cfg.negative_keywords) ? cfg.negative_keywords.join(', ') : (cfg.negative_keywords || '');
+      if ($('ytCfgDailyLimit')) $('ytCfgDailyLimit').value = cfg.daily_comment_limit || 15;
+      if ($('ytCfgMinDelay')) $('ytCfgMinDelay').value = cfg.min_delay_seconds || 180;
+      if ($('ytCfgMaxDelay')) $('ytCfgMaxDelay').value = cfg.max_delay_seconds || 420;
+      if ($('ytCfgMaxViews')) $('ytCfgMaxViews').value = cfg.max_video_views || 250000;
+      if ($('ytCfgMinLikes')) $('ytCfgMinLikes').value = cfg.min_video_likes || 5;
+      if ($('ytCfgDryRun')) $('ytCfgDryRun').checked = Boolean(cfg.dry_run);
+      if ($('ytCfgHeadless')) $('ytCfgHeadless').checked = Boolean(cfg.headless);
+      isYtConfigLoaded = true;
+    }
+
+    if ($('ytActivityIndicator')) {
+      $('ytActivityIndicator').textContent = data.engine?.activity ? `Activity: ${data.engine.activity}` : (state === 'running' ? 'Active: Monitoring YouTube trading videos' : 'Activity: Standby');
+    }
+  } catch (e) {
+    console.error('Failed to load YouTube status:', e);
+  }
+}
+
+let isYtToggling = false;
+async function toggleYouTubeAutomation() {
+  if (isYtToggling) return;
+  const btn = $('btnToggleYouTubeEngine');
+  const txt = $('ytToggleStateText');
+  const currentState = btn ? (btn.dataset.state || 'stopped') : 'stopped';
+  isYtToggling = true;
+  if (btn) btn.disabled = true;
+
+  try {
+    if (currentState === 'running') {
+      if (txt) txt.innerHTML = '⏳ Stopping Engine...';
+      const res = await fetch('/api/youtube/control/stop', { method: 'POST' });
+      await res.json();
+    } else {
+      if (txt) txt.innerHTML = '⏳ Starting Engine...';
+      const res = await fetch('/api/youtube/control/start', { method: 'POST' });
+      const data = await res.json();
+      if (data.status !== 'started' && data.status !== 'already_running') {
+        alert('Could not start YouTube engine: ' + (data.message || data.error));
+      }
+    }
+    await loadYouTubeStatus();
+    await loadYouTubeLogs();
+  } catch (e) {
+    alert('Engine toggle failed: ' + e);
+  } finally {
+    isYtToggling = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function startYouTubeAutomation() {
+  const btn = $('btnStartYtEngine');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch('/api/youtube/control/start', { method: 'POST' });
+    const data = await res.json();
+    if (data.status === 'started' || data.status === 'already_running') {
+      await loadYouTubeStatus();
+      await loadYouTubeLogs();
+    } else {
+      alert('Could not start YouTube engine: ' + (data.message || data.error));
+    }
+  } catch (e) {
+    alert('Start failed: ' + e);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function stopYouTubeAutomation() {
+  const btn = $('btnStopYtEngine');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch('/api/youtube/control/stop', { method: 'POST' });
+    await res.json();
+    await loadYouTubeStatus();
+    await loadYouTubeLogs();
+  } catch (e) {
+    alert('Stop failed: ' + e);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function refreshYouTubeDashboard() {
+  await Promise.all([
+    loadYouTubeStatus(),
+    loadYouTubeComments(),
+    loadYouTubeScannedVideos(),
+    loadYouTubeLogs()
+  ]);
+}
+
+async function openYouTubeLoginHelper() {
+  try {
+    const res = await fetch('/api/youtube/browser/open-login', { method: 'POST' });
+    const data = await res.json();
+    if (data.status === 'opened' || data.status === 'login_window_launched') {
+      alert('Chrome browser window opened on host machine.\nPlease sign into your Google/YouTube account, then return here!');
+    }
+  } catch (e) {
+    alert('Could not open YouTube login: ' + e);
+  }
+}
+
+function switchYouTubeSubtab(tabName) {
+  activeYtSubtab = tabName;
+  if ($('subtabYtComments')) $('subtabYtComments').classList.toggle('on', tabName === 'comments');
+  if ($('subtabYtScanned')) $('subtabYtScanned').classList.toggle('on', tabName === 'scanned');
+  if ($('subtabYtLogs')) $('subtabYtLogs').classList.toggle('on', tabName === 'logs');
+  if ($('ytCommentsTableView')) $('ytCommentsTableView').style.display = tabName === 'comments' ? '' : 'none';
+  if ($('ytScannedVideosTableView')) $('ytScannedVideosTableView').style.display = tabName === 'scanned' ? '' : 'none';
+  if ($('ytLogsTableView')) $('ytLogsTableView').style.display = tabName === 'logs' ? '' : 'none';
+  if (tabName === 'logs') loadYouTubeLogs();
+}
+
+async function loadYouTubeComments() {
+  try {
+    const res = await fetch('/api/youtube/comments?limit=60&_t=' + Date.now());
+    if (!res.ok) return;
+    const data = await res.json();
+    allYtComments = data.comments || [];
+    renderYouTubeComments(allYtComments);
+  } catch (e) {
+    console.error('Error loading YouTube comments:', e);
+  }
+}
+
+function renderYouTubeComments(comments) {
+  const tbody = $('ytCommentsBody');
+  if (!tbody) return;
+  if (!comments || comments.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text3)">No YouTube comments posted yet. Start the engine to begin autonomous commenting!</td></tr>';
+    return;
+  }
+  tbody.innerHTML = comments.map(c => {
+    let rawChannel = c.channel_title || c.channel_handle || 'Live Stream Desk';
+    if (rawChannel.startsWith('http')) {
+      rawChannel = 'Live Stream Desk';
+    }
+    const channel = esc(rawChannel);
+
+    let modeBadge;
+    if (c.status === 'success') {
+      modeBadge = '<span class="pill" style="background:rgba(34,197,94,.15);color:#4ade80;border-color:rgba(34,197,94,.35)">Posted ✅</span>';
+    } else if (c.status === 'silent_drop') {
+      modeBadge = `<span class="pill" style="background:rgba(245,158,11,.15);color:#fbbf24;border-color:rgba(245,158,11,.35)" title="${esc(c.error_message || 'Sent, but YouTube feed delayed or filtered display')}">Filtered / Silent ⚠️</span>`;
+    } else if (c.status === 'skipped') {
+      modeBadge = `<span class="pill" style="background:rgba(100,116,139,.2);color:#94a3b8;border-color:rgba(100,116,139,.4)" title="${esc(c.error_message || 'Skipped (subscribers-only, disabled, or input not found)')}">Skipped ⏭️</span>`;
+    } else if (c.status === 'velocity_warning') {
+      modeBadge = `<span class="pill" style="background:rgba(234,179,8,.15);color:#fde047;border-color:rgba(234,179,8,.35)" title="${esc(c.error_message || 'Rate limit delay')}">Rate Limited ⏳</span>`;
+    } else if (c.status === 'failed') {
+      modeBadge = `<span class="pill" style="background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.35)" title="${esc(c.error_message || 'Comment submission failed')}">Failed ⚠️</span>`;
+    } else {
+      modeBadge = '<span class="pill" style="background:rgba(59,130,246,.15);color:#60a5fa;border-color:rgba(59,130,246,.35)">Pending ⏳</span>';
+    }
+
+    const errorSubtitle = (c.error_message && c.status !== 'success')
+      ? `<div style="font-size:10px;color:var(--text3);margin-top:3px;max-width:140px;line-height:1.2;word-break:break-word" title="${esc(c.error_message)}">${esc(c.error_message.length > 30 ? c.error_message.slice(0, 27) + '...' : c.error_message)}</div>`
+      : '';
+
+    const rawTime = c.commented_at || c.sent_at;
+    const timeStr = rawTime ? (rawTime.includes('T') ? new Date(rawTime).toLocaleTimeString() : rawTime) : '—';
+    const linkUrl = (c.video_url || c.stream_url || (c.video_id ? 'https://www.youtube.com/watch?v=' + c.video_id : '')).trim();
+    let link = '<span style="color:var(--text3);font-size:.8rem">—</span>';
+    if (linkUrl && linkUrl.startsWith('http')) {
+      link = `<a href="${esc(linkUrl)}" target="_blank" rel="noopener noreferrer" class="yt-action-btn">Watch Video ↗</a>`;
+    }
+    return `
+      <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+        <td style="padding:10px 14px;font-weight:700;color:#f87171">${channel}</td>
+        <td style="padding:10px 14px;max-width:260px;white-space:normal;word-break:break-word;color:var(--text);font-size:.78rem;line-height:1.4">${esc(c.video_title || c.stream_title || 'Live Stream')}</td>
+        <td style="padding:10px 14px;max-width:320px;white-space:normal;word-break:break-word;color:var(--green-l);font-size:.78rem;line-height:1.4">${esc(c.comment_text || c.message_text || '')}</td>
+        <td style="padding:10px 14px"><span class="pill" style="font-size:11px">${esc(c.matched_query || 'live stream')}</span></td>
+        <td style="padding:10px 14px;text-align:center">${modeBadge}${errorSubtitle}</td>
+        <td style="padding:10px 14px;color:var(--text3);font-size:.75rem;white-space:nowrap">${esc(timeStr)}</td>
+        <td class="yt-sticky-action" style="padding:10px 14px;text-align:right">${link}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function loadYouTubeScannedVideos() {
+  try {
+    const res = await fetch('/api/youtube/scanned-videos?limit=60');
+    if (!res.ok) return;
+    const data = await res.json();
+    allYtScanned = data.videos || [];
+    renderYouTubeScannedVideos(allYtScanned);
+  } catch (e) {
+    console.error('Error loading YouTube scanned videos:', e);
+  }
+}
+
+function renderYouTubeScannedVideos(videos) {
+  const tbody = $('ytScannedVideosBody');
+  if (!tbody) return;
+  if (!videos || videos.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text3)">No YouTube videos scanned yet. Start the engine to discover active trading videos!</td></tr>';
+    return;
+  }
+  tbody.innerHTML = videos.map(v => {
+    const channel = v.channel_title ? esc(v.channel_title) : '—';
+    const statusColor = v.status === 'commented' ? '#4ade80' : (v.status === 'skipped' ? '#f87171' : '#60a5fa');
+    const rawTime = v.scanned_at;
+    const timeStr = rawTime ? (rawTime.includes('T') ? new Date(rawTime).toLocaleTimeString() : rawTime) : '—';
+    const linkUrl = v.video_url;
+    const link = linkUrl && linkUrl.startsWith('http') ? `<a href="${esc(linkUrl)}" target="_blank" rel="noopener noreferrer" class="yt-action-btn">Watch Video ↗</a>` : '<span style="color:var(--text3);font-size:.8rem">—</span>';
+    return `
+      <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+        <td style="padding:10px 14px;font-weight:700;color:#f87171">${channel}</td>
+        <td style="padding:10px 14px;max-width:320px;white-space:normal;word-break:break-word;color:var(--text2);font-size:.78rem">${esc(v.video_title || '')}</td>
+        <td style="padding:10px 14px;color:var(--text3);font-size:.75rem">${esc(v.views_text || '—')}</td>
+        <td style="padding:10px 14px"><span class="pill" style="font-size:11px">${esc(v.matched_query || '')}</span></td>
+        <td style="padding:10px 14px;text-align:center"><span style="color:${statusColor};font-weight:700;font-size:.75rem">${esc(v.status || 'scanned')}</span></td>
+        <td style="padding:10px 14px;color:var(--text3);font-size:.75rem;white-space:nowrap">${esc(timeStr)}</td>
+        <td class="yt-sticky-action" style="padding:10px 14px;text-align:right">${link}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function filterYouTubeFeed() {
+  const query = ($('ytFeedSearchInput')?.value || '').toLowerCase().trim();
+  if (activeYtSubtab === 'comments') {
+    if (!query) { renderYouTubeComments(allYtComments); return; }
+    const filtered = allYtComments.filter(c =>
+      (c.channel_title || '').toLowerCase().includes(query) ||
+      (c.video_title || '').toLowerCase().includes(query) ||
+      (c.comment_text || '').toLowerCase().includes(query) ||
+      (c.matched_query || '').toLowerCase().includes(query)
+    );
+    renderYouTubeComments(filtered);
+  } else if (activeYtSubtab === 'scanned') {
+    if (!query) { renderYouTubeScannedVideos(allYtScanned); return; }
+    const filtered = allYtScanned.filter(v =>
+      (v.channel_title || '').toLowerCase().includes(query) ||
+      (v.video_title || '').toLowerCase().includes(query) ||
+      (v.matched_query || '').toLowerCase().includes(query)
+    );
+    renderYouTubeScannedVideos(filtered);
+  } else if (activeYtSubtab === 'logs') {
+    const fullCon = $('ytFullLogsConsole');
+    if (!fullCon) return;
+    const rows = fullCon.querySelectorAll('.x-log-row');
+    rows.forEach(r => {
+      const txt = r.textContent.toLowerCase();
+      r.style.display = (!query || txt.includes(query)) ? '' : 'none';
+    });
+  }
+}
+
+async function saveYouTubeConfig() {
+  const btn = $('btnSaveYouTubeConfig');
+  if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+  const payload = {
+    company_name: $('ytCfgCompanyName')?.value || '',
+    company_one_liner: $('ytCfgCompanyOneLiner')?.value || '',
+    company_cta: $('ytCfgCompanyCta')?.value || '',
+    company_url: $('ytCfgCompanyUrl')?.value || '',
+    target_queries: $('ytCfgQueries')?.value || '',
+    target_keywords: $('ytCfgKeywords')?.value || '',
+    negative_keywords: $('ytCfgNegKeywords')?.value || '',
+    daily_comment_limit: parseInt($('ytCfgDailyLimit')?.value || '15', 10),
+    min_delay_seconds: parseInt($('ytCfgMinDelay')?.value || '180', 10),
+    max_delay_seconds: parseInt($('ytCfgMaxDelay')?.value || '420', 10),
+    max_video_views: parseInt($('ytCfgMaxViews')?.value || '250000', 10),
+    min_video_likes: parseInt($('ytCfgMinLikes')?.value || '5', 10),
+    dry_run: Boolean($('ytCfgDryRun')?.checked),
+    headless: Boolean($('ytCfgHeadless')?.checked),
+  };
+  try {
+    const res = await fetch('/api/youtube/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.status === 'updated') {
+      if (btn) btn.textContent = '✅ Saved!';
+      setTimeout(() => { if (btn) { btn.disabled = false; btn.textContent = '💾 Save Config'; } }, 2000);
+      loadYouTubeLogs();
+      loadYouTubeStatus();
+    } else {
+      alert('Error: ' + (data.error || 'Failed to update YouTube config.'));
+      if (btn) { btn.disabled = false; btn.textContent = '💾 Save Config'; }
+    }
+  } catch (e) {
+    alert('Failed to save config: ' + e);
+    if (btn) { btn.disabled = false; btn.textContent = '💾 Save Config'; }
+  }
+}
+
+async function submitSingleYouTubeComment() {
+  const videoUrl = $('ytCommentTargetVideo')?.value || '';
+  const commentText = $('ytManualCommentText')?.value || '';
+  const btn = $('btnCommentYouTubeNow');
+  const msg = $('ytCommentStatusMsg');
+
+  if (!videoUrl.trim() || !commentText.trim()) {
+    if (msg) {
+      msg.style.display = 'block';
+      msg.style.color = '#f87171';
+      msg.textContent = 'Please provide both a video URL and comment text.';
+    }
+    return;
+  }
+
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Submitting Comment...'; }
+  if (msg) { msg.style.display = 'block'; msg.style.color = 'var(--text3)'; msg.textContent = 'Posting comment to YouTube video...'; }
+
+  try {
+    const res = await fetch('/api/youtube/comment-now', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ video_url: videoUrl, comment_text: commentText })
+    });
+    const data = await res.json();
+    if (data.success) {
+      if (msg) {
+        msg.style.color = '#4ade80';
+        msg.innerHTML = `✅ Comment placed on video! <a href="${videoUrl}" target="_blank" style="color:#f87171;text-decoration:underline;font-weight:700">View on YouTube ➔</a>`;
+      }
+      setTimeout(refreshYouTubeDashboard, 2000);
+    } else {
+      if (msg) {
+        msg.style.color = '#f87171';
+        msg.textContent = `❌ Failed: ${data.message || data.error || 'Unknown error'}`;
+      }
+    }
+  } catch (e) {
+    if (msg) { msg.style.color = '#f87171'; msg.textContent = 'Request error: ' + e; }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '💬 Comment on Video Now'; }
+  }
+}
+
+function toggleYouTubeLogsConsole() {
+  const wrap = $('ytLogsConsoleWrap');
+  const btn = $('ytLogsToggleBtn');
+  if (!wrap || !btn) return;
+  const isHidden = (wrap.style.display === 'none' || getComputedStyle(wrap).display === 'none');
+  if (isHidden) {
+    wrap.style.display = 'block';
+    btn.textContent = 'Hide Logs';
+    loadYouTubeLogs();
+  } else {
+    wrap.style.display = 'none';
+    btn.textContent = 'Show Logs';
+  }
+}
+
+async function loadYouTubeLogs() {
+  try {
+    const res = await fetch('/api/youtube/logs?limit=100');
+    const data = await res.json();
+    const logs = data.logs || [];
+    const con = $('ytLogsConsole');
+    const fullCon = $('ytFullLogsConsole');
+    const pill = $('ytLogCountPill');
+    const subtabPill = $('ytSubtabLogCount');
+    if (pill) pill.textContent = `${logs.length} logs`;
+    if (subtabPill) subtabPill.textContent = `${logs.length}`;
+
+    if (!logs.length) {
+      const emptyHtml = '<div class="x-log-row"><span class="x-log-time">--:--:--</span><span class="x-log-tag INFO">INFO</span><span>No YouTube operational logs recorded.</span></div>';
+      if (con) con.innerHTML = emptyHtml;
+      if (fullCon) fullCon.innerHTML = emptyHtml;
+      return;
+    }
+
+    const chronLogs = [...logs].sort((a, b) => {
+      if (a.id && b.id) return a.id - b.id;
+      const timeA = new Date(a.timestamp || a.created_at || 0).getTime();
+      const timeB = new Date(b.timestamp || b.created_at || 0).getTime();
+      return timeA - timeB;
+    });
+
+    const logsHtml = chronLogs.map(l => {
+      const timeStr = l.timestamp ? (l.timestamp.includes(' ') ? l.timestamp.split(' ')[1] : l.timestamp) : '--:--:--';
+      const lvl = esc(l.level || 'INFO');
+      return `<div class="x-log-row"><span class="x-log-time">${esc(timeStr)}</span><span class="x-log-tag ${lvl}">${lvl}</span><span>${esc(l.message)}</span></div>`;
+    }).join('');
+
+    if (con) {
+      con.innerHTML = logsHtml;
+      con.scrollTop = con.scrollHeight;
+    }
+    if (fullCon) {
+      fullCon.innerHTML = logsHtml;
+      if ($('ytFullLogAutoScroll') && $('ytFullLogAutoScroll').checked) {
+        fullCon.scrollTop = fullCon.scrollHeight;
+      }
+    }
+  } catch (e) {
+    console.error('Failed to load YouTube logs:', e);
+  }
+}
+
 </script>
 </body>
 </html>

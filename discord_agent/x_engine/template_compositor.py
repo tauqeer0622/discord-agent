@@ -27,8 +27,8 @@ def save_template_layouts(layouts: Dict[str, Any]):
 
 def get_available_templates() -> List[str]:
     """
-    Dynamically scans the templates/ directory for all supported image files.
-    Allows seamlessly adding new templates at any time just by dropping files into the folder.
+    Dynamically scans the templates/ directory for all supported card template backgrounds.
+    Excludes overlays and assets like hand_drawn_circle.png.
     """
     valid_exts = {".jpg", ".jpeg", ".png", ".webp"}
     if not os.path.exists(TEMPLATES_DIR):
@@ -38,11 +38,22 @@ def get_available_templates() -> List[str]:
     for fname in sorted(os.listdir(TEMPLATES_DIR)):
         if fname.startswith("test_") or fname.startswith(".") or fname.startswith("_"):
             continue
+        # Exclude known assets and overlays (e.g. hand_drawn_circle.png)
+        if "circle" in fname.lower() or fname.lower() in ("hand_drawn_circle.png", "layouts.json"):
+            continue
+        # Only include valid card templates
+        if not fname.lower().startswith("template_"):
+            continue
         ext = os.path.splitext(fname)[1].lower()
         if ext in valid_exts:
             full_path = os.path.join(TEMPLATES_DIR, fname)
             if os.path.isfile(full_path):
-                found.append(fname)
+                try:
+                    with Image.open(full_path) as im:
+                        if im.width >= 600 and im.height >= 400:
+                            found.append(fname)
+                except Exception:
+                    pass
 
     return found or [
         "template_1_three_phones.jpg",

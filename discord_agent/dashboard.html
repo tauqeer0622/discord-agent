@@ -6554,10 +6554,22 @@ async function toggleYouTubeAutomation() {
     if (currentState === 'running') {
       if (txt) txt.innerHTML = '⏳ Stopping Engine...';
       const res = await fetch('/api/youtube/control/stop', { method: 'POST' });
-      await res.json();
+      if (res.ok) {
+        await res.json().catch(() => ({}));
+      }
     } else {
       if (txt) txt.innerHTML = '⏳ Starting Engine...';
       const res = await fetch('/api/youtube/control/start', { method: 'POST' });
+      if (!res.ok) {
+        const text = await res.text().catch(() => '');
+        let errMsg = `HTTP ${res.status}`;
+        try {
+          const j = JSON.parse(text);
+          errMsg = j.message || j.error || errMsg;
+        } catch (_) {}
+        alert('Could not start YouTube engine: ' + errMsg + (res.status === 404 ? ' (Check if Cloudflare Tunnel is pointing to port 10000)' : ''));
+        return;
+      }
       const data = await res.json();
       if (data.status !== 'started' && data.status !== 'already_running') {
         alert('Could not start YouTube engine: ' + (data.message || data.error));

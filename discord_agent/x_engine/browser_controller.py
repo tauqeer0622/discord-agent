@@ -614,6 +614,13 @@ class BrowserController:
                             add_log("INFO", f"Skipped official/org account @{author} to prioritize peer community traders.")
                             continue
 
+                    # SKIP VERIFIED ACCOUNTS (Focus on peer community traders to avoid algorithmic reply suppression)
+                    if getattr(config, "skip_verified_accounts", True) and user_elem:
+                        verified_badge = user_elem.query_selector('svg[data-testid="icon-verified"]')
+                        if verified_badge:
+                            add_log("INFO", f"Skipped verified checkmark account @{author} to avoid algorithmic reply de-ranking.")
+                            continue
+
                     # FEED-LEVEL REPLY RESTRICTION & DENSITY GUARDRAIL:
                     # Check if reply button is disabled and inspect reply count
                     reply_count = 0
@@ -788,22 +795,28 @@ class BrowserController:
                         add_log("INFO", f"Tweet {tweet_id}: {err_msg}")
                         return {"success": False, "mode": "live", "message": err_msg, "reason": "crowded_thread"}
 
-                # FOLLOWER SIZE CEILING GUARDRAIL:
-                # Accounts with >100k followers algorithmically fold media replies into "Show probable spam"
+                # FOLLOWER SIZE CEILING & VERIFIED STATUS GUARDRAIL:
+                # Accounts with >10k followers or verified checkmarks algorithmically fold standard replies into "Discover more" / "probable spam"
+                user_name_elem = main_art.query_selector('[data-testid="User-Name"]')
+                if user_name_elem and getattr(config, "skip_verified_accounts", True):
+                    if user_name_elem.query_selector('svg[data-testid="icon-verified"]'):
+                        err_msg = f"Author @{author} is a verified account. Skipping to avoid algorithmic reply suppression."
+                        add_log("INFO", f"Tweet {tweet_id}: {err_msg}")
+                        return {"success": False, "mode": "live", "message": err_msg, "reason": "verified_author_skipped"}
+
                 if getattr(config, "max_author_followers", 0) > 0:
                     try:
-                        user_name_elem = main_art.query_selector('[data-testid="User-Name"]')
                         if user_name_elem:
                             author_link = user_name_elem.query_selector('a[role="link"][href^="/"]')
                             if author_link:
                                 self._move_mouse_naturally(author_link)
-                                time.sleep(0.4)
+                                time.sleep(1.0)
                                 followers_elem = self.page.query_selector('a[href*="/verified_followers"], a[href$="/followers"]')
                                 if followers_elem:
                                     f_text = followers_elem.inner_text().strip() or followers_elem.get_attribute("aria-label") or ""
                                     author_f_count = self._parse_metric_count(f_text)
                                     if author_f_count > config.max_author_followers:
-                                        err_msg = f"Author has {author_f_count} followers (> {config.max_author_followers}). Skipping to prevent reply from landing in 'probable spam' fold."
+                                        err_msg = f"Author has {author_f_count} followers (> {config.max_author_followers}). Skipping to prevent reply from landing in 'Discover more' / spam fold."
                                         add_log("INFO", f"Tweet {tweet_id}: {err_msg}")
                                         return {"success": False, "mode": "live", "message": err_msg, "reason": "excessive_followers"}
                     except Exception as e:
@@ -923,12 +936,22 @@ class BrowserController:
 
                     self.page.on("response", on_upload_response)
 
-                    # Find X's media file upload input (hidden input[type='file'])
-                    file_input = self.page.query_selector('input[data-testid="fileInput"], input[type="file"]')
+                    # Find X's media file upload input (strictly target inline reply composer input)
+                    all_file_inputs = self.page.query_selector_all('input[data-testid="fileInput"]')
+                    file_input = all_file_inputs[-1] if all_file_inputs else self.page.query_selector('input[type="file"]')
                     if file_input:
                         file_input.set_input_files(os.path.abspath(image_path))
-                        # Give X time to process and render the image preview
-                        time.sleep(random.uniform(2.5, 4.0))
+                        # Give X time to process, upload and render the image preview
+                        try:
+                            self.page.wait_for_selector(
+                                '[data-testid="attachments"], [data-testid="removeMedia"], button[aria-label*="Remove"]',
+                                timeout=8000
+                            )
+                            image_attached = True
+                            add_log("INFO", f"Image attached successfully ({os.path.basename(image_path)}).")
+                        except Exception:
+                            image_attached = False
+                            add_log("WARN", f"Could not verify image attachment ({os.path.basename(image_path)}).")
 
                         try:
                             self.page.remove_listener("response", on_upload_response)
@@ -945,17 +968,6 @@ class BrowserController:
                             if "suspended" in upload_error.lower() or "not permitted" in upload_error.lower():
                                 return {"success": False, "mode": "live", "message": f"Account suspended: {upload_error}", "error_type": "ACCOUNT_SUSPENDED"}
                             return {"success": False, "mode": "live", "message": f"Media upload rejected by X: {upload_error}"}
-                        else:
-                            try:
-                                self.page.wait_for_selector(
-                                    '[data-testid="attachments"], [data-testid="removeMedia"], button[aria-label*="Remove"]',
-                                    timeout=6000
-                                )
-                                image_attached = True
-                                add_log("INFO", f"Image attached successfully ({os.path.basename(image_path)}).")
-                            except Exception:
-                                image_attached = False
-                                add_log("WARN", f"Could not verify image attachment ({os.path.basename(image_path)}).")
                     else:
                         add_log("WARN", "Could not locate file input to attach image on page.")
                 except Exception as img_err:
@@ -973,13 +985,26 @@ class BrowserController:
                 add_log("ERROR", err_msg)
                 return {"success": False, "mode": "live", "message": err_msg}
 
-            # Check if button is enabled
-            if submit_btn.is_disabled():
-                err_msg = "Submit reply button is disabled."
+            # Check if button is enabled (X uses aria-disabled="true" while uploading media)
+            is_disabled = (
+                submit_btn.is_disabled()
+                or submit_btn.get_attribute("aria-disabled") == "true"
+                or submit_btn.get_attribute("disabled") is not None
+            )
+            if is_disabled:
+                # If image is uploading, give it up to 6 seconds to complete processing
+                for _ in range(12):
+                    time.sleep(0.5)
+                    if not (submit_btn.is_disabled() or submit_btn.get_attribute("aria-disabled") == "true"):
+                        is_disabled = False
+                        break
+
+            if is_disabled:
+                err_msg = "Submit reply button is disabled (media processing incomplete or empty input)."
                 add_log("ERROR", err_msg)
                 return {"success": False, "mode": "live", "message": err_msg}
 
-            # Intercept CreateTweet GraphQL response to verify actual post success
+            # Intercept CreateTweet GraphQL response to verify actual post success and extract reply_id
             create_tweet_api = {}
             def on_create_tweet_response(res):
                 if "CreateTweet" in res.url:
@@ -1004,6 +1029,7 @@ class BrowserController:
                     pass
 
             # 1. Verify GraphQL API response
+            created_rest_id = None
             if create_tweet_api:
                 if create_tweet_api.get("json") and "errors" in create_tweet_api["json"]:
                     err_msg = create_tweet_api["json"]["errors"][0].get("message", "API Error")
@@ -1011,6 +1037,13 @@ class BrowserController:
                     if "TwitterUserNotSuspended" in err_msg or "suspended" in err_msg.lower():
                         return {"success": False, "mode": "live", "message": f"Account suspended: {err_msg}", "error_type": "ACCOUNT_SUSPENDED"}
                     return {"success": False, "mode": "live", "message": f"Post rejected by X: {err_msg}"}
+                elif create_tweet_api.get("json"):
+                    try:
+                        res_data = create_tweet_api["json"].get("data", {}).get("create_tweet", {})
+                        tweet_res = res_data.get("tweet_results", {}).get("result", {})
+                        created_rest_id = tweet_res.get("rest_id")
+                    except Exception:
+                        pass
 
             # 2. Check for challenge or lockout modals
             try:
@@ -1041,9 +1074,18 @@ class BrowserController:
                     add_log("ERROR", err_msg)
                     return {"success": False, "mode": "live", "message": err_msg}
 
+            reply_url = f"https://x.com/tauqeer0622/status/{created_rest_id}" if created_rest_id else None
             img_status = f" + image [{os.path.basename(image_path)}]" if (image_path and image_attached) else ""
-            add_log("SUCCESS", f"Live comment successfully posted to tweet {tweet_id}{img_status}!")
-            return {"success": True, "mode": "live", "message": "Reply published", "image_attached": image_attached}
+            reply_log_info = f" (Reply URL: {reply_url})" if reply_url else ""
+            add_log("SUCCESS", f"Live comment successfully posted to tweet {tweet_id}{img_status}!{reply_log_info}")
+            return {
+                "success": True,
+                "mode": "live",
+                "message": "Reply published",
+                "image_attached": image_attached,
+                "reply_url": reply_url,
+                "reply_id": created_rest_id
+            }
 
         except Exception as e:
             err_msg = str(e)

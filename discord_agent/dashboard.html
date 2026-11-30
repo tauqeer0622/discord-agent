@@ -5541,7 +5541,13 @@ function renderXComments(comments) {
       : '<span class="pill" style="background:rgba(245,158,11,.15);color:#fbbf24;border-color:rgba(245,158,11,.35)">Dry Run 🧪</span>';
     const timeStr = c.posted_at ? new Date(c.posted_at).toLocaleTimeString() : '—';
     const tweetUrl = c.tweet_url || (c.tweet_id ? `https://x.com/i/web/status/${c.tweet_id}` : null);
-    const link = tweetUrl ? `<a href="${esc(tweetUrl)}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;text-decoration:none;font-weight:700">View on 𝕏 ↗</a>` : '—';
+    const replyUrl = c.reply_url || null;
+    let link = '—';
+    if (replyUrl) {
+      link = `<a href="${esc(replyUrl)}" target="_blank" rel="noopener noreferrer" style="color:#4ade80;text-decoration:none;font-weight:700" title="Direct link to your live published reply">View Reply 💬</a> <span style="color:var(--text3);margin:0 4px">•</span> <a href="${esc(tweetUrl)}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;text-decoration:none;font-size:.72rem" title="View the original target discussion">Target ↗</a>`;
+    } else if (tweetUrl) {
+      link = `<a href="${esc(tweetUrl)}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;text-decoration:none;font-weight:700">View on 𝕏 ↗</a>`;
+    }
     return `
       <tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
         <td style="padding:10px 14px;font-weight:700;color:var(--purple-l)">${author}</td>

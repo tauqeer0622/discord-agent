@@ -41,7 +41,8 @@ class AppConfig(BaseModel):
     max_thread_replies: int = Field(default_factory=lambda: int(os.getenv("MAX_THREAD_REPLIES", "6")))  # Threads <= 6 replies guarantee no spam fold & prime card visibility
     min_thread_likes: int = Field(default_factory=lambda: int(os.getenv("MIN_THREAD_LIKES", "2")))  # Skip 0-like ghost/bot posts
     max_thread_likes: int = Field(default_factory=lambda: int(os.getenv("MAX_THREAD_LIKES", "250")))  # Skip mega-viral posts (>250 likes) to avoid quality filter suppression
-    max_author_followers: int = Field(default_factory=lambda: int(os.getenv("MAX_AUTHOR_FOLLOWERS", "100000")))  # Skip accounts with >100k followers to avoid probable spam fold
+    max_author_followers: int = Field(default_factory=lambda: int(os.getenv("MAX_AUTHOR_FOLLOWERS", "10000")))  # Skip accounts with >10k followers to guarantee #1 top comment visibility
+    skip_verified_accounts: bool = Field(default_factory=lambda: os.getenv("SKIP_VERIFIED_ACCOUNTS", "true").lower() in ("true", "1", "yes"))  # Skip verified checkmark accounts to avoid algorithmic reply suppression
     filter_out_replies: bool = Field(default_factory=lambda: os.getenv("FILTER_OUT_REPLIES", "true").lower() in ("true", "1", "yes"))  # Injects -filter:replies into search
     skip_verified_orgs: bool = Field(default_factory=lambda: os.getenv("SKIP_VERIFIED_ORGS", "true").lower() in ("true", "1", "yes"))  # Skip corporate/gov accounts
 

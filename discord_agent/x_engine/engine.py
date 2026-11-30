@@ -221,7 +221,8 @@ class AutomationEngine:
                             error_msg = result.get("message") if not result["success"] else None
                             was_image_used = 1 if (result.get("image_attached") or (image_path and result["success"])) else 0
 
-                            save_comment(tweet_id, author, reply_text, mode, status, error_msg, image_attached=was_image_used)
+                            reply_url = result.get("reply_url")
+                            save_comment(tweet_id, author, reply_text, mode, status, error_msg, image_attached=was_image_used, reply_url=reply_url)
                             update_post_status(tweet_id, status="replied" if result["success"] else status)
 
                             if result.get("error_type") in ("ACCOUNT_SUSPENDED", "ACCOUNT_CHALLENGE"):

@@ -53,6 +53,10 @@ def init_db():
         cursor.execute("ALTER TABLE comments ADD COLUMN image_attached INTEGER DEFAULT 1")
     except Exception:
         pass
+    try:
+        cursor.execute("ALTER TABLE comments ADD COLUMN reply_url TEXT")
+    except Exception:
+        pass
 
     # System activity logs
     cursor.execute("""
@@ -125,13 +129,13 @@ def update_post_status(tweet_id: str, status: str):
     conn.commit()
     conn.close()
 
-def save_comment(tweet_id: str, author: str, reply_text: str, mode: str, status: str, error_message: Optional[str] = None, image_attached: int = 1):
+def save_comment(tweet_id: str, author: str, reply_text: str, mode: str, status: str, error_message: Optional[str] = None, image_attached: int = 1, reply_url: Optional[str] = None):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("""
-        INSERT INTO comments (tweet_id, author, reply_text, mode, status, error_message, image_attached, posted_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-    """, (tweet_id, author, reply_text, mode, status, error_message, image_attached))
+        INSERT INTO comments (tweet_id, author, reply_text, mode, status, error_message, image_attached, reply_url, posted_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+    """, (tweet_id, author, reply_text, mode, status, error_message, image_attached, reply_url))
     conn.commit()
     conn.close()
 

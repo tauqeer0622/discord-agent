@@ -6570,9 +6570,18 @@ async function toggleYouTubeAutomation() {
         alert('Could not start YouTube engine: ' + errMsg + (res.status === 404 ? ' (Check if Cloudflare Tunnel is pointing to port 10000)' : ''));
         return;
       }
-      const data = await res.json();
+      const text = await res.text().catch(() => '');
+      let data = {};
+      try {
+        data = JSON.parse(text);
+      } catch (_) {
+        if (text.trim().startsWith('<') || text.includes('<!DOCTYPE') || text.includes('<html')) {
+          alert('Could not start YouTube engine: Server returned HTML instead of JSON.\nPlease ensure Cloudflare Tunnel is pointing to http://localhost:10000 and the Discord Command Center is running.');
+          return;
+        }
+      }
       if (data.status !== 'started' && data.status !== 'already_running') {
-        alert('Could not start YouTube engine: ' + (data.message || data.error));
+        alert('Could not start YouTube engine: ' + (data.message || data.error || 'Unknown response'));
       }
     }
     await loadYouTubeStatus();
@@ -6590,12 +6599,21 @@ async function startYouTubeAutomation() {
   if (btn) btn.disabled = true;
   try {
     const res = await fetch('/api/youtube/control/start', { method: 'POST' });
-    const data = await res.json();
+    const text = await res.text().catch(() => '');
+    let data = {};
+    try {
+      data = JSON.parse(text);
+    } catch (_) {
+      if (text.trim().startsWith('<') || text.includes('<!DOCTYPE') || text.includes('<html')) {
+        alert('Could not start YouTube engine: Server returned HTML instead of JSON.\nPlease ensure Cloudflare Tunnel is pointing to http://localhost:10000 and the Discord Command Center is running.');
+        return;
+      }
+    }
     if (data.status === 'started' || data.status === 'already_running') {
       await loadYouTubeStatus();
       await loadYouTubeLogs();
     } else {
-      alert('Could not start YouTube engine: ' + (data.message || data.error));
+      alert('Could not start YouTube engine: ' + (data.message || data.error || 'Failed to start'));
     }
   } catch (e) {
     alert('Start failed: ' + e);
@@ -6609,7 +6627,7 @@ async function stopYouTubeAutomation() {
   if (btn) btn.disabled = true;
   try {
     const res = await fetch('/api/youtube/control/stop', { method: 'POST' });
-    await res.json();
+    await res.text().catch(() => '');
     await loadYouTubeStatus();
     await loadYouTubeLogs();
   } catch (e) {
@@ -6932,6 +6950,263 @@ async function loadYouTubeLogs() {
   } catch (e) {
     console.error('Failed to load YouTube logs:', e);
   }
+}
+
+/* ── Instagram Growth Engine Controller ──────────────────────── */
+let isIgToggling = false;
+let allIgComments = [];
+let allIgScanned = [];
+
+async function loadInstagramStatus() {
+  try {
+    const res = await fetch('/api/instagram/status?_t=' + Date.now());
+    if (!res.ok) return;
+    const data = await res.json();
+    renderInstagramStatus(data);
+  } catch (e) {
+    console.error('Failed to load Instagram status:', e);
+  }
+}
+
+function renderInstagramStatus(data) {
+  if (!data) return;
+  const state = data.state || 'stopped';
+  const isRunning = state === 'running';
+
+  const badge = $('igEngineStateBadge');
+  if (badge) {
+    badge.className = isRunning ? 'status-chip running' : 'status-chip idle';
+    badge.textContent = isRunning ? 'Active' : (state === 'paused' ? 'Paused' : 'Idle');
+  }
+
+  const btn = $('btnToggleInstagramEngine');
+  const txt = $('igToggleStateText');
+  if (btn) {
+    btn.dataset.state = state;
+    btn.className = isRunning ? 'ig-toggle-btn running' : 'ig-toggle-btn stopped';
+  }
+  if (txt) {
+    txt.innerHTML = isRunning
+      ? '🟢 Engine Running <span style="font-size:.72rem;font-weight:500;opacity:.8;margin-left:4px">(Click to Stop)</span>'
+      : '📸 Engine Stopped <span style="font-size:.72rem;font-weight:500;opacity:.8;margin-left:4px">(Click to Start)</span>';
+  }
+
+  const tabPill = $('igTabPill');
+  if (tabPill) {
+    tabPill.textContent = isRunning ? 'Active ⚡' : 'Ready';
+  }
+
+  const act = $('igActivityIndicator');
+  if (act) {
+    act.textContent = 'Activity: ' + (data.activity || 'Standby');
+  }
+
+  const acct = $('igAccountBadge');
+  if (acct) {
+    acct.textContent = data.logged_in ? 'Account: Authenticated ✅' : 'Account: Checking / Standby';
+  }
+
+  const stats = data.stats || {};
+  if ($('igStatTodayComments')) $('igStatTodayComments').textContent = `${data.comments_today || 0} / ${data.daily_comment_limit || 25}`;
+  if ($('igStatTotalComments')) $('igStatTotalComments').textContent = stats.total_comments || 0;
+  if ($('igStatScanned')) $('igStatScanned').textContent = stats.scanned_posts || 0;
+  if ($('igStatActiveTargets')) $('igStatActiveTargets').textContent = (data.target_hashtags || []).length || 14;
+}
+
+async function toggleInstagramAutomation() {
+  if (isIgToggling) return;
+  const btn = $('btnToggleInstagramEngine');
+  const txt = $('igToggleStateText');
+  const currentState = btn ? (btn.dataset.state || 'stopped') : 'stopped';
+  isIgToggling = true;
+  if (btn) btn.disabled = true;
+
+  try {
+    if (currentState === 'running') {
+      if (txt) txt.innerHTML = '⏳ Stopping Engine...';
+      const res = await fetch('/api/instagram/control/stop', { method: 'POST' });
+      await res.json().catch(() => ({}));
+    } else {
+      if (txt) txt.innerHTML = '⏳ Starting Engine...';
+      const res = await fetch('/api/instagram/control/start', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (data.status !== 'started' && data.status !== 'already_running') {
+        alert('Could not start Instagram engine: ' + (data.message || data.error || 'Check configuration'));
+      }
+    }
+    await loadInstagramStatus();
+    await loadInstagramLogs();
+  } catch (e) {
+    alert('Instagram engine toggle failed: ' + e);
+  } finally {
+    isIgToggling = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function openInstagramLoginHelper() {
+  try {
+    const res = await fetch('/api/instagram/browser/open-login', { method: 'POST' });
+    const data = await res.json();
+    alert(data.message || 'Instagram Login window launched.');
+  } catch (e) {
+    alert('Failed to launch Instagram login: ' + e);
+  }
+}
+
+async function refreshInstagramDashboard() {
+  await Promise.all([
+    loadInstagramStatus(),
+    loadInstagramComments(),
+    loadInstagramScannedPosts(),
+    loadInstagramLogs()
+  ]);
+}
+
+async function submitSingleInstagramComment() {
+  const urlEl = $('igTargetPostUrl');
+  const txtEl = $('igCustomCommentText');
+  const btn = $('btnCommentInstagramNow');
+  const postUrl = (urlEl?.value || '').trim();
+  const commentText = (txtEl?.value || '').trim();
+
+  if (!postUrl) {
+    alert('Please enter a target Instagram post or reel URL.');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Posting Comment...';
+
+  try {
+    const res = await fetch('/api/instagram/comment-now', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ post_url: postUrl, comment_text: commentText })
+    });
+    const data = await res.json();
+    if (data.success) {
+      alert('Instagram comment posted successfully!');
+      if (txtEl) txtEl.value = '';
+      await refreshInstagramDashboard();
+    } else {
+      alert('Instagram comment failed: ' + (data.message || data.error || 'Unknown error'));
+    }
+  } catch (e) {
+    alert('Comment submission error: ' + e);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '⚡ Post Comment Instantly';
+  }
+}
+
+function switchInstagramSubtab(tab) {
+  const tabs = ['comments', 'scanned', 'logs'];
+  tabs.forEach(t => {
+    const btn = $('igSubtabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+    const panel = $('igSubtab' + t.charAt(0).toUpperCase() + t.slice(1));
+    if (btn) btn.className = (t === tab) ? 'ig-subtab on' : 'ig-subtab';
+    if (panel) panel.style.display = (t === tab) ? 'block' : 'none';
+  });
+}
+
+async function loadInstagramComments() {
+  try {
+    const res = await fetch('/api/instagram/comments?limit=50&_t=' + Date.now());
+    if (!res.ok) return;
+    const data = await res.json();
+    allIgComments = data.comments || [];
+    if ($('igCommentsCountBadge')) $('igCommentsCountBadge').textContent = allIgComments.length;
+    renderInstagramComments(allIgComments);
+  } catch (e) {
+    console.error('Failed to load Instagram comments:', e);
+  }
+}
+
+function renderInstagramComments(comments) {
+  const tbody = $('igCommentsBody');
+  if (!tbody) return;
+  if (!comments || comments.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text3)">No Instagram comments recorded yet. Start the engine to begin autonomous commenting!</td></tr>';
+    return;
+  }
+  tbody.innerHTML = comments.map(c => {
+    const author = c.post_author ? `@${esc(c.post_author.replace('@', ''))}` : '—';
+    const isSuccess = c.status === 'success';
+    const badge = isSuccess
+      ? '<span class="pill" style="background:rgba(34,197,94,.15);color:#4ade80;border-color:rgba(34,197,94,.35)">Posted ✅</span>'
+      : `<span class="pill" style="background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.35)">Failed ⚠️</span>`;
+    const timeStr = c.commented_at || '—';
+    const postUrl = c.post_url ? `<a href="${esc(c.post_url)}" target="_blank" style="color:var(--purple-l);text-decoration:none">View Post ↗</a>` : '—';
+    return `<tr>
+      <td><strong>${author}</strong></td>
+      <td style="max-width:280px;white-space:normal;font-size:.82rem">${esc(c.comment_text || '')}</td>
+      <td><span class="pill" style="background:rgba(225,48,108,.15);color:#f472b6">#${esc(c.hashtag || 'trading')}</span></td>
+      <td>${badge}</td>
+      <td style="font-size:.76rem;color:var(--text3)">${esc(timeStr)}</td>
+      <td>${postUrl}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function loadInstagramScannedPosts() {
+  try {
+    const res = await fetch('/api/instagram/scanned-posts?limit=50&_t=' + Date.now());
+    if (!res.ok) return;
+    const data = await res.json();
+    allIgScanned = data.posts || [];
+    if ($('igScannedCountBadge')) $('igScannedCountBadge').textContent = allIgScanned.length;
+    renderInstagramScannedPosts(allIgScanned);
+  } catch (e) {
+    console.error('Failed to load Instagram scanned posts:', e);
+  }
+}
+
+function renderInstagramScannedPosts(posts) {
+  const tbody = $('igScannedBody');
+  if (!tbody) return;
+  if (!posts || posts.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--text3)">No scanned Instagram posts recorded yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = posts.map(p => {
+    const author = p.author ? `@${esc(p.author.replace('@', ''))}` : '—';
+    const timeStr = p.scanned_at || '—';
+    const postUrl = p.post_url ? `<a href="${esc(p.post_url)}" target="_blank" style="color:var(--purple-l);text-decoration:none">Open Reel ↗</a>` : '—';
+    return `<tr>
+      <td><strong>${author}</strong></td>
+      <td style="max-width:320px;white-space:normal;font-size:.82rem">${esc((p.caption || '').substring(0, 120))}...</td>
+      <td><span class="pill" style="background:rgba(225,48,108,.15);color:#f472b6">#${esc(p.hashtag || 'trading')}</span></td>
+      <td style="font-size:.76rem;color:var(--text3)">${esc(timeStr)}</td>
+      <td>${postUrl}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function loadInstagramLogs() {
+  try {
+    const res = await fetch('/api/instagram/logs?limit=80&_t=' + Date.now());
+    if (!res.ok) return;
+    const data = await res.json();
+    renderInstagramLogs(data.logs || []);
+  } catch (e) {
+    console.error('Failed to load Instagram logs:', e);
+  }
+}
+
+function renderInstagramLogs(logs) {
+  const con = $('igLogsConsole');
+  if (!con) return;
+  if (!logs || logs.length === 0) {
+    con.innerHTML = '<div style="color:var(--text3);padding:10px">No logs recorded yet.</div>';
+    return;
+  }
+  con.innerHTML = logs.map(l => {
+    const lvl = (l.level || 'INFO').toUpperCase();
+    const timeStr = (l.timestamp || '').split(' ')[1] || l.timestamp;
+    return `<div class="x-log-entry"><span class="x-log-time">${esc(timeStr)}</span><span class="x-log-tag ${lvl}">${lvl}</span><span>${esc(l.message)}</span></div>`;
+  }).join('');
+  con.scrollTop = con.scrollHeight;
 }
 
 </script>

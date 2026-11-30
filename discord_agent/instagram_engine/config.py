@@ -10,6 +10,9 @@ if os.path.exists(_local_env):
 _parent_env = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
 if os.path.exists(_parent_env):
     load_dotenv(_parent_env)
+_root_env = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), ".env")
+if os.path.exists(_root_env):
+    load_dotenv(_root_env)
 
 
 class InstagramConfig(BaseModel):

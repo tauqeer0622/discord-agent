@@ -459,15 +459,8 @@ def bulk_upsert_users(users_data: List[Dict[str, Any]]) -> int:
         """
         stmts.append((sql_srv, [srv, delta, now_iso]))
 
-    if users_data:
-        sql_g = """
-        INSERT INTO global_stats (key, val, updated_at)
-        VALUES ('total', ?, ?)
-        ON CONFLICT(key) DO UPDATE SET
-            val = val + excluded.val,
-            updated_at = excluded.updated_at
-        """
-        stmts.append((sql_g, [len(users_data), now_iso]))
+    # Note: Do not unconditionally increment global_stats by len(users_data) on upsert
+    # to prevent artificial inflation from repeated syncing of existing users.
 
     # Execute in chunks of 500
     chunk_size = 500
@@ -499,6 +492,31 @@ def bulk_upsert_users(users_data: List[Dict[str, Any]]) -> int:
 
 
 _user_stats_cache = {"data": None, "expires_at": 0.0}
+
+
+def recalculate_global_stats() -> None:
+    """Recalculates global_stats accurately from discord_users table without inflation."""
+    client = get_client()
+    try:
+        total = client.execute("SELECT COUNT(*) FROM discord_users").rows[0][0]
+        bots = client.execute("SELECT COUNT(*) FROM discord_users WHERE bot = 1").rows[0][0]
+        humans = total - bots
+        now_iso = datetime.now(timezone.utc).isoformat()
+        client.execute("""
+            INSERT INTO global_stats (key, val, updated_at) VALUES ('total', ?, ?)
+            ON CONFLICT(key) DO UPDATE SET val = excluded.val, updated_at = excluded.updated_at
+        """, [total, now_iso])
+        client.execute("""
+            INSERT INTO global_stats (key, val, updated_at) VALUES ('humans', ?, ?)
+            ON CONFLICT(key) DO UPDATE SET val = excluded.val, updated_at = excluded.updated_at
+        """, [humans, now_iso])
+        client.execute("""
+            INSERT INTO global_stats (key, val, updated_at) VALUES ('bots', ?, ?)
+            ON CONFLICT(key) DO UPDATE SET val = excluded.val, updated_at = excluded.updated_at
+        """, [bots, now_iso])
+        _user_stats_cache["data"] = None
+    except Exception as exc:
+        logger.warning("Could not recalculate global_stats: %s", exc)
 
 
 def get_user_stats() -> Dict[str, int]:

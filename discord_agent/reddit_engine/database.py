@@ -208,53 +208,53 @@ def is_post_commented(post_id: str, post_url: Optional[str] = None, retry_failed
     recent_cutoff = (datetime.now(timezone.utc) - timedelta(hours=retry_failed_hours)).strftime("%Y-%m-%d %H:%M:%S")
     with _get_connection() as conn:
         cursor = conn.cursor()
-        # 1. Permanently check successful comments
+        # 1. Permanently check successful live comments
         if post_id and post_url:
             cursor.execute(
-                "SELECT COUNT(*) FROM reddit_comments WHERE (post_id = ? OR post_url = ?) AND status = 'success'",
+                "SELECT COUNT(*) FROM reddit_comments WHERE (post_id = ? OR post_url = ?) AND status = 'success' AND mode = 'live'",
                 (post_id, post_url)
             )
         elif post_id:
             cursor.execute(
-                "SELECT COUNT(*) FROM reddit_comments WHERE post_id = ? AND status = 'success'",
+                "SELECT COUNT(*) FROM reddit_comments WHERE post_id = ? AND status = 'success' AND mode = 'live'",
                 (post_id,)
             )
         else:
             cursor.execute(
-                "SELECT COUNT(*) FROM reddit_comments WHERE post_url = ? AND status = 'success'",
+                "SELECT COUNT(*) FROM reddit_comments WHERE post_url = ? AND status = 'success' AND mode = 'live'",
                 (post_url,)
             )
         if cursor.fetchone()[0] > 0:
             return True
 
-        # 2. Check recent failed/locked/rate-limited attempts to prevent endless re-targeting
+        # 2. Check recent failed/locked/rate-limited attempts in live mode to prevent endless re-targeting
         if post_id and post_url:
             cursor.execute(
-                "SELECT COUNT(*) FROM reddit_comments WHERE (post_id = ? OR post_url = ?) AND commented_at >= ?",
+                "SELECT COUNT(*) FROM reddit_comments WHERE (post_id = ? OR post_url = ?) AND mode = 'live' AND commented_at >= ?",
                 (post_id, post_url, recent_cutoff)
             )
         elif post_id:
             cursor.execute(
-                "SELECT COUNT(*) FROM reddit_comments WHERE post_id = ? AND commented_at >= ?",
+                "SELECT COUNT(*) FROM reddit_comments WHERE post_id = ? AND mode = 'live' AND commented_at >= ?",
                 (post_id, recent_cutoff)
             )
         else:
             cursor.execute(
-                "SELECT COUNT(*) FROM reddit_comments WHERE post_url = ? AND commented_at >= ?",
+                "SELECT COUNT(*) FROM reddit_comments WHERE post_url = ? AND mode = 'live' AND commented_at >= ?",
                 (post_url, recent_cutoff)
             )
         return cursor.fetchone()[0] > 0
 
 
 def is_author_recently_commented(author: str, hours: int = 24) -> bool:
-    """Checks if we have commented on any post by this author within the given hours."""
+    """Checks if we have commented on any post by this author within the given hours in live mode."""
     if not author or author.lower() in ("candidate", "unknown", "[deleted]", "automoderator"):
         return False
     cutoff = (datetime.now(timezone.utc) - timedelta(hours=hours)).strftime("%Y-%m-%d %H:%M:%S")
     with _get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
-            "SELECT COUNT(*) FROM reddit_comments WHERE LOWER(post_author) = LOWER(?) AND status = 'success' AND commented_at >= ?",
+            "SELECT COUNT(*) FROM reddit_comments WHERE LOWER(post_author) = LOWER(?) AND status = 'success' AND mode = 'live' AND commented_at >= ?",
             (author.strip(), cutoff)
         )
         return cursor.fetchone()[0] > 0

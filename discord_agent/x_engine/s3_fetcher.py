@@ -96,41 +96,36 @@ DEFAULT_FALLBACK_EVENTS = [
 ]
 
 DEFAULT_FALLBACK_NEWS = {
-    "date": "2026-10-03",
-    "time": "12:00 UTC",
+    "date": datetime.utcnow().strftime("%Y-%m-%d"),
+    "time": datetime.utcnow().strftime("%H:%M UTC"),
     "title": "GLOBAL MARKET INTELLIGENCE",
-    "summary": "Bitcoin consolidates above key support as global markets digest rate sentiment and ETF inflows.",
-    "sentiment": "Bullish",
-    "sentiment_score": 68,
+    "summary": "Digital asset markets consolidate around key weekly levels with active volume building at range extremes.",
+    "sentiment": "Neutral",
+    "sentiment_score": 50,
     "events": DEFAULT_FALLBACK_EVENTS,
     "headlines": [
         {
             "category": "CRYPTO",
-            "title": "Bitcoin holds $65K as institutional ETF net inflows surge for 4th consecutive session.",
-            "impact": "Bullish"
+            "title": "Major digital assets consolidate above key multi-timeframe structural support levels.",
+            "impact": "Neutral"
         },
         {
             "category": "MACRO",
-            "title": "Fed rate cut expectations firm up ahead of upcoming inflation and employment data.",
+            "title": "Global markets monitor upcoming interest rate guidance and economic prints.",
             "impact": "Neutral"
         },
         {
             "category": "EQUITIES",
-            "title": "Tech sector leads index momentum with semiconductor stocks driving broad market volume.",
-            "impact": "Bullish"
+            "title": "Broad index momentum tracks liquidity rotation across key market sectors.",
+            "impact": "Neutral"
         },
         {
             "category": "ON-CHAIN",
-            "title": "Ethereum staking volume hits new quarterly milestone despite subdued mainnet gas fees.",
+            "title": "On-chain transaction velocity and protocol fee generation maintain steady baseline volume.",
             "impact": "Neutral"
         }
     ],
-    "key_stats": [
-        {"label": "BTC / USD", "value": "$65,840", "change": "+2.4%"},
-        {"label": "ETH / USD", "value": "$2,640", "change": "+1.8%"},
-        {"label": "DXY Index", "value": "100.8", "change": "-0.3%"},
-        {"label": "Fear & Greed", "value": "64 (Greed)", "change": "Greed"}
-    ]
+    "key_stats": []
 }
 
 def fetch_s3_market_json() -> Dict[str, Any]:

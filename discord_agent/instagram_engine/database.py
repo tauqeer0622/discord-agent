@@ -129,11 +129,11 @@ def save_scanned_post(
 
 
 def is_post_commented(post_id: str, post_url: Optional[str] = None) -> bool:
-    """Checks if we have already posted a comment to this post ID or canonical URL."""
+    """Checks if we have already posted a comment to this post ID or canonical URL in live mode."""
     with _get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
-            "SELECT id FROM instagram_comments WHERE post_id = ? AND status = 'success' LIMIT 1",
+            "SELECT id FROM instagram_comments WHERE post_id = ? AND status = 'success' AND mode = 'live' LIMIT 1",
             (post_id,)
         )
         if cursor.fetchone():
@@ -142,7 +142,7 @@ def is_post_commented(post_id: str, post_url: Optional[str] = None) -> bool:
         if post_url:
             canonical_url = post_url.split("?")[0].rstrip("/")
             cursor.execute(
-                "SELECT id FROM instagram_comments WHERE post_url LIKE ? AND status = 'success' LIMIT 1",
+                "SELECT id FROM instagram_comments WHERE post_url LIKE ? AND status = 'success' AND mode = 'live' LIMIT 1",
                 (f"{canonical_url}%",)
             )
             if cursor.fetchone():
@@ -151,15 +151,19 @@ def is_post_commented(post_id: str, post_url: Optional[str] = None) -> bool:
     return False
 
 
-def is_author_recently_commented(author: str, days: int = 7) -> bool:
-    """Enforces creator cooldown (never comment on the same creator twice within N days)."""
+def is_author_recently_commented(author: str, days: Optional[int] = None, hours: Optional[int] = None) -> bool:
+    """Enforces creator cooldown (never comment on the same creator twice within N days or hours)."""
     if not author:
         return False
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
+    if hours is not None:
+        delta = timedelta(hours=hours)
+    else:
+        delta = timedelta(days=days if days is not None else 7)
+    cutoff = (datetime.now(timezone.utc) - delta).strftime("%Y-%m-%d %H:%M:%S")
     with _get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
-            "SELECT id FROM instagram_comments WHERE LOWER(post_author) = LOWER(?) AND commented_at > ? AND status = 'success' LIMIT 1",
+            "SELECT id FROM instagram_comments WHERE LOWER(post_author) = LOWER(?) AND commented_at > ? AND status = 'success' AND mode = 'live' LIMIT 1",
             (author.strip().lstrip("@"), cutoff)
         )
         return cursor.fetchone() is not None

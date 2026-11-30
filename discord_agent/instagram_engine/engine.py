@@ -163,7 +163,7 @@ class InstagramEngine:
                 # 3. Discover candidates to engage with via Hashtags (primary) with Creator fallback
                 hashtags = list(config.target_hashtags)
                 random.shuffle(hashtags)
-                target_tag = hashtags[0] if hashtags else "codinginterview"
+                target_tag = hashtags[0] if hashtags else "trading"
 
                 self.activity = f"Discovering fresh posts under #{target_tag}..."
                 posts = []
@@ -182,7 +182,7 @@ class InstagramEngine:
                             "post_id": f"creator_{creator}_{int(time.time())}",
                             "url": f"https://www.instagram.com/{creator}/",
                             "author": creator,
-                            "caption": f"Coding interview prep by @{creator}",
+                            "caption": f"Trading and market analysis by @{creator}",
                             "hashtag": target_tag
                         }]
                     else:

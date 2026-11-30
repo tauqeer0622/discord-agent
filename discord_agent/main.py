@@ -7,6 +7,7 @@ import logging
 import math
 import mimetypes
 import os
+import subprocess
 import sys
 from typing import Any, Dict, List, Optional
 
@@ -1770,7 +1771,7 @@ class CommandCenterClient(discord.Client):
                     "target_subreddits": cfg.target_subreddits,
                     "title_prefix": cfg.title_prefix,
                     "first_comment_cta": cfg.first_comment_cta,
-                    "discord_invite_url": cfg.discord_invite_url,
+                    "discord_invite_url": getattr(cfg, "discord_invite_url", ""),
                     "delay_between_subs": cfg.post_delay_between_subs,
                     "daily_post_limit": cfg.daily_post_limit,
                     "dry_run": cfg.dry_run,

@@ -1,4 +1,5 @@
 import os
+import logging
 import subprocess
 import time
 import random
@@ -13,6 +14,8 @@ try:
 except (ImportError, ValueError):
     from config import config
     from database import add_log, is_user_restricted, add_restricted_user
+
+logger = logging.getLogger(__name__)
 
 class BrowserController:
     def __init__(self):
@@ -776,16 +779,6 @@ class BrowserController:
             # Secondary Guardrail: Verify thread density directly on target page to avoid posting in flooded discussions
             main_art = self.page.query_selector('article[data-testid="tweet"]')
             if main_art:
-                # Organic Pre-Engagement: Like (❤️) the tweet if not already liked (Signals organic interaction to X Quality Filter)
-                like_btn = main_art.query_selector('button[data-testid="like"]')
-                if like_btn:
-                    try:
-                        self._move_mouse_naturally(like_btn)
-                        like_btn.click()
-                        time.sleep(random.uniform(1.2, 2.0))
-                    except Exception:
-                        pass
-
                 reply_btn_page = main_art.query_selector('button[data-testid="reply"]')
                 if reply_btn_page:
                     p_reply_text = reply_btn_page.inner_text().strip() or reply_btn_page.get_attribute("aria-label") or ""
@@ -884,6 +877,17 @@ class BrowserController:
                 warn_msg = f"Live thread check: @tauqeer0622 already replied to tweet {tweet_id}. Skipping duplicate submission."
                 add_log("INFO", f"🛡️ {warn_msg}")
                 return {"success": False, "mode": "live", "message": warn_msg, "reason": "already_replied"}
+
+            # Organic Pre-Engagement: Like (❤️) the tweet ONLY after verifying thread eligibility & reply availability
+            if main_art:
+                like_btn = main_art.query_selector('button[data-testid="like"]')
+                if like_btn:
+                    try:
+                        self._move_mouse_naturally(like_btn)
+                        like_btn.click()
+                        time.sleep(random.uniform(0.8, 1.4))
+                    except Exception:
+                        pass
 
             # Move mouse naturally and focus reply box
             self._move_mouse_naturally(reply_box)

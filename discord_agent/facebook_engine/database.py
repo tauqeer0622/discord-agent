@@ -218,17 +218,17 @@ def is_post_commented(post_id: str, post_url: Optional[str] = None) -> bool:
         cursor = conn.cursor()
         if post_id and valid_url:
             cursor.execute(
-                "SELECT COUNT(*) FROM fb_comments WHERE (post_id = ? OR post_url = ?) AND status = 'success'",
+                "SELECT COUNT(*) FROM fb_comments WHERE (post_id = ? OR post_url = ?) AND status = 'success' AND mode = 'live'",
                 (post_id, valid_url)
             )
         elif post_id:
             cursor.execute(
-                "SELECT COUNT(*) FROM fb_comments WHERE post_id = ? AND status = 'success'",
+                "SELECT COUNT(*) FROM fb_comments WHERE post_id = ? AND status = 'success' AND mode = 'live'",
                 (post_id,)
             )
         elif valid_url:
             cursor.execute(
-                "SELECT COUNT(*) FROM fb_comments WHERE post_url = ? AND status = 'success'",
+                "SELECT COUNT(*) FROM fb_comments WHERE post_url = ? AND status = 'success' AND mode = 'live'",
                 (valid_url,)
             )
         else:
@@ -237,14 +237,14 @@ def is_post_commented(post_id: str, post_url: Optional[str] = None) -> bool:
 
 
 def is_author_recently_commented(author: str, hours: int = 24) -> bool:
-    """Checks if we have commented on any post by this author within the given hours."""
+    """Checks if we have commented on any post by this author within the given hours in live mode."""
     if not author or author.lower() in ("trader", "unknown"):
         return False
     cutoff = (datetime.now(timezone.utc) - timedelta(hours=hours)).strftime("%Y-%m-%d %H:%M:%S")
     with _get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
-            "SELECT COUNT(*) FROM fb_comments WHERE LOWER(post_author) = LOWER(?) AND status = 'success' AND commented_at >= ?",
+            "SELECT COUNT(*) FROM fb_comments WHERE LOWER(post_author) = LOWER(?) AND status = 'success' AND mode = 'live' AND commented_at >= ?",
             (author.strip(), cutoff)
         )
         return cursor.fetchone()[0] > 0

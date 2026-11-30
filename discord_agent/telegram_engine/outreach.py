@@ -181,9 +181,9 @@ class TelegramOutreachEngine:
                     secs_until_midnight = ((24 - now.hour - 1) * 3600) + ((60 - now.minute - 1) * 60) + (60 - now.second) + 300
                     hrs = secs_until_midnight // 3600
                     mins = (secs_until_midnight % 3600) // 60
-                    self.activity = f"Daily DM cap reached ({sent_today}/{TELEGRAM_DAILY_DM_LIMIT}). Resting {hrs}h {mins}m."
-                    log_message("INFO", f"Telegram daily DM cap fulfilled ({sent_today}/{TELEGRAM_DAILY_DM_LIMIT}). Resting {hrs}h {mins}m.")
-                    if not self._sleep_with_cancel(secs_until_midnight):
+                    self.activity = f"Daily Step 1 cap reached ({sent_today}/{TELEGRAM_DAILY_DM_LIMIT}). Monitoring Step 2 replies ({hrs}h {mins}m until reset)..."
+                    # Sleep in 60-second intervals so incoming Step 2 replies continue to be checked and delivered
+                    if not self._sleep_with_cancel(60):
                         break
                     continue
 
@@ -324,22 +324,58 @@ class TelegramOutreachEngine:
             username = (row.get("username") or "").lstrip("@")
             if not username:
                 continue
+
+            # Parse sent_at timestamp to ensure we only count replies sent AFTER our Step 1 DM
+            sent_at_dt = None
+            sent_at_str = row.get("sent_at")
+            if sent_at_str:
+                try:
+                    sent_at_dt = datetime.strptime(sent_at_str, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+                except Exception:
+                    pass
+
             try:
-                msgs = await client.get_messages(username, limit=4)
-                has_incoming_reply = any(not getattr(m, "out", True) for m in msgs)
-                if has_incoming_reply:
+                msgs = await client.get_messages(username, limit=6)
+                incoming_replies = []
+                for m in msgs:
+                    if not getattr(m, "out", True):
+                        m_date = getattr(m, "date", None)
+                        if sent_at_dt and m_date:
+                            if m_date <= sent_at_dt:
+                                continue
+                        incoming_replies.append(m)
+
+                if incoming_replies:
+                    # Sort incoming by date descending (latest first)
+                    latest_reply = incoming_replies[0]
+                    reply_text = (getattr(latest_reply, "text", "") or getattr(latest_reply, "message", "") or "").lower().strip()
+
+                    # Anti-Spam / Opt-Out check: Do not send invite if recipient expressed disinterest or hostility
+                    opt_out_triggers = [
+                        "stop", "unsubscribe", "remove", "not interested", "scam",
+                        "spam", "fuck", "block", "leave me alone", "dont message",
+                        "don't message", "report", "fake", "stfu", "cancel"
+                    ]
+                    is_opt_out = any(neg in reply_text for neg in opt_out_triggers) or reply_text in ["no", "nope", "nah", "pass"]
+
+                    if is_opt_out:
+                        update_tg_outreach_step2(row["user_id"], "[User Opted Out]", status="opted_out")
+                        log_message("INFO", f"🛑 @{username} opted out ('{reply_text[:40]}'). Step 2 invite omitted.")
+                        continue
+
+                    # Deliver Step 2 VIP invite link
                     msg2 = outreach_generator.generate_step2_invite(row)
                     await client.send_message(username, msg2)
                     update_tg_outreach_step2(row["user_id"], msg2, status="sent_step2")
-                    log_message("SUCCESS", f"🔗 @{username} replied! Delivered Step 2 VIP invite link.")
+                    log_message("SUCCESS", f"🔗 @{username} replied ('{reply_text[:30]}')! Delivered Step 2 VIP invite link.")
                     await asyncio.sleep(random.uniform(15.0, 30.0))
             except PeerFloodError:
                 self.state = "paused"
                 self.activity = "CIRCUIT BREAKER: PeerFloodError during Step 2."
                 log_message("ERROR", "🛑 PeerFloodError during Step 2. Paused immediately.")
                 return
-            except Exception:
-                pass
+            except Exception as e:
+                log_message("WARN", f"Step 2 check error for @{username}: {str(e)[:80]}")
 
 
 telegram_outreach_instance = TelegramOutreachEngine()

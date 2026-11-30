@@ -277,8 +277,8 @@ class RedditBrowserController:
         max_results: int = 5
     ) -> List[Dict[str, Any]]:
         """
-        Scans Reddit for active career and interview discussions matching target keywords.
-        Supports subreddit feeds (r/cscareerquestions, r/jobs) and Reddit search queries.
+        Scans Reddit for active financial trading, crypto, and market discussions matching target keywords.
+        Supports subreddit feeds (r/wallstreetbets, r/options, r/CryptoCurrency) and Reddit search queries.
         """
         clean_target = target_subreddit.strip().replace("r/", "")
         is_search = clean_target.lower().startswith("search:") or clean_target.lower().startswith("kw:")
@@ -356,16 +356,15 @@ class RedditBrowserController:
                             elif not matched_kw:
                                 continue
 
-                            # Enforce tech/software industry relevance filter on broad career subreddits
-                            general_subs = ("resumes", "careerguidance", "jobs", "recruitinghell", "interviews")
+                            # Enforce financial/trading market relevance filter on broad discussion subreddits
+                            general_subs = ("wallstreetbets", "options", "cryptocurrency", "daytrading", "stocks", "forex")
                             if subreddit.lower() in general_subs:
-                                tech_signals = [
-                                    "software", "developer", "engineer", "coding", "programmer", "programming",
-                                    "swe", "sde", "full stack", "frontend", "backend", "web dev", "devops", "cloud",
-                                    "python", "java", "javascript", "react", "c++", "golang", "sql", "data", "ai", "ml",
-                                    "qa", "sdet", "tech", "it ", " it", "cyber", "system design", "leetcode", "computer science"
+                                market_signals = [
+                                    "trade", "trading", "crypto", "btc", "eth", "options", "call", "put", "strike",
+                                    "levels", "support", "resistance", "breakout", "liquidity", "forex", "fx",
+                                    "risk", "stop loss", "leverage", "invalidation", "volume", "setup", "entry", "exit"
                                 ]
-                                if not any(sig in full_lower for sig in tech_signals):
+                                if not any(sig in full_lower for sig in market_signals):
                                     continue
 
                             canonical_url = f"https://www.reddit.com{permalink}" if permalink.startswith("/") else permalink
@@ -482,32 +481,27 @@ class RedditBrowserController:
 
                         if not matched_kw:
                             high_signal_terms = [
-                                "interview", "interviews", "leetcode", "system design", "coding",
-                                "behavioral", "technical round", "coding round", "mock", "resume",
-                                "star method", "recruiter", "hiring", "job offer", "oa", "swe", "sde"
+                                "trading", "price action", "options", "crypto", "btc", "eth",
+                                "liquidity", "forex", "breakout", "invalidation", "risk management",
+                                "stop loss", "leverage", "order block", "levels", "support", "resistance"
                             ]
                             for term in high_signal_terms:
                                 if term in full_lower:
                                     matched_kw = term
                                     break
 
-                        # Inherently relevant subreddits: r/interviews & r/resumes
-                        if not matched_kw and real_subreddit.lower() in ("interviews", "resumes"):
-                            matched_kw = "interview" if real_subreddit.lower() == "interviews" else "resume"
-
                         if not matched_kw:
                             continue
 
-                        # Enforce tech/software industry relevance filter on broad career subreddits
-                        general_subs = ("resumes", "careerguidance", "jobs", "recruitinghell", "interviews")
+                        # Enforce financial/trading market relevance filter on broad discussion subreddits
+                        general_subs = ("wallstreetbets", "options", "cryptocurrency", "daytrading", "stocks", "forex")
                         if real_subreddit.lower() in general_subs:
-                            tech_signals = [
-                                "software", "developer", "engineer", "coding", "programmer", "programming",
-                                "swe", "sde", "full stack", "frontend", "backend", "web dev", "devops", "cloud",
-                                "python", "java", "javascript", "react", "c++", "golang", "sql", "data", "ai", "ml",
-                                "qa", "sdet", "tech", "it ", " it", "cyber", "system design", "leetcode", "computer science"
+                            market_signals = [
+                                "trade", "trading", "crypto", "btc", "eth", "options", "call", "put", "strike",
+                                "levels", "support", "resistance", "breakout", "liquidity", "forex", "fx",
+                                "risk", "stop loss", "leverage", "invalidation", "volume", "setup", "entry", "exit"
                             ]
-                            if not any(sig in full_lower for sig in tech_signals):
+                            if not any(sig in full_lower for sig in market_signals):
                                 continue
 
                         if is_post_commented(p_id, canonical_url):
@@ -545,13 +539,13 @@ class RedditBrowserController:
         dry_run: bool = False
     ) -> Dict[str, Any]:
         """
-        Posts an authentic, insightful career advice comment under a matched Reddit discussion.
+        Posts an authentic, insightful market trading comment under a matched Reddit discussion.
         Supports human typing cadence, reading dwell delays, and circuit breakers.
         """
         post_id = post_data.get("post_id", "unknown")
         author = post_data.get("author", "RedditUser")
         post_text = post_data.get("content", "")
-        keyword = post_data.get("matched_keyword", "interview prep")
+        keyword = post_data.get("matched_keyword", "trading")
         nav_url = post_data.get("url")
         subreddit = post_data.get("subreddit") or target_subreddit.replace("r/", "")
 

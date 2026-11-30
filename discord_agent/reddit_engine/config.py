@@ -10,9 +10,17 @@ if os.path.exists(_local_env):
 _parent_env = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
 if os.path.exists(_parent_env):
     load_dotenv(_parent_env)
+_root_env = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), ".env")
+if os.path.exists(_root_env):
+    load_dotenv(_root_env)
 
 
 class RedditConfig(BaseModel):
+    # Discord / Community Invite Link
+    discord_invite_url: str = Field(
+        default_factory=lambda: os.getenv("DISCORD_INVITE_URL", os.getenv("COMPANY_URL", "https://spikesignals.com"))
+    )
+
     # Reddit Account & Authentication
     reddit_username: Optional[str] = Field(default_factory=lambda: os.getenv("REDDIT_USERNAME", ""))
     reddit_password: Optional[str] = Field(default_factory=lambda: os.getenv("REDDIT_PASSWORD", ""))
@@ -144,15 +152,15 @@ class RedditConfig(BaseModel):
     post_delay_min: int = Field(default_factory=lambda: int(os.getenv("REDDIT_DELAY_MIN", "1800")))
     post_delay_max: int = Field(default_factory=lambda: int(os.getenv("REDDIT_DELAY_MAX", "2700")))
     title_prefix: str = Field(
-        default_factory=lambda: os.getenv("REDDIT_TITLE_PREFIX", "[Interview Prep Guide]")
+        default_factory=lambda: os.getenv("REDDIT_TITLE_PREFIX", "[Market Analysis & Signals]")
     )
     title_templates: List[str] = Field(
         default_factory=lambda: [
-            "{prefix} Technical & Behavioral Interview Breakdown: Core Frameworks ({date})",
-            "Software Engineering Interview Cheat Sheet: Patterns, Traps & STAR Framework • {date}",
-            "Ace Your Next System Design & Behavioral Round: Practical Guidelines ({date})",
-            "Job Search & Interview Prep Blueprint: High-Impact Questions to Ask the Hiring Team ({date})",
-            "{prefix} Key Behavioral & Technical Takeaways for Candidates ({date})"
+            "{prefix} Technical Price Action & Key Levels Breakdown ({date})",
+            "Crypto & Forex Market Cheat Sheet: Liquidity Sweeps, Order Blocks & Structure • {date}",
+            "Daily Risk & Execution Blueprint: High-Probability Setups & Invalidation Levels ({date})",
+            "Institutional Volume & Volatility Breakdown: Key Confluence Zones ({date})",
+            "{prefix} Macro & Micro Technical Takeaways for Active Traders ({date})"
         ]
     )
     first_comment_enabled: bool = Field(
@@ -164,20 +172,20 @@ class RedditConfig(BaseModel):
     first_comment_cta_clean: str = Field(
         default_factory=lambda: os.getenv(
             "REDDIT_FIRST_COMMENT_CLEAN",
-            "**Key Interview Takeaways for Job Seekers:**\n\n"
-            "• **Clarify Constraints First:** Never jump straight into coding or architecture without asking about data bounds, concurrency, and throughput.\n"
-            "• **Master the STAR Method:** Frame your behavioral answers with Situation, Task, Action, and quantifiable Results.\n"
-            "• **Reverse Interviewing:** Always ask the hiring manager about team bottlenecks and 90-day success criteria."
+            "**Key Trading Takeaways for Active Traders:**\n\n"
+            "• **Define Invalidation Before Entry:** Never enter a position without knowing the exact level where your thesis is proven wrong.\n"
+            "• **Size Based on Distance to Stop:** Risk a fixed percentage per trade, never an arbitrary position size.\n"
+            "• **Wait for Confirmation:** Avoid anticipating breakouts; look for retests and volume displacement."
         )
     )
     first_comment_cta_direct: str = Field(
         default_factory=lambda: os.getenv(
             "REDDIT_FIRST_COMMENT_DIRECT",
-            "**Key Interview Takeaways for Job Seekers:**\n\n"
-            "• **Clarify Constraints First:** Always talk through edge cases and constraints out loud before writing code.\n"
-            "• **Structure Behavioral Answers:** Use STAR method (Situation, Task, Action, Result) with real impact metrics.\n\n"
-            "🎯 *Want real-time AI guidance during your mock interview prep?* "
-            "[Check out MyInterview Copilot](https://myinterviewcopilot.com)"
+            "**Key Trading Takeaways for Active Traders:**\n\n"
+            "• **Define Invalidation Before Entry:** Risk a fixed percentage and keep R:R positive.\n"
+            "• **Trade the Retest:** Look for volume confirmation before committing size.\n\n"
+            "🎯 *Looking for institutional flow, liquidation heatmaps & live market setups?* "
+            "[Join our SpikeSignals Trading Community](https://spikesignals.com)"
         )
     )
     media_image_path: str = Field(

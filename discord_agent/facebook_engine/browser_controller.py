@@ -1004,7 +1004,9 @@ class FacebookBrowserController:
         likes_count = 0
         comments_count = 0
         try:
-            for span in el.query_selector_all('span[role="toolbar"] span, div[role="button"] span, span[dir="auto"]'):
+            # Look strictly inside reaction counters and action toolbars (avoid general post body spans)
+            reaction_spans = el.query_selector_all('span[role="toolbar"] span, div[aria-label*="reaction" i] span, div[aria-label*="Like" i] span')
+            for span in reaction_spans:
                 st = (span.inner_text() or "").strip()
                 st_low = st.lower()
                 if "comment" in st_low:

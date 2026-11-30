@@ -1,6 +1,6 @@
 """
 warmup_karma.py - Interactive Reddit Account Karma Warm-Up Helper
-Assists in safely warming up new/low-karma Reddit accounts (like u/Dry_Jaguar_1602)
+Assists in safely warming up new/low-karma Reddit accounts
 to build 20-50+ comment karma on friendly, low-restriction subreddits,
 clearing Reddit's automated platform filter (CQS) and AutoModerator barriers.
 """
@@ -18,6 +18,7 @@ if hasattr(sys.stderr, "reconfigure"):
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from reddit_engine.browser_controller import controller
+from reddit_engine.config import config
 from reddit_engine.database import add_log
 
 
@@ -148,7 +149,9 @@ def main():
         elif choice == "P":
             print("\n[*] Navigating to your Reddit profile comments...")
             try:
-                controller.page.goto("https://www.reddit.com/user/Dry_Jaguar_1602/comments/", timeout=35000)
+                user_handle = (getattr(config, "reddit_username", "") or "").strip().lstrip("u/")
+                profile_url = f"https://www.reddit.com/user/{user_handle}/comments/" if user_handle else "https://www.reddit.com/settings/profile"
+                controller.page.goto(profile_url, timeout=35000)
             except Exception as e:
                 print(f"Notice: {e}")
             input("\n👉 Check your profile in Chrome. Press ENTER to return to menu: ")

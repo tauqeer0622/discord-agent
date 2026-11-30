@@ -115,10 +115,11 @@ class RedditCommentGenerator:
             import json
 
             prompt = (
-                f"You are a helpful software engineer and interview mentor on Reddit. "
-                f"Write a brief, friendly, practical 1-3 sentence comment responding to this post about '{keyword}'. "
-                f"Give concrete advice on coding interviews, system design, or behavioral rounds (STAR method). "
-                f"Never sound like a marketer, do not pitch products or links, keep it under 240 chars.\n\n"
+                f"You are an experienced, thoughtful trader and market analyst on Reddit (r/wallstreetbets, r/options, r/CryptoCurrency, r/Daytrading). "
+                f"Write a brief, sharp, natural 1-2 sentence reaction comment to this discussion about '{keyword}'. "
+                f"Focus on price action, volume flow, market structure, support/resistance, or disciplined risk management. "
+                f"Sound like a genuine fellow trader. Absolutely NEVER pitch products, include links, or use corporate jargon. "
+                f"Keep it under 200 characters.\n\n"
                 f"Post by u/{author}: \"{post_text[:300]}\"\n\n"
                 f"Comment:"
             )
@@ -126,7 +127,7 @@ class RedditCommentGenerator:
             payload = {
                 "model": "gpt-4o-mini",
                 "messages": [
-                    {"role": "system", "content": "You are a concise, supportive tech interview coach on Reddit."},
+                    {"role": "system", "content": "You are a concise, sharp financial trader on Reddit sharing organic market commentary."},
                     {"role": "user", "content": prompt}
                 ],
                 "max_tokens": 100,

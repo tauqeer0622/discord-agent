@@ -325,7 +325,7 @@ class InstagramBrowserController:
     def discover_posts_by_hashtag(self, hashtag: str, max_posts: int = 4) -> List[Dict[str, Any]]:
         """
         Discovers active, relevant Instagram Reels & Posts directly under a target hashtag
-        (e.g., https://www.instagram.com/explore/tags/codinginterview/).
+        (e.g., https://www.instagram.com/explore/tags/trading/).
         Extracts fresh post links while respecting post deduplication.
         """
         clean_tag = hashtag.strip().replace("#", "")
@@ -388,7 +388,7 @@ class InstagramBrowserController:
                             "post_id": post_code,
                             "url": full_url,
                             "author": "creator",
-                            "caption": f"Coding interview prep #{clean_tag}",
+                            "caption": f"Trading and market analysis #{clean_tag}",
                             "hashtag": clean_tag
                         })
                         if len(results) >= max_posts:
@@ -415,7 +415,7 @@ class InstagramBrowserController:
         post_id = post_data.get("post_id", "unknown")
         author = post_data.get("author", "creator")
         caption = post_data.get("caption", "")
-        hashtag = post_data.get("hashtag", "codinginterview")
+        hashtag = post_data.get("hashtag", "trading")
 
         if dry_run:
             msg = f"[DRY RUN] Would comment on Instagram post by @{author}: \"{comment_text[:50]}...\""

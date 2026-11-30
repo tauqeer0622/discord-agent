@@ -44,8 +44,9 @@ class TelegramOutreachGenerator:
     def _strip_urls(self, text: str) -> str:
         """Hard safety strip: Step 1 cold DMs must NEVER contain links or invite URLs."""
         cleaned = re.sub(r'https?://\S+', '', text)
-        cleaned = re.sub(r't\.me/\S+', '', cleaned)
-        cleaned = re.sub(r'discord\.gg/\S+', '', cleaned)
+        cleaned = re.sub(r'www\.\S+', '', cleaned)
+        cleaned = re.sub(r'(?:t\.me|discord\.gg|bit\.ly)/\S+', '', cleaned)
+        cleaned = re.sub(r'\b[a-zA-Z0-9-]+\.(?:com|org|io|gg|me|co|app|xyz|link|net)\b\S*', '', cleaned, flags=re.IGNORECASE)
         return re.sub(r'\s+', ' ', cleaned).strip()
 
     def _clean_group_name(self, source_channel: str) -> str:
@@ -96,7 +97,7 @@ class TelegramOutreachGenerator:
         return random.choice(templates)
 
     def _generate_with_gemini(self, name: str, group: str, intent: str, api_key: str) -> Optional[str]:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={api_key}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
         prompt = (
             f"Write a short, friendly, casual 1-to-2 sentence Telegram DM icebreaker to {name}, "
             f"whom I saw in the '{group}' Telegram trading group (focus: {intent}).\n"

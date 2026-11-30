@@ -76,15 +76,15 @@ def get_outreach_eligible_users(limit: int = 10) -> List[Dict[str, Any]]:
         return []
 
     try:
-        # 1. Get list of user_ids already contacted in tg_outreach
+        # 1. Get list of user_ids already contacted in live tg_outreach
         contacted_ids = set()
         with _get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute("SELECT user_id FROM tg_outreach")
+            cursor.execute("SELECT user_id FROM tg_outreach WHERE mode = 'live'")
             for r in cursor.fetchall():
                 contacted_ids.add(str(r["user_id"]))
 
-        # 2. Query telegram_local_storage.db for eligible leads
+        # 2. Query telegram_local_storage.db for eligible leads across the entire scraped audience
         eligible = []
         with _get_connection(AUDIENCE_DB_PATH) as conn:
             cursor = conn.cursor()
@@ -94,22 +94,27 @@ def get_outreach_eligible_users(limit: int = 10) -> List[Dict[str, Any]]:
                 WHERE username IS NOT NULL AND username != ''
                   AND LOWER(username) NOT LIKE '%bot'
                 ORDER BY user_id ASC
-                LIMIT ?
-            """, (limit * 5,))
+            """)
 
-            for r in cursor.fetchall():
-                uid = str(r["user_id"])
-                if uid not in contacted_ids:
-                    eligible.append({
-                        "user_id": uid,
-                        "username": r["username"].lstrip("@"),
-                        "first_name": r["first_name"] or "",
-                        "last_name": r["last_name"] or "",
-                        "source_channel": r["source_channel"] or "",
-                        "intent_tags": "crypto_trader"
-                    })
-                    if len(eligible) >= limit:
-                        break
+            while True:
+                rows = cursor.fetchmany(500)
+                if not rows:
+                    break
+                for r in rows:
+                    uid = str(r["user_id"])
+                    if uid not in contacted_ids:
+                        eligible.append({
+                            "user_id": uid,
+                            "username": r["username"].lstrip("@"),
+                            "first_name": r["first_name"] or "",
+                            "last_name": r["last_name"] or "",
+                            "source_channel": r["source_channel"] or "",
+                            "intent_tags": "crypto_trader"
+                        })
+                        if len(eligible) >= limit:
+                            break
+                if len(eligible) >= limit:
+                    break
         return eligible
     except Exception as e:
         log_message("ERROR", f"Error fetching outreach eligible users: {e}")

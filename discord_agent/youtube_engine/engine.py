@@ -168,7 +168,7 @@ class YouTubeEngine:
                 stream_title=tab_info.get("stream_title") or "YouTube Video",
                 message_text=text,
                 mode="live",
-                status="sent" if is_success else "failed",
+                status="success" if is_success else "failed",
                 error_message=res.get("error") if not is_success else None
             )
 

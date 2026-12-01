@@ -12,6 +12,8 @@ automation workflows:
 
 import os
 import sys
+import shutil
+import tempfile
 import unittest
 import threading
 import time
@@ -46,6 +48,47 @@ import discord_agent.youtube_engine.database as yt_db
 
 import discord_agent.instagram_engine.comment_generator as ig_cg
 import discord_agent.instagram_engine.database as ig_db
+
+_TEST_DB_TMPDIR = None
+_ORIG_DB_PATHS = {}
+
+
+def setUpModule():
+    """Isolate all engine SQLite databases to a temporary directory so tests never pollute production data."""
+    global _TEST_DB_TMPDIR, _ORIG_DB_PATHS
+    _TEST_DB_TMPDIR = tempfile.mkdtemp(prefix="discord_agent_test_dbs_")
+    _ORIG_DB_PATHS = {
+        "x_dir": x_db.DB_DIR,
+        "x_path": x_db.DB_PATH,
+        "reddit": reddit_db.DB_PATH,
+        "facebook": fb_db.DB_PATH,
+        "youtube": yt_db.config.db_path,
+        "instagram": ig_db.DB_PATH,
+    }
+    x_db.DB_DIR = _TEST_DB_TMPDIR
+    x_db.DB_PATH = os.path.join(_TEST_DB_TMPDIR, "x_test.db")
+    reddit_db.DB_PATH = os.path.join(_TEST_DB_TMPDIR, "reddit_test.db")
+    fb_db.DB_PATH = os.path.join(_TEST_DB_TMPDIR, "fb_test.db")
+    yt_db.config.db_path = os.path.join(_TEST_DB_TMPDIR, "yt_test.db")
+    ig_db.DB_PATH = os.path.join(_TEST_DB_TMPDIR, "ig_test.db")
+
+    x_db.init_db()
+    reddit_db.init_db()
+    fb_db.init_db()
+    yt_db.init_db()
+    ig_db.init_db()
+
+
+def tearDownModule():
+    """Restore production DB paths and remove temporary test databases."""
+    x_db.DB_DIR = _ORIG_DB_PATHS.get("x_dir", x_db.DB_DIR)
+    x_db.DB_PATH = _ORIG_DB_PATHS.get("x_path", x_db.DB_PATH)
+    reddit_db.DB_PATH = _ORIG_DB_PATHS.get("reddit", reddit_db.DB_PATH)
+    fb_db.DB_PATH = _ORIG_DB_PATHS.get("facebook", fb_db.DB_PATH)
+    yt_db.config.db_path = _ORIG_DB_PATHS.get("youtube", yt_db.config.db_path)
+    ig_db.DB_PATH = _ORIG_DB_PATHS.get("instagram", ig_db.DB_PATH)
+    if _TEST_DB_TMPDIR and os.path.exists(_TEST_DB_TMPDIR):
+        shutil.rmtree(_TEST_DB_TMPDIR, ignore_errors=True)
 
 
 class TestCuratedCommentsEdgeCases(unittest.TestCase):
@@ -373,6 +416,39 @@ class TestEnginePacingAndSafetyLimits(unittest.TestCase):
         self.assertIsInstance(res, dict)
         self.assertTrue(res.get("success"))
         self.assertEqual(res.get("mode"), "dry_run")
+
+    def test_x_post_reply_verified_author_skip_no_nameerror(self):
+        """Regression test: skipping a verified author in post_reply must extract handle cleanly without NameError."""
+        from unittest.mock import MagicMock, patch
+        from discord_agent.x_engine.browser_controller import BrowserController
+
+        ctrl = BrowserController()
+        ctrl.ensure_active = MagicMock(return_value=True)
+        ctrl._simulate_reading_dwell = MagicMock()
+
+        verified_badge = MagicMock()
+        user_name_elem = MagicMock()
+        user_name_elem.inner_text.return_value = "Big Trader\n@big_verified_trader"
+        user_name_elem.query_selector.return_value = verified_badge
+
+        main_art = MagicMock()
+        main_art.query_selector.side_effect = lambda sel: user_name_elem if "User-Name" in sel else None
+
+        mock_page = MagicMock()
+        mock_page.is_closed.return_value = False
+        mock_page.query_selector.side_effect = lambda sel: main_art if sel == 'article[data-testid="tweet"]' else None
+        ctrl.page = mock_page
+
+        with patch("discord_agent.x_engine.browser_controller.config.skip_verified_accounts", True):
+            res = ctrl.post_reply(
+                tweet_id="12345",
+                tweet_url="https://x.com/big_verified_trader/status/12345",
+                reply_text="Clean liquidity sweep setup.",
+                dry_run=False
+            )
+        self.assertFalse(res.get("success"))
+        self.assertEqual(res.get("reason"), "verified_author_skipped")
+        self.assertIn("@big_verified_trader", res.get("message", ""))
 
     def test_turso_fast_probe_and_fallback(self):
         """Test Turso socket probe correctly detects unreachable host within timeout."""

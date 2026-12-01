@@ -5,7 +5,7 @@ import random
 import urllib.request
 from typing import Optional, Dict, Any
 
-from telegram_engine.config import TELEGRAM_INVITE_LINK
+from .config import TELEGRAM_INVITE_LINK
 
 
 GREETINGS = [

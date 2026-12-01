@@ -196,7 +196,7 @@ def get_stats() -> Dict[str, Any]:
 
     since_today = (datetime.utcnow() - timedelta(hours=24)).strftime("%Y-%m-%d %H:%M:%S")
     
-    cursor.execute("SELECT COUNT(*) as today FROM comments WHERE status = 'success' AND posted_at >= ?", (since_today,))
+    cursor.execute("SELECT COUNT(*) as today FROM comments WHERE status = 'success' AND mode = 'live' AND posted_at >= ?", (since_today,))
     comments_today = cursor.fetchone()["today"]
 
     cursor.execute("SELECT COUNT(*) as live FROM comments WHERE mode = 'live' AND status = 'success'")
@@ -229,9 +229,9 @@ def get_recent_comments(limit: int = 50) -> List[Dict[str, Any]]:
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("""
-        SELECT c.*, p.content as original_tweet, p.url as tweet_url 
-        FROM comments c 
-        LEFT JOIN posts p ON c.tweet_id = p.tweet_id 
+        SELECT c.*, p.content as original_tweet, p.url as tweet_url, p.matched_keyword as matched_keyword
+        FROM comments c
+        LEFT JOIN posts p ON c.tweet_id = p.tweet_id
         ORDER BY c.posted_at DESC LIMIT ?
     """, (limit,))
     rows = [dict(row) for row in cursor.fetchall()]

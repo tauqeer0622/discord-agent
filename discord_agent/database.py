@@ -908,7 +908,7 @@ def upsert_user(user_data):
         update_doc["$addToSet"] = add_to_set
 
     get_collection("discord_users").update_one(
-        {"user_id": user_id},
+        {"user_id": user_data["user_id"]},
         update_doc,
         upsert=True,
     )

@@ -3,11 +3,11 @@ import sqlite3
 from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
 
-from telegram_engine.config import DB_PATH, AUDIENCE_DB_PATH, TELEGRAM_DAILY_DM_LIMIT
+from .config import DB_PATH, AUDIENCE_DB_PATH, TELEGRAM_DAILY_DM_LIMIT
 
 
-def _get_connection(path: str = DB_PATH) -> sqlite3.Connection:
-    conn = sqlite3.connect(path, timeout=15.0)
+def _get_connection(path: Optional[str] = None) -> sqlite3.Connection:
+    conn = sqlite3.connect(path or DB_PATH, timeout=15.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode = WAL")
     conn.execute("PRAGMA busy_timeout = 5000")

@@ -2385,20 +2385,30 @@ class CommandCenterClient(discord.Client):
                 cfg.max_concurrent_streams = max(1, min(10, int(data["max_concurrent_streams"])))
             if "cycle_interval_seconds" in data:
                 cfg.cycle_interval_seconds = max(15, int(data["cycle_interval_seconds"]))
-            if "daily_message_limit" in data:
-                cfg.daily_message_limit = max(0, int(data["daily_message_limit"]))
+            if "daily_message_limit" in data or "daily_comment_limit" in data:
+                limit_val = data.get("daily_message_limit", data.get("daily_comment_limit"))
+                cfg.daily_message_limit = max(0, int(limit_val))
             if "dry_run" in data:
                 cfg.dry_run = bool(data["dry_run"])
             if "headless" in data:
                 cfg.headless = bool(data["headless"])
+            if "warmup_mode" in data:
+                cfg.warmup_mode = bool(data["warmup_mode"])
             if "company_name" in data and isinstance(data["company_name"], str):
                 cfg.company_name = data["company_name"]
+            if "company_one_liner" in data and isinstance(data["company_one_liner"], str):
+                cfg.company_one_liner = data["company_one_liner"]
+            if "company_url" in data and isinstance(data["company_url"], str) and data["company_url"].strip():
+                cfg.company_url = data["company_url"].strip()
             if "discovery_mode" in data and isinstance(data["discovery_mode"], str):
                 cfg.discovery_mode = data["discovery_mode"]
                 os.environ["YT_DISCOVERY_MODE"] = data["discovery_mode"]
             if "global_keywords" in data and isinstance(data["global_keywords"], str):
                 cfg.global_keywords_raw = data["global_keywords"]
                 os.environ["YT_GLOBAL_KEYWORDS"] = data["global_keywords"]
+            elif "target_keywords" in data and isinstance(data["target_keywords"], str) and data["target_keywords"].strip():
+                cfg.global_keywords_raw = data["target_keywords"]
+                os.environ["YT_GLOBAL_KEYWORDS"] = data["target_keywords"]
 
             # Persist to .env files (discord_agent/.env and root .env) with auto-append for missing keys
             yt_env_map = {
@@ -2412,7 +2422,10 @@ class CommandCenterClient(discord.Client):
                 "YT_DAILY_MESSAGE_LIMIT": getattr(cfg, "daily_message_limit", None),
                 "YT_DRY_RUN": getattr(cfg, "dry_run", None),
                 "YT_HEADLESS": getattr(cfg, "headless", None),
+                "YT_WARMUP_MODE": getattr(cfg, "warmup_mode", None),
                 "YT_COMPANY_NAME": getattr(cfg, "company_name", None),
+                "YT_COMPANY_ONE_LINER": getattr(cfg, "company_one_liner", None),
+                "YT_COMPANY_URL": getattr(cfg, "company_url", None),
                 "YT_DISCOVERY_MODE": getattr(cfg, "discovery_mode", None),
                 "YT_GLOBAL_KEYWORDS": getattr(cfg, "global_keywords_raw", None),
             }

@@ -1,5 +1,7 @@
 import os
 import sys
+import shutil
+import tempfile
 import unittest
 
 # Ensure discord_agent is on sys.path
@@ -9,6 +11,24 @@ from telegram_engine.config import TELEGRAM_DAILY_DM_LIMIT
 from telegram_engine.outreach_generator import outreach_generator
 from telegram_engine import database as tg_db
 from telegram_engine.outreach import telegram_outreach_instance
+
+_TG_TEST_TMPDIR = None
+_ORIG_TG_DB_PATH = None
+
+
+def setUpModule():
+    """Isolate Telegram outreach SQLite DB to a temp directory during tests."""
+    global _TG_TEST_TMPDIR, _ORIG_TG_DB_PATH
+    _TG_TEST_TMPDIR = tempfile.mkdtemp(prefix="tg_outreach_test_")
+    _ORIG_TG_DB_PATH = tg_db.DB_PATH
+    tg_db.DB_PATH = os.path.join(_TG_TEST_TMPDIR, "tg_outreach_test.db")
+    tg_db.init_db()
+
+
+def tearDownModule():
+    tg_db.DB_PATH = _ORIG_TG_DB_PATH or tg_db.DB_PATH
+    if _TG_TEST_TMPDIR and os.path.exists(_TG_TEST_TMPDIR):
+        shutil.rmtree(_TG_TEST_TMPDIR, ignore_errors=True)
 
 
 class TestTelegramOutreachGenerator(unittest.TestCase):

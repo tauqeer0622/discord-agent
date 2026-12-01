@@ -751,6 +751,25 @@ class BrowserController:
         except Exception:
             pass
 
+    def _get_logged_in_handle(self) -> Optional[str]:
+        """Extract the currently logged-in X account handle from sidebar DOM."""
+        try:
+            if not self.page or self.page.is_closed():
+                return None
+            profile_link = self.page.query_selector('a[data-testid="AppTabBar_Profile_Link"]')
+            if profile_link:
+                href = (profile_link.get_attribute("href") or "").strip("/")
+                if href and "/" not in href:
+                    return href
+            switcher = self.page.query_selector('[data-testid="SideNav_AccountSwitcher_Button"]')
+            if switcher:
+                for token in (switcher.inner_text() or "").split():
+                    if token.startswith("@") and len(token) > 1:
+                        return token.lstrip("@")
+        except Exception:
+            pass
+        return None
+
     def post_reply(
         self,
         tweet_id: str,
@@ -798,9 +817,20 @@ class BrowserController:
                 # FOLLOWER SIZE CEILING & VERIFIED STATUS GUARDRAIL:
                 # Accounts with >10k followers or verified checkmarks algorithmically fold standard replies into "Discover more" / "probable spam"
                 user_name_elem = main_art.query_selector('[data-testid="User-Name"]')
+                author_handle = "author"
+                if user_name_elem:
+                    for part in (user_name_elem.inner_text() or "").split():
+                        if part.startswith("@") and len(part) > 1:
+                            author_handle = part.lstrip("@")
+                            break
+                if author_handle == "author" and tweet_url and "x.com/" in tweet_url:
+                    parts = tweet_url.split("x.com/", 1)[1].split("/")
+                    if parts and parts[0] not in ("i", "search"):
+                        author_handle = parts[0]
+
                 if user_name_elem and getattr(config, "skip_verified_accounts", True):
                     if user_name_elem.query_selector('svg[data-testid="icon-verified"]'):
-                        err_msg = f"Author @{author} is a verified account. Skipping to avoid algorithmic reply suppression."
+                        err_msg = f"Author @{author_handle} is a verified account. Skipping to avoid algorithmic reply suppression."
                         add_log("INFO", f"Tweet {tweet_id}: {err_msg}")
                         return {"success": False, "mode": "live", "message": err_msg, "reason": "verified_author_skipped"}
 
@@ -875,19 +905,22 @@ class BrowserController:
                 add_log("INFO", f"Tweet {tweet_id}: {err_msg}")
                 return {"success": False, "mode": "live", "message": err_msg, "reason": "restricted"}
 
-            # Live In-DOM Duplicate Verification: Check if @tauqeer0622 has already replied in this thread
+            # Live In-DOM Duplicate Verification: Check if logged-in account already replied in this thread
+            active_handle = self._get_logged_in_handle()
             has_already_replied = False
-            try:
-                for art_el in self.page.query_selector_all('article[data-testid="tweet"]'):
-                    art_txt = (art_el.inner_text() or "").lower()
-                    if "@tauqeer0622" in art_txt or "tauqeer0622" in art_txt:
-                        has_already_replied = True
-                        break
-            except Exception:
-                pass
+            if active_handle:
+                handle_lower = active_handle.lower()
+                try:
+                    for art_el in self.page.query_selector_all('article[data-testid="tweet"]'):
+                        art_txt = (art_el.inner_text() or "").lower()
+                        if f"@{handle_lower}" in art_txt:
+                            has_already_replied = True
+                            break
+                except Exception:
+                    pass
 
             if has_already_replied:
-                warn_msg = f"Live thread check: @tauqeer0622 already replied to tweet {tweet_id}. Skipping duplicate submission."
+                warn_msg = f"Live thread check: @{active_handle} already replied to tweet {tweet_id}. Skipping duplicate submission."
                 add_log("INFO", f"🛡️ {warn_msg}")
                 return {"success": False, "mode": "live", "message": warn_msg, "reason": "already_replied"}
 
@@ -1030,18 +1063,31 @@ class BrowserController:
 
             # 1. Verify GraphQL API response
             created_rest_id = None
+            api_handle = None
             if create_tweet_api:
+                api_status = create_tweet_api.get("status", 200)
                 if create_tweet_api.get("json") and "errors" in create_tweet_api["json"]:
                     err_msg = create_tweet_api["json"]["errors"][0].get("message", "API Error")
                     add_log("ERROR", f"X API rejected reply: {err_msg}")
                     if "TwitterUserNotSuspended" in err_msg or "suspended" in err_msg.lower():
                         return {"success": False, "mode": "live", "message": f"Account suspended: {err_msg}", "error_type": "ACCOUNT_SUSPENDED"}
                     return {"success": False, "mode": "live", "message": f"Post rejected by X: {err_msg}"}
+                elif api_status >= 400:
+                    err_msg = f"X API returned HTTP {api_status} while posting reply."
+                    add_log("ERROR", err_msg)
+                    return {"success": False, "mode": "live", "message": err_msg}
                 elif create_tweet_api.get("json"):
                     try:
                         res_data = create_tweet_api["json"].get("data", {}).get("create_tweet", {})
                         tweet_res = res_data.get("tweet_results", {}).get("result", {})
                         created_rest_id = tweet_res.get("rest_id")
+                        api_handle = (
+                            tweet_res.get("core", {})
+                            .get("user_results", {})
+                            .get("result", {})
+                            .get("legacy", {})
+                            .get("screen_name")
+                        )
                     except Exception:
                         pass
 
@@ -1074,7 +1120,8 @@ class BrowserController:
                     add_log("ERROR", err_msg)
                     return {"success": False, "mode": "live", "message": err_msg}
 
-            reply_url = f"https://x.com/tauqeer0622/status/{created_rest_id}" if created_rest_id else None
+            reply_handle = api_handle or active_handle or "i/web"
+            reply_url = f"https://x.com/{reply_handle}/status/{created_rest_id}" if created_rest_id else None
             img_status = f" + image [{os.path.basename(image_path)}]" if (image_path and image_attached) else ""
             reply_log_info = f" (Reply URL: {reply_url})" if reply_url else ""
             add_log("SUCCESS", f"Live comment successfully posted to tweet {tweet_id}{img_status}!{reply_log_info}")

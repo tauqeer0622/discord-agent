@@ -103,7 +103,6 @@ async def run():
         except Exception as e:
             print("Timeout waiting for login. You didn't log in fast enough, or closed the window.")
             await context.close()
-            await browser.close()
             return
 
         # Give discord a moment to fully load

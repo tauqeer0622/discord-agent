@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 
 from telethon import TelegramClient
-from telegram_engine import patch_telethon
+from . import patch_telethon
 from telethon.errors import (
     PeerFloodError,
     FloodWaitError,
@@ -17,7 +17,7 @@ from telethon.errors import (
     InputUserDeactivatedError,
 )
 
-from telegram_engine.config import (
+from .config import (
     TELEGRAM_API_ID,
     TELEGRAM_API_HASH,
     OUTREACH_SESSION_FILE,
@@ -28,7 +28,7 @@ from telegram_engine.config import (
     TELEGRAM_INVITE_LINK,
     TELEGRAM_AUTO_SEND_STEP2,
 )
-from telegram_engine.database import (
+from .database import (
     init_db,
     log_message,
     get_outreach_eligible_users,
@@ -38,7 +38,7 @@ from telegram_engine.database import (
     get_tg_outreach_count_today,
     get_tg_outreach_stats,
 )
-from telegram_engine.outreach_generator import outreach_generator
+from .outreach_generator import outreach_generator
 
 
 class TelegramOutreachEngine:

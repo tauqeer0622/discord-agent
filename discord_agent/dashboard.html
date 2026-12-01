@@ -5226,6 +5226,7 @@ window.addEventListener('load', async () => {
     loadRedditStatus();
     loadFacebookStatus();
     loadYouTubeStatus();
+    loadInstagramStatus();
   }
 });
 
@@ -6506,13 +6507,13 @@ async function loadYouTubeStatus() {
       $('ytAccountBadge').style.color = isConn ? '#4ade80' : '#fca5a5';
     }
 
-    const commentLimit = (data.config?.daily_comment_limit === 0 || data.config?.daily_message_limit === 0) ? '∞' : (data.config?.daily_comment_limit || '∞');
+    const commentLimit = (data.config?.daily_message_limit === 0 || data.config?.daily_comment_limit === 0) ? '∞' : (data.config?.daily_message_limit || data.config?.daily_comment_limit || '∞');
     if ($('ytStatScanned')) $('ytStatScanned').textContent = data.stats?.total_scanned || 0;
     if ($('ytStatTodayComments')) $('ytStatTodayComments').textContent = `${data.stats?.comments_today || 0} / ${commentLimit}`;
     if ($('ytStatTotalComments')) $('ytStatTotalComments').textContent = data.stats?.total_comments || data.stats?.successful_comments || 0;
 
-    const targets = data.config?.target_queries || ['crypto trading', 'bitcoin technical analysis'];
-    if ($('ytStatActiveQueries')) $('ytStatActiveQueries').textContent = targets.length;
+    const kwList = (data.config?.global_keywords || '').split(',').map(s => s.trim()).filter(Boolean);
+    if ($('ytStatActiveKeywords')) $('ytStatActiveKeywords').textContent = kwList.length || (data.config?.target_queries || []).length || 6;
 
     const aiBadge = $('ytAiModeBadge');
     if (aiBadge) {
@@ -6524,18 +6525,13 @@ async function loadYouTubeStatus() {
       const cfg = data.config;
       if ($('ytCfgCompanyName')) $('ytCfgCompanyName').value = cfg.company_name || '';
       if ($('ytCfgCompanyOneLiner')) $('ytCfgCompanyOneLiner').value = cfg.company_one_liner || '';
-      if ($('ytCfgCompanyCta')) $('ytCfgCompanyCta').value = cfg.company_cta || '';
-      if ($('ytCfgCompanyUrl')) $('ytCfgCompanyUrl').value = cfg.company_url || '';
-      if ($('ytCfgQueries')) $('ytCfgQueries').value = Array.isArray(cfg.target_queries) ? cfg.target_queries.join(', ') : (cfg.target_queries || '');
-      if ($('ytCfgKeywords')) $('ytCfgKeywords').value = Array.isArray(cfg.target_keywords) ? cfg.target_keywords.join(', ') : (cfg.target_keywords || '');
-      if ($('ytCfgNegKeywords')) $('ytCfgNegKeywords').value = Array.isArray(cfg.negative_keywords) ? cfg.negative_keywords.join(', ') : (cfg.negative_keywords || '');
-      if ($('ytCfgDailyLimit')) $('ytCfgDailyLimit').value = cfg.daily_comment_limit || 15;
+      if ($('ytCfgKeywords')) $('ytCfgKeywords').value = cfg.global_keywords || (Array.isArray(cfg.target_keywords) ? cfg.target_keywords.join(', ') : (cfg.target_keywords || ''));
+      if ($('ytCfgDailyLimit')) $('ytCfgDailyLimit').value = cfg.daily_message_limit ?? cfg.daily_comment_limit ?? 0;
       if ($('ytCfgMinDelay')) $('ytCfgMinDelay').value = cfg.min_delay_seconds || 180;
       if ($('ytCfgMaxDelay')) $('ytCfgMaxDelay').value = cfg.max_delay_seconds || 420;
-      if ($('ytCfgMaxViews')) $('ytCfgMaxViews').value = cfg.max_video_views || 250000;
-      if ($('ytCfgMinLikes')) $('ytCfgMinLikes').value = cfg.min_video_likes || 5;
       if ($('ytCfgDryRun')) $('ytCfgDryRun').checked = Boolean(cfg.dry_run);
       if ($('ytCfgHeadless')) $('ytCfgHeadless').checked = Boolean(cfg.headless);
+      if ($('ytCfgWarmup')) $('ytCfgWarmup').checked = Boolean(cfg.warmup_mode);
       isYtConfigLoaded = true;
     }
 
@@ -6782,7 +6778,7 @@ function renderYouTubeScannedVideos(videos) {
 }
 
 function filterYouTubeFeed() {
-  const query = ($('ytFeedSearchInput')?.value || '').toLowerCase().trim();
+  const query = ($('ytSearchInput')?.value || '').toLowerCase().trim();
   if (activeYtSubtab === 'comments') {
     if (!query) { renderYouTubeComments(allYtComments); return; }
     const filtered = allYtComments.filter(c =>
@@ -6817,18 +6813,13 @@ async function saveYouTubeConfig() {
   const payload = {
     company_name: $('ytCfgCompanyName')?.value || '',
     company_one_liner: $('ytCfgCompanyOneLiner')?.value || '',
-    company_cta: $('ytCfgCompanyCta')?.value || '',
-    company_url: $('ytCfgCompanyUrl')?.value || '',
-    target_queries: $('ytCfgQueries')?.value || '',
-    target_keywords: $('ytCfgKeywords')?.value || '',
-    negative_keywords: $('ytCfgNegKeywords')?.value || '',
-    daily_comment_limit: parseInt($('ytCfgDailyLimit')?.value || '15', 10),
+    global_keywords: $('ytCfgKeywords')?.value || '',
+    daily_message_limit: parseInt($('ytCfgDailyLimit')?.value || '0', 10),
     min_delay_seconds: parseInt($('ytCfgMinDelay')?.value || '180', 10),
     max_delay_seconds: parseInt($('ytCfgMaxDelay')?.value || '420', 10),
-    max_video_views: parseInt($('ytCfgMaxViews')?.value || '250000', 10),
-    min_video_likes: parseInt($('ytCfgMinLikes')?.value || '5', 10),
     dry_run: Boolean($('ytCfgDryRun')?.checked),
     headless: Boolean($('ytCfgHeadless')?.checked),
+    warmup_mode: Boolean($('ytCfgWarmup')?.checked),
   };
   try {
     const res = await fetch('/api/youtube/config', {
@@ -6837,32 +6828,59 @@ async function saveYouTubeConfig() {
       body: JSON.stringify(payload)
     });
     const data = await res.json();
-    if (data.status === 'updated') {
+    if (data.status === 'saved' || data.status === 'updated') {
       if (btn) btn.textContent = '✅ Saved!';
-      setTimeout(() => { if (btn) { btn.disabled = false; btn.textContent = '💾 Save Config'; } }, 2000);
+      setTimeout(() => { if (btn) { btn.disabled = false; btn.textContent = '💾 Save Configuration'; } }, 2000);
       loadYouTubeLogs();
       loadYouTubeStatus();
     } else {
       alert('Error: ' + (data.error || 'Failed to update YouTube config.'));
-      if (btn) { btn.disabled = false; btn.textContent = '💾 Save Config'; }
+      if (btn) { btn.disabled = false; btn.textContent = '💾 Save Configuration'; }
     }
   } catch (e) {
     alert('Failed to save config: ' + e);
-    if (btn) { btn.disabled = false; btn.textContent = '💾 Save Config'; }
+    if (btn) { btn.disabled = false; btn.textContent = '💾 Save Configuration'; }
+  }
+}
+
+async function testGenerateYouTubeComment() {
+  const btn = $('btnTestYtGenerate');
+  const title = $('ytTestVideoTitle')?.value || 'Live Day Trading NQ Futures';
+  const channel = $('ytTestChannelName')?.value || 'Crypto Daily Signals';
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Simulating...'; }
+  try {
+    const res = await fetch('/api/youtube/test/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stream_title: title, channel_name: channel })
+    });
+    const data = await res.json();
+    const out = data.generated_message || data.message || '';
+    if (out) {
+      if ($('ytTestResultBox')) $('ytTestResultBox').style.display = 'block';
+      if ($('ytTestResultText')) $('ytTestResultText').textContent = out;
+      if ($('ytTestCharCount')) $('ytTestCharCount').textContent = `${out.length} / 200 chars`;
+    } else {
+      alert('Generation failed: ' + (data.error || 'Unknown error'));
+    }
+  } catch (e) {
+    alert('Simulation error: ' + e);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '✨ Simulate Generated YouTube Comment'; }
   }
 }
 
 async function submitSingleYouTubeComment() {
-  const videoUrl = $('ytCommentTargetVideo')?.value || '';
-  const commentText = $('ytManualCommentText')?.value || '';
+  const videoUrl = ($('ytManualVideoUrl')?.value || '').trim();
+  const commentText = ($('ytManualCommentText')?.value || '').trim();
   const btn = $('btnCommentYouTubeNow');
   const msg = $('ytCommentStatusMsg');
 
-  if (!videoUrl.trim() || !commentText.trim()) {
+  if (!videoUrl) {
     if (msg) {
       msg.style.display = 'block';
       msg.style.color = '#f87171';
-      msg.textContent = 'Please provide both a video URL and comment text.';
+      msg.textContent = 'Please enter a YouTube video or live stream URL.';
     }
     return;
   }
@@ -6874,13 +6892,13 @@ async function submitSingleYouTubeComment() {
     const res = await fetch('/api/youtube/comment-now', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ video_url: videoUrl, comment_text: commentText })
+      body: JSON.stringify({ video_url: videoUrl, comment_text: commentText || null })
     });
     const data = await res.json();
     if (data.success) {
       if (msg) {
         msg.style.color = '#4ade80';
-        msg.innerHTML = `✅ Comment placed on video! <a href="${videoUrl}" target="_blank" style="color:#f87171;text-decoration:underline;font-weight:700">View on YouTube ➔</a>`;
+        msg.innerHTML = `✅ Comment placed on video! <a href="${esc(videoUrl)}" target="_blank" style="color:#f87171;text-decoration:underline;font-weight:700">View on YouTube ➔</a>`;
       }
       setTimeout(refreshYouTubeDashboard, 2000);
     } else {
@@ -6892,7 +6910,7 @@ async function submitSingleYouTubeComment() {
   } catch (e) {
     if (msg) { msg.style.color = '#f87171'; msg.textContent = 'Request error: ' + e; }
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '💬 Comment on Video Now'; }
+    if (btn) { btn.disabled = false; btn.textContent = '💬 Comment on YouTube Video Now'; }
   }
 }
 
@@ -6976,7 +6994,10 @@ async function loadInstagramStatus() {
 
 function renderInstagramStatus(data) {
   if (!data) return;
-  const state = data.state || 'stopped';
+  const eng = data.engine || {};
+  const stats = data.stats || {};
+  const cfg = data.config || {};
+  const state = eng.state || data.state || 'stopped';
   const isRunning = state === 'running';
 
   const badge = $('igEngineStateBadge');
@@ -7004,19 +7025,22 @@ function renderInstagramStatus(data) {
 
   const act = $('igActivityIndicator');
   if (act) {
-    act.textContent = 'Activity: ' + (data.activity || 'Standby');
+    act.textContent = 'Activity: ' + (eng.activity || data.activity || 'Standby');
   }
 
   const acct = $('igAccountBadge');
   if (acct) {
-    acct.textContent = data.logged_in ? 'Account: Authenticated ✅' : 'Account: Checking / Standby';
+    const isConn = eng.browser_active || data.logged_in;
+    acct.textContent = isConn ? 'Account: Authenticated ✅' : 'Account: Checking / Standby';
   }
 
-  const stats = data.stats || {};
-  if ($('igStatTodayComments')) $('igStatTodayComments').textContent = `${data.comments_today || 0} / ${data.daily_comment_limit || 25}`;
+  const todayCount = eng.comments_today ?? stats.comments_today ?? data.comments_today ?? 0;
+  const dailyLimit = cfg.daily_comment_limit ?? data.daily_comment_limit ?? 25;
+  if ($('igStatTodayComments')) $('igStatTodayComments').textContent = `${todayCount} / ${dailyLimit}`;
   if ($('igStatTotalComments')) $('igStatTotalComments').textContent = stats.total_comments || 0;
-  if ($('igStatScanned')) $('igStatScanned').textContent = stats.scanned_posts || 0;
-  if ($('igStatActiveTargets')) $('igStatActiveTargets').textContent = (data.target_hashtags || []).length || 14;
+  if ($('igStatScanned')) $('igStatScanned').textContent = stats.total_scanned ?? stats.scanned_posts ?? 0;
+  const targetCount = (cfg.target_hashtags || []).length + (cfg.target_creators || []).length;
+  if ($('igStatActiveTargets')) $('igStatActiveTargets').textContent = targetCount || 12;
 }
 
 async function toggleInstagramAutomation() {
@@ -7102,18 +7126,25 @@ async function submitSingleInstagramComment() {
     alert('Comment submission error: ' + e);
   } finally {
     btn.disabled = false;
-    btn.textContent = '⚡ Post Comment Instantly';
+    btn.textContent = '🚀 Place Comment on Post Now';
   }
 }
 
 function switchInstagramSubtab(tab) {
-  const tabs = ['comments', 'scanned', 'logs'];
-  tabs.forEach(t => {
-    const btn = $('igSubtabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
-    const panel = $('igSubtab' + t.charAt(0).toUpperCase() + t.slice(1));
-    if (btn) btn.className = (t === tab) ? 'ig-subtab on' : 'ig-subtab';
-    if (panel) panel.style.display = (t === tab) ? 'block' : 'none';
+  const map = {
+    comments: { btn: 'igSubtabBtnComments', view: 'igViewComments' },
+    scanned:  { btn: 'igSubtabBtnScanned',  view: 'igViewScanned' },
+    logs:     { btn: 'igSubtabBtnLogs',     view: 'igViewLogs' },
+  };
+  Object.keys(map).forEach(k => {
+    const btn = $(map[k].btn);
+    const panel = $(map[k].view);
+    if (btn) btn.className = (k === tab) ? 'ig-subtab on' : 'ig-subtab';
+    if (panel) panel.style.display = (k === tab) ? 'block' : 'none';
   });
+  if (tab === 'comments') loadInstagramComments();
+  else if (tab === 'scanned') loadInstagramScannedPosts();
+  else if (tab === 'logs') loadInstagramLogs();
 }
 
 async function loadInstagramComments() {
@@ -7130,27 +7161,32 @@ async function loadInstagramComments() {
 }
 
 function renderInstagramComments(comments) {
-  const tbody = $('igCommentsBody');
+  const tbody = $('igCommentsTableBody');
   if (!tbody) return;
   if (!comments || comments.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text3)">No Instagram comments recorded yet. Start the engine to begin autonomous commenting!</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text3)">No Instagram comments recorded yet. Start the engine to begin autonomous commenting!</td></tr>';
     return;
   }
   tbody.innerHTML = comments.map(c => {
     const author = c.post_author ? `@${esc(c.post_author.replace('@', ''))}` : '—';
+    const caption = esc((c.post_caption || c.hashtag || 'Trading Reel').slice(0, 70));
     const isSuccess = c.status === 'success';
+    const modeBadge = c.mode === 'live'
+      ? '<span class="pill" style="background:rgba(34,197,94,.15);color:#4ade80;border-color:rgba(34,197,94,.35)">Live</span>'
+      : '<span class="pill" style="background:rgba(245,158,11,.15);color:#fbbf24;border-color:rgba(245,158,11,.35)">Dry Run</span>';
     const badge = isSuccess
       ? '<span class="pill" style="background:rgba(34,197,94,.15);color:#4ade80;border-color:rgba(34,197,94,.35)">Posted ✅</span>'
-      : `<span class="pill" style="background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.35)">Failed ⚠️</span>`;
+      : `<span class="pill" style="background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.35)" title="${esc(c.error_message || '')}">${esc(c.status || 'failed')} ⚠️</span>`;
     const timeStr = c.commented_at || '—';
     const postUrl = c.post_url ? `<a href="${esc(c.post_url)}" target="_blank" style="color:var(--purple-l);text-decoration:none">View Post ↗</a>` : '—';
     return `<tr>
-      <td><strong>${author}</strong></td>
-      <td style="max-width:280px;white-space:normal;font-size:.82rem">${esc(c.comment_text || '')}</td>
-      <td><span class="pill" style="background:rgba(225,48,108,.15);color:#f472b6">#${esc(c.hashtag || 'trading')}</span></td>
-      <td>${badge}</td>
-      <td style="font-size:.76rem;color:var(--text3)">${esc(timeStr)}</td>
-      <td>${postUrl}</td>
+      <td style="padding:10px 14px"><strong>${author}</strong></td>
+      <td style="padding:10px 14px;max-width:200px;white-space:normal;font-size:.76rem;color:var(--text3)">${caption}</td>
+      <td style="padding:10px 14px;max-width:280px;white-space:normal;font-size:.82rem">${esc(c.comment_text || '')}</td>
+      <td style="padding:10px 14px">${modeBadge}</td>
+      <td style="padding:10px 14px">${badge}</td>
+      <td style="padding:10px 14px;font-size:.76rem;color:var(--text3)">${esc(timeStr)}</td>
+      <td style="padding:10px 14px;text-align:right">${postUrl}</td>
     </tr>`;
   }).join('');
 }
@@ -7160,7 +7196,7 @@ async function loadInstagramScannedPosts() {
     const res = await fetch('/api/instagram/scanned-posts?limit=50&_t=' + Date.now());
     if (!res.ok) return;
     const data = await res.json();
-    allIgScanned = data.posts || [];
+    allIgScanned = data.scanned_posts || data.posts || [];
     if ($('igScannedCountBadge')) $('igScannedCountBadge').textContent = allIgScanned.length;
     renderInstagramScannedPosts(allIgScanned);
   } catch (e) {
@@ -7169,10 +7205,10 @@ async function loadInstagramScannedPosts() {
 }
 
 function renderInstagramScannedPosts(posts) {
-  const tbody = $('igScannedBody');
+  const tbody = $('igScannedTableBody');
   if (!tbody) return;
   if (!posts || posts.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--text3)">No scanned Instagram posts recorded yet.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text3)">No scanned Instagram posts recorded yet.</td></tr>';
     return;
   }
   tbody.innerHTML = posts.map(p => {
@@ -7180,11 +7216,12 @@ function renderInstagramScannedPosts(posts) {
     const timeStr = p.scanned_at || '—';
     const postUrl = p.post_url ? `<a href="${esc(p.post_url)}" target="_blank" style="color:var(--purple-l);text-decoration:none">Open Reel ↗</a>` : '—';
     return `<tr>
-      <td><strong>${author}</strong></td>
-      <td style="max-width:320px;white-space:normal;font-size:.82rem">${esc((p.caption || '').substring(0, 120))}...</td>
-      <td><span class="pill" style="background:rgba(225,48,108,.15);color:#f472b6">#${esc(p.hashtag || 'trading')}</span></td>
-      <td style="font-size:.76rem;color:var(--text3)">${esc(timeStr)}</td>
-      <td>${postUrl}</td>
+      <td style="padding:10px 14px"><strong>${author}</strong></td>
+      <td style="padding:10px 14px;max-width:300px;white-space:normal;font-size:.8rem">${esc((p.caption || '').substring(0, 120))}</td>
+      <td style="padding:10px 14px"><span class="pill" style="background:rgba(225,48,108,.15);color:#f472b6">#${esc(p.hashtag || 'trading')}</span></td>
+      <td style="padding:10px 14px;font-size:.76rem;color:#60a5fa;font-weight:700">${esc(p.status || 'scanned')}</td>
+      <td style="padding:10px 14px;font-size:.76rem;color:var(--text3)">${esc(timeStr)}</td>
+      <td style="padding:10px 14px;text-align:right">${postUrl}</td>
     </tr>`;
   }).join('');
 }
@@ -7204,13 +7241,18 @@ function renderInstagramLogs(logs) {
   const con = $('igLogsConsole');
   if (!con) return;
   if (!logs || logs.length === 0) {
-    con.innerHTML = '<div style="color:var(--text3);padding:10px">No logs recorded yet.</div>';
+    con.innerHTML = '<div class="x-log-row"><span class="x-log-time">--:--:--</span><span class="x-log-tag INFO">INFO</span><span>No Instagram operational logs recorded.</span></div>';
     return;
   }
-  con.innerHTML = logs.map(l => {
+  const chronLogs = [...logs].sort((a, b) => {
+    if (a.id && b.id) return a.id - b.id;
+    return new Date(a.timestamp || a.created_at || 0).getTime() - new Date(b.timestamp || b.created_at || 0).getTime();
+  });
+  con.innerHTML = chronLogs.map(l => {
     const lvl = (l.level || 'INFO').toUpperCase();
-    const timeStr = (l.timestamp || '').split(' ')[1] || l.timestamp;
-    return `<div class="x-log-entry"><span class="x-log-time">${esc(timeStr)}</span><span class="x-log-tag ${lvl}">${lvl}</span><span>${esc(l.message)}</span></div>`;
+    const rawTs = l.timestamp || l.created_at || '';
+    const timeStr = rawTs.includes(' ') ? rawTs.split(' ')[1] : rawTs;
+    return `<div class="x-log-row"><span class="x-log-time">${esc(timeStr)}</span><span class="x-log-tag ${lvl}">${lvl}</span><span>${esc(l.message)}</span></div>`;
   }).join('');
   con.scrollTop = con.scrollHeight;
 }
